@@ -1,2 +1,19 @@
-import {redirect} from "next/navigation";import {createClient} from "@/lib/supabase/server";
-export default async function Page(){const db=await createClient();if(!db)redirect("/login?notice=Configure%20Supabase");const {data:{user}}=await db.auth.getUser();if(!user)redirect("/login");const {data:profile}=await db.from("profiles").select("full_name,role,approval_status").eq("id",user.id).maybeSingle();return <section className="section"><div className="container content"><span className="eyebrow">Customer account</span><h1>Welcome{profile?.full_name?", "+profile.full_name:""}</h1><p>Signed in as {user.email}</p><div className="card"><strong>Account type:</strong> {profile?.role||"retail"}<br/><strong>Trade approval:</strong> {profile?.approval_status||"not applicable"}<p className="note">Order history and profile editing are planned for later phases.</p></div><form action="/auth/signout" method="post" style={{marginTop:20}}><button className="button outline">Sign out</button></form></div></section>}
+import {redirect} from "next/navigation";
+import {createClient} from "@/lib/supabase/server";
+import {ProfileForm} from "@/components/profile-form";
+
+export default async function Page(){
+  const db=await createClient();
+  if(!db) redirect("/login?notice=Configure%20Supabase");
+  const {data:{user}}=await db.auth.getUser();
+  if(!user) redirect("/login");
+  const {data:profile}=await db.from("profiles").select("full_name,phone,business_name,business_type,business_location,role,approval_status").eq("id",user.id).maybeSingle();
+  return <section className="section"><div className="container content">
+    <span className="eyebrow">Customer account</span>
+    <h1>Welcome{profile?.full_name?", "+profile.full_name:""}</h1>
+    <p>Signed in as {user.email}</p>
+    <div className="card"><strong>Account type:</strong> {profile?.role||"retail"}<br/><strong>Trade approval:</strong> {profile?.approval_status||"not applicable"}<p className="note">Trade account permissions remain restricted until reviewed and approved by CCTV Care.</p></div>
+    <ProfileForm profile={profile}/>
+    <form action="/auth/signout" method="post" style={{marginTop:20}}><button className="button outline">Sign out</button></form>
+  </div></section>;
+}
