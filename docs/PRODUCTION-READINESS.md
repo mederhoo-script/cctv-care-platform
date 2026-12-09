@@ -11,11 +11,10 @@ Required:
 - `NEXT_PUBLIC_SUPABASE_URL`
 - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
 - `SUPABASE_SERVICE_ROLE_KEY`: server-only.
+- `PAYMENT_CREDENTIALS_ENCRYPTION_KEY`: stable 32-byte key generated with `openssl rand -hex 32`; server-only and required before saving gateway credentials in Admin. Back it up securely; losing or changing it makes stored credentials undecryptable.
 
 At least one payment provider:
-- Paystack: `PAYSTACK_SECRET_KEY` and `PAYSTACK_WEBHOOK_SECRET` (the webhook handler also supports Paystack's legacy `x-paystack-signature` signed with the secret key).
-- Flutterwave: `FLW_SECRET_KEY` and `FLW_SECRET_HASH`.
-- Monnify: `MONNIFY_API_KEY`, `MONNIFY_SECRET_KEY`, `MONNIFY_CONTRACT_CODE`, and `MONNIFY_BASE_URL`.
+- Configure Paystack, Flutterwave and Monnify credentials in **Admin → Platform settings → Payment gateway management**. Secrets are encrypted at rest and decrypted only on the server. Legacy environment variables remain supported as fallback during migration.
 
 Optional:
 - `RESEND_API_KEY` and `EMAIL_FROM` for transactional email. Verify the sender/domain with Resend first.
@@ -26,7 +25,7 @@ Use provider sandbox credentials and sandbox endpoints for acceptance testing. C
 ## 2. Supabase database and authentication
 
 1. Create a dedicated production Supabase project and enable database backups appropriate to the business.
-2. Apply every SQL file in `supabase/migrations/` in ascending filename order, through `0019_seed_homepage_settings.sql`.
+2. Apply every SQL file in `supabase/migrations/` in ascending filename order, through `0020_encrypted_payment_gateway_credentials.sql`.
 3. If the original `0008_orders_and_secure_checkout.sql` fails on a fresh database, stop. Follow the repair instructions in [Supabase setup](../supabase/README.md); never apply both 0008 variants.
 4. Review the SQL Editor output for every migration. Do not treat a successful Next.js build as proof that SQL ran.
 5. In Supabase Auth, set the production Site URL and allowed redirect URLs to the final HTTPS domain and required auth callback paths.
@@ -38,7 +37,7 @@ Use provider sandbox credentials and sandbox endpoints for acceptance testing. C
 
 - Add verified products, descriptions, images, prices, currency, active variants and real available stock. The catalogue intentionally does not invent product data.
 - Configure actual delivery fees in **Admin → Delivery rates** for the states/cities the business can serve. No sample delivery rates are seeded. Checkout must remain unavailable for unconfigured locations.
-- Use **Admin → Platform settings** to configure the verified business name, tagline, phone, WhatsApp, email, address, support hours, brand colours, homepage hero copy, storefront price visibility, customer registration, SEO metadata and the default checkout gateway. Gateway selection is limited to providers with valid server-side credentials. Product catalogue, orders, enquiries and delivery rates are managed in their dedicated admin sections. Confirm delivery coverage, return/refund policy, warranty wording and privacy/terms pages before public launch.
+- Use **Admin → Platform settings** to configure the verified business name, tagline, phone, WhatsApp, email, address, support hours, brand colours, homepage hero copy, storefront price visibility, customer registration, SEO metadata and the default checkout gateway. Gateway selection is limited to enabled providers with complete credentials. Use each gateway's Test connection action before enabling it. Product catalogue, orders, enquiries and delivery rates are managed in their dedicated admin sections. Confirm delivery coverage, return/refund policy, warranty wording and privacy/terms pages before public launch.
 - Configure a real email sender if order emails are required. Without Resend credentials, orders and payments still work but email notifications are not sent.
 - Courier booking is not active. Staff must enter verified carrier and tracking details manually. GIG Logistics was intentionally left unintegrated; do not advertise automatic courier booking.
 
