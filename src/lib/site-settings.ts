@@ -1,5 +1,6 @@
 import "server-only";
 import {site} from "@/lib/site";
+import {createClient} from "@/lib/supabase/server";
 
 export type PublicBusinessSettings = {name:string;tagline:string;phone:string;whatsapp:string;email:string;address:string;support_hours:string};
 export type PublicStorefrontSettings = {show_prices:boolean;allow_customer_registration:boolean;quote_only_without_price:boolean};
@@ -7,7 +8,6 @@ export type PublicSeoSettings = {title:string;description:string;keywords:string
 
 async function readSetting(key:string):Promise<unknown>{
   try {
-    const {createClient}=await import("@/lib/supabase/server");
     const db=await createClient();
     if(!db)return null;
     const {data}=await db.from("site_settings").select("value").eq("key",key).maybeSingle();
