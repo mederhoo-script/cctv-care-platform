@@ -8,6 +8,7 @@ In a fresh Supabase project, open **SQL Editor** and run every file in `migratio
 2. `0002_protect_account_roles.sql`
 3. `0003_public_role_helper.sql`
 4. `0004_profile_update_policy.sql`
+5. `0005_contact_requests.sql`
 
 Do not skip migrations or run them out of order.
 
@@ -53,5 +54,9 @@ Set these in local development and the hosting provider:
 
 - `NEXT_PUBLIC_SUPABASE_URL`
 - `NEXT_PUBLIC_SUPABASE_ANON_KEY` (or the project's publishable key)
+
+Add the local and deployed callback URLs to Supabase Authentication → URL Configuration → Redirect URLs (for example, `http://localhost:3000/auth/callback` and `https://YOUR-DOMAIN/auth/callback`). Password recovery uses this callback before opening `/reset-password`.
+
+The contact form stores enquiries in `public.contact_requests`; public visitors can submit but cannot read submissions. Staff and administrators can read and update requests.
 
 The Supabase service-role key is not needed by the current browser/server-client foundation. Never put it in a `NEXT_PUBLIC_*` variable or expose it to client-side code.
