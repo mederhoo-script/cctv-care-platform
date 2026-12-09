@@ -40,6 +40,17 @@ export async function saveAdminSettings(form: FormData): Promise<void> {
       allow_customer_registration: form.get("allow_customer_registration") === "on",
       quote_only_without_price: form.get("quote_only_without_price") === "on",
     };
+  } else if (key === "homepage") {
+    value = {
+      eyebrow: textValue(form, "eyebrow", 100),
+      title: textValue(form, "title", 160),
+      description: textValue(form, "description", 400),
+      primary_cta: textValue(form, "primary_cta", 60),
+      secondary_cta: textValue(form, "secondary_cta", 60),
+    };
+    if (!value.title || !value.description || !value.primary_cta || !value.secondary_cta) {
+      throw new Error("Complete the homepage title, description and button labels.");
+    }
   } else if (key === "seo") {
     const title = textValue(form, "title", 160);
     const description = textValue(form, "description", 320);
