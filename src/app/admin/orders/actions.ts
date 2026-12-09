@@ -63,11 +63,11 @@ export async function updateOrderTracking(formData: FormData): Promise<void> {
     } catch { return; }
   }
   const { db } = await requireAdmin();
-  const { data: order } = await db.from("orders").select("payment_status").eq("id", id).maybeSingle();
+  const { data: order } = await db.from("orders").select("payment_status,status").eq("id", id).maybeSingle();
   if (!order || order.payment_status !== "paid") return;
   const now = new Date().toISOString();
   const { data: previousShipment } = await db.from("shipping_shipments")
-    .select("booked_at,delivered_at").eq("order_id", id).maybeSingle();
+    .select("status,booked_at,delivered_at").eq("order_id", id).maybeSingle();
   const { error: orderError } = await db.from("orders").update({
     shipping_carrier: carrier || null,
     tracking_number: trackingNumber || null,
@@ -92,7 +92,37 @@ export async function updateOrderTracking(formData: FormData): Promise<void> {
     provider_metadata: { carrier_name: carrier || null, staff_note: notes || null },
     updated_at: now,
   }, { onConflict: "order_id" });
-  if (shipmentError) console.error("Could not sync manual shipment record:", shipmentError.message);
+  if (shipmentError) {
+    console.error("Could not sync manual shipment record:", shipmentError.message);
+    revalidatePath("/admin/orders");
+    return;
+  }
+
+  const dispatchStages = ["picked_up", "in_transit", "out_for_delivery"];
+  const reachedDispatch = dispatchStages.includes(shipmentStatus);
+  const reachedDelivery = shipmentStatus === "delivered";
+  const shouldNotifyDispatch = reachedDispatch && !dispatchStages.includes(previousShipment?.status || "") && order.status !== "dispatched" && order.status !== "delivered";
+  const shouldNotifyDelivery = reachedDelivery && previousShipment?.status !== "delivered" && order.status !== "delivered";
+  if (reachedDelivery) {
+    await db.from("orders").update({
+      status: "delivered",
+      dispatched_at: now,
+      delivered_at: previousShipment?.delivered_at || now,
+      updated_at: now,
+    }).eq("id", id);
+  } else if (reachedDispatch) {
+    await db.from("orders").update({
+      status: "dispatched",
+      dispatched_at: now,
+      updated_at: now,
+    }).eq("id", id);
+  }
+  if (shouldNotifyDispatch) {
+    try { await sendOrderEmail(id, "order_dispatched"); } catch { /* Shipment update must remain saved if email delivery fails. */ }
+  }
+  if (shouldNotifyDelivery) {
+    try { await sendOrderEmail(id, "order_delivered"); } catch { /* Shipment update must remain saved if email delivery fails. */ }
+  }
   revalidatePath("/admin/orders");
   revalidatePath("/account/orders");
 }
