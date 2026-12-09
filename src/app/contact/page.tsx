@@ -3,7 +3,14 @@ import { site, whatsapp } from "@/lib/site";
 
 export const metadata = { title: "Contact CCTV Care" };
 
-export default function ContactPage() {
+export default async function ContactPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ product?: string }>;
+}) {
+  const params = await searchParams;
+  const productName = params.product?.slice(0, 160);
+
   return (
     <>
       <section className="pagehero">
@@ -32,7 +39,7 @@ export default function ContactPage() {
               <span className="note">Address to be confirmed</span>
             </article>
           </div>
-          <ContactForm />
+          <ContactForm productName={productName} />
         </div>
       </section>
     </>
