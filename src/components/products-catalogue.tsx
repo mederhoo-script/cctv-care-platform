@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { Camera, Search, SlidersHorizontal } from "lucide-react";
+import { AddToCartButton } from "@/components/cart/cart-controls";
 
 type Product = {
   id: string;
@@ -98,7 +99,7 @@ export function ProductsCatalogue({ products, categories }: { products: Product[
                   <strong>{product.price === null ? "Request a quote" : money(product.price, product.currency)}</strong>
                   <span className="note">Check availability</span>
                 </div>
-                <Link className="text-link" href={`/contact?product=${encodeURIComponent(product.name)}`}>Enquire about this product ↗</Link>
+                <div className="product-card-actions"><AddToCartButton compact product={{ id: product.id, slug: product.slug, name: product.name, price: product.price, currency: product.currency, imageUrl: product.imageUrl }} /><Link className="text-link" href={`/contact?product=${encodeURIComponent(product.name)}`}>Enquire ↗</Link></div>
               </div>
             </article>
           ))}
