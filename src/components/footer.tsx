@@ -1,5 +1,6 @@
 import Link from "next/link";
-import {getPublicBusinessSettings,whatsapp} from "@/lib/site-settings";
+import {getPublicBusinessSettings} from "@/lib/site-settings";
+import {whatsapp} from "@/lib/site";
 export async function Footer(){
   const business=await getPublicBusinessSettings();
   return <footer className="footer"><div className="container footgrid">
