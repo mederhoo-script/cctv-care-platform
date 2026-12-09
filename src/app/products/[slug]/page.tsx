@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Camera, ArrowLeft } from "lucide-react";
+import { AddToCartButton } from "@/components/cart/cart-controls";
 import { createClient } from "@/lib/supabase/server";
 
 type ProductDetail = {
@@ -71,7 +72,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
             <p>{product.description}</p>
             <h2 className="product-detail-price">{product.price === null ? "Request a quote" : money(product.price, product.currency)}</h2>
             <p className="note">Please confirm current availability, compatibility and delivery with our team.</p>
-            <Link className="button" href={`/contact?product=${encodeURIComponent(product.name)}`}>Enquire about this product</Link>
+            <div className="product-detail-actions"><AddToCartButton product={{ id: product.id, slug: product.slug, name: product.name, price: product.price, currency: product.currency, imageUrl }} /><Link className="button outline" href={`/contact?product=${encodeURIComponent(product.name)}`}>Enquire about this product</Link></div>
           </div>
         </div>
 
