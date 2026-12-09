@@ -61,9 +61,13 @@ export async function placeOrder(_previous: CheckoutState, formData: FormData): 
   });
 
   if (error || !data?.[0]?.order_id || !data?.[0]?.order_number) {
-    return { error: error?.message.includes("different currencies")
-      ? "Your cart contains different currencies. Please place separate orders."
-      : error?.message.includes("Delivery is not yet available")
+    return { error: error?.message.includes("Insufficient stock")
+      ? "One or more products no longer have enough stock. Please update your cart and try again."
+      : error?.message.includes("Inventory changed")
+        ? "Stock changed while you were checking out. Please review your cart and try again."
+        : error?.message.includes("different currencies")
+          ? "Your cart contains different currencies. Please place separate orders."
+          : error?.message.includes("Delivery is not yet available")
         ? "We do not have an automatic delivery rate for this location yet. Please choose another delivery location or contact CCTV Care."
         : error?.message.includes("available for NGN")
           ? "Online checkout currently supports Nigerian naira orders only."
