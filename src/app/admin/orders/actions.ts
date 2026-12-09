@@ -38,13 +38,26 @@ export async function updateOrderTracking(formData: FormData): Promise<void> {
   const { db } = await requireAdmin();
   const { data: order } = await db.from("orders").select("payment_status").eq("id", id).maybeSingle();
   if (!order || order.payment_status !== "paid") return;
-  await db.from("orders").update({
+  const now = new Date().toISOString();
+  const { error: orderError } = await db.from("orders").update({
     shipping_carrier: carrier || null,
     tracking_number: trackingNumber || null,
     tracking_url: trackingUrl || null,
     fulfillment_notes: notes || null,
-    updated_at: new Date().toISOString(),
+    updated_at: now,
   }).eq("id", id);
+  if (orderError) return;
+  const { error: shipmentError } = await db.from("shipping_shipments").upsert({
+    order_id: id,
+    provider: "manual",
+    waybill_number: trackingNumber || null,
+    tracking_url: trackingUrl || null,
+    status: trackingNumber || trackingUrl ? "booked" : "pending",
+    booked_at: trackingNumber || trackingUrl ? now : null,
+    provider_metadata: { carrier_name: carrier || null, staff_note: notes || null },
+    updated_at: now,
+  }, { onConflict: "order_id" });
+  if (shipmentError) return;
   revalidatePath("/admin/orders");
   revalidatePath("/account/orders");
 }
