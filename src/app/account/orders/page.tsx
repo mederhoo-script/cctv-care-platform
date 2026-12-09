@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ClipboardList, Package } from "lucide-react";
 import { requireUser } from "@/lib/auth";
 import { availablePaymentProviders, defaultPaymentProvider } from "@/lib/payments/providers";
-import { PayOrderButton } from "@/components/checkout/pay-order-button";
+import { CheckPaymentButton, PayOrderButton } from "@/components/checkout/pay-order-button";
 import { checkOrderPaymentStatus } from "./payment-actions";
 
 export const metadata = { title: "My orders | CCTV Care" };
@@ -87,7 +87,7 @@ export default async function MyOrdersPage({ searchParams }: { searchParams: Pro
                   {order.delivery_fee === null
                     ? <p className="note">Delivery pricing was not available for this older order. Please contact CCTV Care.</p>
                     : <div className="order-card-footer"><span>Delivery: {money(Number(order.delivery_fee), order.currency)}</span><strong>Total: {money(Number(order.total), order.currency)}</strong></div>}
-                  {order.payment_status === "pending" && <form action={checkOrderPaymentStatus} className="pay-order-form"><input type="hidden" name="orderId" value={order.id} /><button className="button button-secondary" type="submit">Check payment status</button><small>We will verify directly with your payment provider. This will not start a new charge.</small></form>}
+                  {order.payment_status === "pending" && <form action={checkOrderPaymentStatus} className="pay-order-form"><input type="hidden" name="orderId" value={order.id} /><CheckPaymentButton /><small>We will verify directly with your payment provider. This will not start a new charge.</small></form>}
                   {order.payment_status === "paid" ? (() => {
                     const shipment = shipmentByOrder.get(order.id);
                     const shipmentStatus = shipment?.status || "pending";
