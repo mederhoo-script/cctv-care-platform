@@ -52,7 +52,7 @@ export async function GET(request: NextRequest, context: { params: Promise<{ pro
       }
       const { data: order } = await admin.from("orders").select("payment_status").eq("id", attempt.order_id).maybeSingle();
       if (order?.payment_status === "paid") {
-        await sendOrderEmail(attempt.order_id, "payment_received");
+        await notifyPaymentReceived(attempt.order_id);
         return NextResponse.redirect(new URL("/account/orders?payment=verified", request.url));
       }
       return NextResponse.redirect(new URL("/account/orders?payment=not-confirmed", request.url));
