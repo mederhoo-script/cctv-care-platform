@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { requireAdmin } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { saveAdminSettings, savePaymentGateway } from "./actions";
+import { saveAdminSettings, savePaymentGateway, testPaymentGateway } from "./actions";
 import { paymentGatewayStatus } from "@/lib/payments/credentials";
 
 export const metadata: Metadata = { title: "Settings | CCTV Care Admin" };
@@ -17,7 +17,7 @@ function Toggle({label,name,checked}:{label:string;name:string;checked:boolean})
   return <label className="admin-setting-toggle"><input type="checkbox" name={name} defaultChecked={checked}/><span>{label}</span></label>;
 }
 
-export default async function AdminSettingsPage({searchParams}:{searchParams:Promise<{saved?:string}>}) {
+export default async function AdminSettingsPage({searchParams}:{searchParams:Promise<{saved?:string;gatewayTest?:string}>}) {
   await requireAdmin();
   const query = await searchParams;
   const admin = createAdminClient();
@@ -37,6 +37,8 @@ export default async function AdminSettingsPage({searchParams}:{searchParams:Pro
   return <section className="section admin-settings-page"><div className="container">
     <div className="admin-heading"><div><span className="eyebrow">CCTV Care control centre</span><h1>Platform settings</h1><p className="note">Manage the public business details and storefront preferences from one place. Changes are saved to the platform settings store.</p></div><a className="button outline" href="/" target="_blank" rel="noreferrer">Preview website ↗</a></div>
     {query.saved && <p className="form-success" role="status">Your {query.saved} settings have been saved.</p>}
+    {query.gatewayTest?.startsWith("success-") && <p className="form-success" role="status">{query.gatewayTest.replace("success-","")} connection test passed.</p>}
+    {query.gatewayTest?.startsWith("failed-") && <p className="form-error" role="status">{query.gatewayTest.replace("failed-","")} connection test failed. Check the saved credentials and environment.</p>}
     {error && <p className="form-error">Settings could not be loaded. Apply migration 0018 and refresh.</p>}
     <div className="admin-settings-grid">
       <article className="card admin-settings-card">
@@ -93,7 +95,7 @@ export default async function AdminSettingsPage({searchParams}:{searchParams:Pro
         <form action={saveAdminSettings} className="admin-settings-form">
           <input type="hidden" name="settingsKey" value="payments"/>
           <label className="admin-setting-field">Default checkout gateway
-            <select name="default_provider" defaultValue={str(payments.default_provider,defaultProvider)} disabled={!providers.length}>
+            <select name="default_provider" defaultValue={defaultProvider} disabled={!providers.length}>
               {providers.map(provider => <option key={provider} value={provider}>{provider[0].toUpperCase()+provider.slice(1)}</option>)}
             </select>
           </label>
@@ -125,6 +127,7 @@ export default async function AdminSettingsPage({searchParams}:{searchParams:Pro
               </>}
               <Toggle label="Enable this gateway for customer checkout" name="enabled" checked={Boolean(status?.enabled)}/>
               <button className="button" type="submit">Save {provider[0].toUpperCase()+provider.slice(1)} settings</button>
+              <form action={testPaymentGateway} className="admin-gateway-test-form"><input type="hidden" name="provider" value={provider}/><button className="button outline" type="submit">Test connection</button></form>
             </form>;
           })}
         </div>
