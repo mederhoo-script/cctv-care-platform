@@ -33,7 +33,7 @@ function money(value: number, currency: string) {
   }
 }
 
-export function ProductsCatalogue({ products, categories, initialCategoryId = "all" }: { products: Product[]; categories: Category[]; initialCategoryId?: string }) {
+export function ProductsCatalogue({ products, categories, initialCategoryId = "all", showPrices = true }: { products: Product[]; categories: Category[]; initialCategoryId?: string; showPrices?: boolean }) {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState(initialCategoryId);
   const [sort, setSort] = useState("featured");
@@ -96,7 +96,7 @@ export function ProductsCatalogue({ products, categories, initialCategoryId = "a
                 <h3><Link href={`/products/${product.slug}`}>{product.name}</Link></h3>
                 <p>{product.description}</p>
                 <div className="product-meta">
-                  <strong>{product.price === null ? "Request a quote" : money(product.price, product.currency)}</strong>
+                  <strong>{!showPrices ? "Contact us for pricing" : product.price === null ? "Request a quote" : money(product.price, product.currency)}</strong>
                   <span className="note">Check availability</span>
                 </div>
                 <div className="product-card-actions"><AddToCartButton compact product={{ id: product.id, slug: product.slug, name: product.name, price: product.price, currency: product.currency, imageUrl: product.imageUrl }} /><Link className="text-link" href={`/contact?product=${encodeURIComponent(product.name)}`}>Enquire ↗</Link></div>
