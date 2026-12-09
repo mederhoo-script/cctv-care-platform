@@ -12,7 +12,7 @@ export function CheckoutForm({ defaults }: { defaults: { name: string; email: st
   const [state, action, pending] = useActionState(placeOrder, initialState);
 
   return (
-    <form action={action} className="checkout-form">
+    <form action={action} className="checkout-form" aria-label="Delivery and order details">
       <input type="hidden" name="items" value={JSON.stringify(items.map(({ productId, quantity }) => ({ productId, quantity })))} />
       <div className="checkout-fields">
         <label>Full name<input name="customerName" autoComplete="name" defaultValue={defaults.name} required minLength={2} maxLength={120} /></label>
@@ -24,9 +24,9 @@ export function CheckoutForm({ defaults }: { defaults: { name: string; email: st
         <label>Postal code (optional)<input name="deliveryPostalCode" autoComplete="postal-code" maxLength={20} /></label>
         <label className="checkout-full">Delivery notes (optional)<textarea name="deliveryNotes" rows={2} maxLength={1000} placeholder="Landmark, preferred delivery time, or other instructions" /></label>
       </div>
-      {state.error && <p className="form-error" role="alert">{state.error}</p>}
+      {state.error && <p className="form-error" role="alert">{state.error}</p>}\n      {pending && <p className="note" role="status" aria-live="polite">Checking delivery availability and calculating your order total…</p>}
       <p className="note">Your delivery fee is calculated automatically from the configured delivery zone. You will see the full order total before choosing a payment method.</p>
-      <button className="button" type="submit" disabled={pending || items.length === 0}>{pending ? "Calculating total…" : "Continue to payment"}</button>
+      <button className="button" type="submit" disabled={pending || items.length === 0} aria-busy={pending}>{pending ? "Calculating total…" : "Continue to payment"}</button>
     </form>
   );
 }
