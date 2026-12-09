@@ -21,6 +21,7 @@ In a fresh Supabase project, open **SQL Editor** and run every file in `migratio
 14. `0014_shipping_provider_foundation.sql`
 15. `0015_order_inventory_reservations.sql`
 16. `0016_payment_order_race_safety.sql`
+17. `0017_expire_abandoned_orders.sql`
 
 Do not skip migrations or run them out of order. If migration 0008 fails, do not edit or repeatedly rerun it. Apply `patches/0008_orders_and_secure_checkout_v2.sql` manually after 0001–0007 and before 0009–0016. This patch is outside the migrations folder to avoid a duplicate migration version. If 0008 succeeds on a fresh database, do not run the patch.
 
@@ -99,8 +100,22 @@ Paystack requires a webhook signing secret (or its legacy secret-key signature d
 
 Optional email notifications use Resend. Set `RESEND_API_KEY` and `EMAIL_FROM` in the hosting environment, and verify the sender domain with Resend. The app sends order-created, payment-received, dispatched and delivered emails. If these variables are absent, checkout and payment continue normally without email. Notification events are logged privately and deduplicated per order/event. Email confirmation for account registration remains disabled separately in Supabase Auth settings.
 
-## Inventory reservations\n\nMigration `0015_order_inventory_reservations.sql` reserves available stock atomically when a confirmed order is created. Concurrent checkouts cannot reserve the same units. Verified payment consumes the reservation; a failed payment or staff cancellation returns the reserved units to inventory. If a customer retries payment after a failed attempt, the server re-reserves stock first and blocks payment if the quantity is no longer available. Stock reservation records are private and are not readable from the browser. Unpaid abandoned orders retain their reservation until the order is cancelled; configure an operational review process for old unpaid orders. Migration `0016_payment_order_race_safety.sql` serializes payment creation, verified payment failure, and unpaid-order cancellation against the order row, preventing staff cancellation from racing with a new gateway initialization.\n\n## Automatic delivery pricing
+## Inventory reservations\n\nMigration `0015_order_inventory_reservations.sql` reserves available stock atomically when a confirmed order is created. Concurrent checkouts cannot reserve the same units. Verified payment consumes the reservation; a failed payment or staff cancellation returns the reserved units to inventory. If a customer retries payment after a failed attempt, the server re-reserves stock first and blocks payment if the quantity is no longer available. Stock reservation records are private and are not readable from the browser. Unpaid abandoned orders retain their reservation until the order is cancelled; configure an operational review process for old unpaid orders. Migration `0016_payment_order_race_safety.sql` serializes payment creation, verified payment failure, and unpaid-order cancellation against the order row, preventing staff cancellation from racing with a new gateway initialization. Migration `0017_expire_abandoned_orders.sql` adds a safe expiry function that skips active payment attempts and releases stock through the cancellation trigger.\n\n## Automatic delivery pricing
 After migration `0011_automatic_delivery_checkout.sql`, open the admin account and use **Delivery rates** (`/admin/shipping`) to configure actual NGN delivery fees. Add either a state-wide rate (leave city blank) or a city-specific rate. A city-specific rate takes priority. Do not invent or use placeholder rates: a location without an active matching rate cannot complete checkout. Admins configure these rates once; they do not approve individual orders or manually quote each delivery.
+
+### Automatic expiry of abandoned orders
+
+After applying migration `0017_expire_abandoned_orders.sql`, enable the `pg_cron` extension in Supabase Database → Extensions. Then schedule a 15-minute cleanup job in SQL Editor:
+
+```sql
+select cron.schedule(
+  'cctv-care-expire-abandoned-orders',
+  '*/15 * * * *',
+  $select public.expire_abandoned_orders(interval '30 minutes');$
+);
+```
+
+The job cancels confirmed unpaid orders older than 30 minutes only when no payment attempt is active. The cancellation trigger releases reserved inventory. The function processes at most 500 orders per run and skips rows locked by another transaction. Check the job in the Supabase Cron dashboard after scheduling. Do not schedule duplicate jobs; use `cron.unschedule(jobid)` to remove an old job.
 
 The `payment_attempts` and `shipping_webhook_events` tables have no browser grants or public policies. Shipment records are readable only by the order owner and staff; writes are reserved for trusted server-side integrations.
 
