@@ -74,8 +74,7 @@ export function ProductsCatalogue({ products, categories, initialCategoryId = "a
           <span className="sr-only">Sort products</span>
           <select value={sort} onChange={(event) => setSort(event.target.value)}>
             <option value="featured">Featured first</option>
-            <option value="price-low">Price: low to high</option>
-            <option value="price-high">Price: high to low</option>
+            {showPrices && <><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option></>}
             <option value="name">Name: A to Z</option>
           </select>
         </label>
