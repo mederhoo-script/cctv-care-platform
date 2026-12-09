@@ -31,9 +31,14 @@ export async function updateOrderStatus(formData: FormData): Promise<void> {
   if (!order || order.payment_status !== "paid" || !nextOrderStatuses[order.status]?.includes(status)) return;
   const now = new Date().toISOString();
   const timestamps = status === "dispatched" ? { dispatched_at: now } : status === "delivered" ? { delivered_at: now } : {};
-  await db.from("orders").update({ status, ...timestamps, updated_at: now }).eq("id", id);
-  if (status === "dispatched") await sendOrderEmail(id, "order_dispatched");
-  if (status === "delivered") await sendOrderEmail(id, "order_delivered");
+  const { error: updateError } = await db.from("orders").update({ status, ...timestamps, updated_at: now }).eq("id", id);
+  if (updateError) return;
+  if (status === "dispatched") {
+    try { await sendOrderEmail(id, "order_dispatched"); } catch { /* Fulfilment status must remain saved if email delivery fails. */ }
+  }
+  if (status === "delivered") {
+    try { await sendOrderEmail(id, "order_delivered"); } catch { /* Fulfilment status must remain saved if email delivery fails. */ }
+  }
   revalidatePath("/admin/orders");
   revalidatePath("/account/orders");
 }
