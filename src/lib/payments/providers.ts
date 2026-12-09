@@ -182,7 +182,7 @@ export async function initializeProviderPayment(
 
 async function monnifyAccessToken() {
   const config = await getGatewayConfig("monnify");
-  if (!config.enabled) throw new Error("Monnify is not enabled or is missing credentials.");
+  if (!config.apiKey || !config.secretKey || !config.contractCode) throw new Error("Monnify credentials are incomplete.");
   const baseUrl = (config.baseUrl || "https://sandbox.monnify.com").replace(/\/$/, "");
   const credentials = Buffer.from(`${config.apiKey}:${config.secretKey}`).toString("base64");
   const response = await fetch(`${baseUrl}/api/v1/auth/login`, {
@@ -203,7 +203,9 @@ export async function verifyProviderPayment(
   transactionId?: string,
 ): Promise<VerifiedPayment> {
   const config = await getGatewayConfig(provider);
-  if (!config.enabled) throw new Error("This payment gateway is not enabled or is missing credentials.");
+  if (provider === "paystack" && !config.secretKey) throw new Error("Paystack credentials are incomplete.");
+  if (provider === "flutterwave" && (!config.secretKey || !config.webhookSecret)) throw new Error("Flutterwave credentials are incomplete.");
+  if (provider === "monnify" && (!config.apiKey || !config.secretKey || !config.contractCode)) throw new Error("Monnify credentials are incomplete.");
   if (provider === "paystack") {
     const response = await fetch(`https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`, {
       headers: { Authorization: `Bearer ${config.secretKey}` },
@@ -258,7 +260,7 @@ export async function verifyProviderPayment(
 
 export async function testPaymentGatewayConnection(provider: PaymentProvider): Promise<string> {
   const config = await getGatewayConfig(provider);
-  if (!config.enabled) throw new Error("Enable the gateway and save complete credentials before testing.");
+  if (provider === "monnify" ? (!config.apiKey || !config.secretKey || !config.contractCode) : (!config.secretKey || !config.webhookSecret)) throw new Error("Save complete gateway credentials before testing.");
   if (provider === "paystack") {
     const response = await fetch("https://api.paystack.co/balance", {
       headers: { Authorization: `Bearer ${config.secretKey}` }, cache: "no-store",
