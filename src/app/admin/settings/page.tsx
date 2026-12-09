@@ -80,7 +80,7 @@ export default async function AdminSettingsPage({searchParams}:{searchParams:Pro
         <div className="admin-settings-card-heading"><span className="settings-icon">06</span><div><h2>Notifications & operations</h2><p>Check the server-side services used for customer communications.</p></div></div>
         <div className="admin-provider-list">
           <div className="admin-provider-row"><div><strong>Order email</strong><small>Resend integration</small></div><span className={process.env.RESEND_API_KEY&&process.env.EMAIL_FROM?"status-pill status-active":"status-pill"}>{process.env.RESEND_API_KEY&&process.env.EMAIL_FROM?"Environment configured":"Not configured"}</span></div>
-          <div className="admin-provider-row"><div><strong>Abandoned order cleanup</strong><small>Supabase pg_cron</small></div><span className="status-pill">Requires database scheduling</span></div>
+          <div className="admin-provider-row"><div><strong>Abandoned order cleanup</strong><small>Supabase pg_cron</small></div><span className="status-pill">Check Supabase Cron dashboard</span></div>
         </div>
         <p className="note">Email credentials and scheduled database jobs are infrastructure settings. Follow the production readiness guide to configure them securely.</p><a className="text-link" href="https://github.com/mederhoo-script/cctv-care-platform/blob/main/docs/PRODUCTION-READINESS.md" target="_blank" rel="noreferrer">Open production setup guide ↗</a>
       </article>
