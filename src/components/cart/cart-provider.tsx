@@ -50,7 +50,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         if (Array.isArray(parsed)) setItems(parsed.filter(isCartItem));
       }
     } catch {
-      window.localStorage.removeItem(STORAGE_KEY);
+      try { window.localStorage.removeItem(STORAGE_KEY); } catch { /* Storage may be disabled by the browser. */ }
     } finally {
       setReady(true);
     }
