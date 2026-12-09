@@ -65,6 +65,7 @@ create table if not exists public.order_items (
   created_at timestamptz not null default now()
 );
 
+alter table public.order_items add column if not exists order_id uuid references public.orders(id) on delete cascade;
 alter table public.order_items add column if not exists product_id uuid references public.products(id) on delete set null;
 alter table public.order_items add column if not exists product_name text;
 alter table public.order_items add column if not exists product_slug text;
@@ -135,7 +136,7 @@ begin
   if v_customer_id is null then
     raise exception 'Please sign in before placing an order';
   end if;
-  if jsonb_typeof(p_items) <> 'array' or jsonb_array_length(p_items) < 1 or jsonb_array_length(p_items) > 50 then
+  if p_items is null or jsonb_typeof(p_items) is distinct from 'array' or jsonb_array_length(p_items) < 1 or jsonb_array_length(p_items) > 50 then
     raise exception 'Your cart is empty or contains too many items';
   end if;
   if length(trim(coalesce(p_customer_name, ''))) not between 2 and 120
