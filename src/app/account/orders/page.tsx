@@ -55,7 +55,7 @@ export default async function MyOrdersPage() {
                     <span>Payment: {label(order.payment_status)}</span>
                     <strong>{money(Number(order.subtotal), order.currency)} <small>· subtotal</small></strong>
                   </div>
-                  {order.delivery_fee === null && <p className="note">Delivery charge and final payable total are awaiting confirmation.</p>}
+                  {order.delivery_fee === null ? <p className="note">Delivery charge and final payable total are awaiting confirmation.</p> : <div className="order-card-footer"><span>Delivery: {money(Number(order.delivery_fee), order.currency)}</span><strong>Total: {money(Number(order.total), order.currency)}</strong></div>}
                 </article>
               ))}
             </div>
