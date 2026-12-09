@@ -24,6 +24,7 @@ export type VerifiedPayment = {
   transactionId: string;
   amount: number;
   currency: string;
+  status: string;
 };
 
 function configured(provider: PaymentProvider) {
@@ -201,6 +202,7 @@ export async function verifyProviderPayment(
       transactionId: String(tx?.id || ""),
       amount: Number(tx?.amount) / 100,
       currency: String(tx?.currency || ""),
+      status: String(tx?.status || ""),
     };
   }
 
@@ -218,6 +220,7 @@ export async function verifyProviderPayment(
       transactionId: String(tx?.id || transactionId),
       amount: Number(tx?.amount),
       currency: String(tx?.currency || ""),
+      status: String(tx?.status || ""),
     };
   }
 
@@ -234,6 +237,7 @@ export async function verifyProviderPayment(
     transactionId: String(tx?.transactionReference || ""),
     amount: Number(tx?.amountPaid),
     currency: String(tx?.currencyCode || ""),
+    status: String(tx?.paymentStatus || ""),
   };
 }
 
