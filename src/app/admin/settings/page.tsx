@@ -20,11 +20,12 @@ export default async function AdminSettingsPage({searchParams}:{searchParams:Pro
   await requireAdmin();
   const query = await searchParams;
   const admin = createAdminClient();
-  const {data, error} = await admin.from("site_settings").select("key,value").in("key", ["business","storefront","seo"]);
+  const {data, error} = await admin.from("site_settings").select("key,value").in("key", ["business","storefront","seo","homepage"]);
   const settings = Object.fromEntries((data || []).map(row => [row.key, record(row.value)]));
   const business = settings.business || {};
   const storefront = settings.storefront || {};
   const seo = settings.seo || {};
+  const homepage = settings.homepage || {};
   const {availablePaymentProviders, defaultPaymentProvider} = await import("@/lib/payments/providers");
   const providers = availablePaymentProviders();
   const defaultProvider = defaultPaymentProvider();
@@ -73,12 +74,12 @@ export default async function AdminSettingsPage({searchParams}:{searchParams:Pro
         <p className="note">To connect or switch a gateway, update the relevant server-side environment variables and redeploy. Configure webhook URLs in the payment provider dashboard. Never paste secret keys into public settings.</p>
       </article>
       <article className="card admin-settings-card">
-        <div className="admin-settings-card-heading"><span className="settings-icon">05</span><div><h2>Delivery & fulfilment</h2><p>Manage the rates customers pay at checkout and shipment tracking.</p></div></div>
+        <div className="admin-settings-card-heading"><span className="settings-icon">06</span><div><h2>Delivery & fulfilment</h2><p>Manage the rates customers pay at checkout and shipment tracking.</p></div></div>
         <p>Delivery pricing is configured by state or city. Customers receive the matching rate automatically during checkout.</p><a className="button outline" href="/admin/shipping">Manage delivery rates</a>
         <p className="note">Courier booking is not connected. Staff can record carrier and tracking details after dispatch.</p>
       </article>
       <article className="card admin-settings-card">
-        <div className="admin-settings-card-heading"><span className="settings-icon">06</span><div><h2>Notifications & operations</h2><p>Check the server-side services used for customer communications.</p></div></div>
+        <div className="admin-settings-card-heading"><span className="settings-icon">07</span><div><h2>Notifications & operations</h2><p>Check the server-side services used for customer communications.</p></div></div>
         <div className="admin-provider-list">
           <div className="admin-provider-row"><div><strong>Order email</strong><small>Resend integration</small></div><span className={process.env.RESEND_API_KEY&&process.env.EMAIL_FROM?"status-pill status-active":"status-pill"}>{process.env.RESEND_API_KEY&&process.env.EMAIL_FROM?"Environment configured":"Not configured"}</span></div>
           <div className="admin-provider-row"><div><strong>Abandoned order cleanup</strong><small>Supabase pg_cron</small></div><span className="status-pill">Check Supabase Cron dashboard</span></div>
