@@ -20,7 +20,7 @@ export default async function AdminSettingsPage({searchParams}:{searchParams:Pro
   await requireAdmin();
   const query = await searchParams;
   const admin = createAdminClient();
-  const {data, error} = await admin.from("site_settings").select("key,value").in("key", ["business","storefront","seo","homepage","payments"]);
+  const {data, error} = await admin.from("site_settings").select("key,value").in("key", ["business","brand","storefront","seo","homepage","payments"]);
   const settings = Object.fromEntries((data || []).map(row => [row.key, record(row.value)]));
   const business = settings.business || {};
   const brand = settings.brand || {};
@@ -28,7 +28,6 @@ export default async function AdminSettingsPage({searchParams}:{searchParams:Pro
   const homepage = settings.homepage || {};
   const payments = settings.payments || {};
   const seo = settings.seo || {};
-  const homepage = settings.homepage || {};
   const {availablePaymentProviders, configuredDefaultPaymentProvider} = await import("@/lib/payments/providers");
   const providers = availablePaymentProviders();
   const defaultProvider = await configuredDefaultPaymentProvider();
