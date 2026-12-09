@@ -15,7 +15,7 @@ async function readSetting(key:string):Promise<unknown>{
   } catch { return null; }
 }
 export async function getPublicBusinessSettings():Promise<PublicBusinessSettings>{
-  const fallback:PublicBusinessSettings={...site,email:"",address:"",support_hours:""};
+  const fallback:PublicBusinessSettings={name:site.name,tagline:site.promise,phone:site.phone,whatsapp:site.whatsapp,email:"",address:"",support_hours:""};
   const value=await readSetting("business") as Partial<PublicBusinessSettings>|null;
   return value?{...fallback,...value}:fallback;
 }
