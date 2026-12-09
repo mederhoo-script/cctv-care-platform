@@ -3,11 +3,11 @@
 import {useState} from "react";
 import Link from "next/link";
 import {usePathname} from "next/navigation";
-import {Menu, X, UserRound, LogOut} from "lucide-react";
+import {Menu, X, UserRound, LogOut, ShieldCheck} from "lucide-react";
 import {CartIndicator} from "@/components/cart/cart-controls";
 import {nav,whatsapp} from "@/lib/site";
 
-export function HeaderNav({isLoggedIn,allowRegistration=true,whatsappNumber}:{isLoggedIn:boolean;allowRegistration?:boolean;whatsappNumber?:string}) {
+export function HeaderNav({isLoggedIn,isAdmin=false,allowRegistration=true,whatsappNumber}:{isLoggedIn:boolean;isAdmin?:boolean;allowRegistration?:boolean;whatsappNumber?:string}) {
   const pathname = usePathname();
   const [menuOpen,setMenuOpen] = useState(false);
   const links = nav.map(([label,href]) => ({label,href}));
@@ -20,6 +20,7 @@ export function HeaderNav({isLoggedIn,allowRegistration=true,whatsappNumber}:{is
     <div className="nav-actions">
       <CartIndicator/>
       {isLoggedIn ? <>
+        {isAdmin && <Link className="admin-access-link" href="/admin"><ShieldCheck size={16}/> <span>Admin</span></Link>}
         <Link className="account-entry" href="/account"><UserRound size={16}/> <span>My account</span></Link>
         <form action="/auth/signout" method="post"><button className="button outline account-signup" type="submit"><LogOut size={15}/> Sign out</button></form>
       </> : <>
@@ -36,7 +37,7 @@ export function HeaderNav({isLoggedIn,allowRegistration=true,whatsappNumber}:{is
         {links.map(link=><Link key={link.href} href={link.href} className={isActive(link.href)?"mobile-nav-link active":"mobile-nav-link"} aria-current={isActive(link.href)?"page":undefined} onClick={()=>setMenuOpen(false)}>{link.label}</Link>)}
       </nav>
       <div className="mobile-navigation-account">
-        {isLoggedIn ? <><Link href="/account" onClick={()=>setMenuOpen(false)}>My account</Link><form action="/auth/signout" method="post"><button type="submit" className="mobile-signout-button">Sign out</button></form></> : <><Link href="/login" onClick={()=>setMenuOpen(false)}>Log in</Link>{allowRegistration && <Link href="/register" onClick={()=>setMenuOpen(false)}>Create an account</Link>}</>}
+        {isLoggedIn ? <>{isAdmin && <Link href="/admin" onClick={()=>setMenuOpen(false)} className="mobile-admin-access"><ShieldCheck size={16}/> Admin dashboard</Link>}<Link href="/account" onClick={()=>setMenuOpen(false)}>My account</Link><form action="/auth/signout" method="post"><button type="submit" className="mobile-signout-button">Sign out</button></form></> : <><Link href="/login" onClick={()=>setMenuOpen(false)}>Log in</Link>{allowRegistration && <Link href="/register" onClick={()=>setMenuOpen(false)}>Create an account</Link>}</>}
         <a href={whatsapp("I would like a CCTV quote.",whatsappNumber)}>Request a quote on WhatsApp</a>
       </div>
     </div>}
