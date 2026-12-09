@@ -35,6 +35,10 @@ export function ProductAdminForm({ categories }: { categories: CategoryOption[] 
         </select>
       </div>
       <div className="field">
+        <label htmlFor="product-image">Product image <span className="note">(JPG, PNG or WebP; max 10 MB)</span></label>
+        <input id="product-image" name="image" type="file" accept="image/jpeg,image/png,image/webp" />
+      </div>
+      <div className="field">
         <label htmlFor="product-description">Description</label>
         <textarea id="product-description" name="description" rows={4} maxLength={5000} />
       </div>
