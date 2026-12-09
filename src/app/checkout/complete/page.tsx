@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/auth";
-import { availablePaymentProviders, defaultPaymentProvider } from "@/lib/payments/providers";
+import { availablePaymentProviders, configuredDefaultPaymentProvider } from "@/lib/payments/providers";
 import { CheckoutComplete } from "@/components/checkout/checkout-complete";
 
 export default async function CheckoutCompletePage({ searchParams }: { searchParams: Promise<{ order?: string }> }) {
@@ -15,6 +15,6 @@ export default async function CheckoutCompletePage({ searchParams }: { searchPar
   return <CheckoutComplete
     order={order}
     providers={availablePaymentProviders()}
-    defaultProvider={defaultPaymentProvider()}
+    defaultProvider={await configuredDefaultPaymentProvider()}
   />;
 }
