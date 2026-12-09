@@ -24,6 +24,7 @@ export default async function AdminSettingsPage({searchParams}:{searchParams:Pro
   const settings = Object.fromEntries((data || []).map(row => [row.key, record(row.value)]));
   const business = settings.business || {};
   const storefront = settings.storefront || {};
+  const homepage = settings.homepage || {};
   const seo = settings.seo || {};
   const homepage = settings.homepage || {};
   const {availablePaymentProviders, defaultPaymentProvider} = await import("@/lib/payments/providers");
@@ -58,7 +59,17 @@ export default async function AdminSettingsPage({searchParams}:{searchParams:Pro
         </form>
       </article>
       <article className="card admin-settings-card">
-        <div className="admin-settings-card-heading"><span className="settings-icon">03</span><div><h2>Search & SEO</h2><p>Default metadata used to describe the website.</p></div></div>
+        <div className="admin-settings-card-heading"><span className="settings-icon">03</span><div><h2>Homepage content</h2><p>Update the main message and customer-facing call-to-action labels.</p></div></div>
+        <form action={saveAdminSettings} className="admin-settings-form"><input type="hidden" name="settingsKey" value="homepage"/>
+          <Field label="Eyebrow text" name="eyebrow" value={str(homepage.eyebrow,"Surveillance technology & professional services")}/>
+          <Field label="Main headline" name="title" value={str(homepage.title,"Your Trusted Partner for Smarter Security Solutions")}/>
+          <label className="admin-setting-field">Hero description<textarea name="description" rows={3} defaultValue={str(homepage.description,"From the right surveillance equipment to professional installation and ongoing support, CCTV Care helps homes and businesses make confident security decisions.")}/></label>
+          <div className="admin-settings-two"><Field label="Primary button label" name="primary_cta" value={str(homepage.primary_cta,"Shop surveillance products")}/><Field label="Secondary button label" name="secondary_cta" value={str(homepage.secondary_cta,"Request an assessment")}/></div>
+          <button className="button" type="submit">Save homepage content</button>
+        </form>
+      </article>
+      <article className="card admin-settings-card">
+        <div className="admin-settings-card-heading"><span className="settings-icon">04</span><div><h2>Search & SEO</h2><p>Default metadata used to describe the website.</p></div></div>
         <form action={saveAdminSettings} className="admin-settings-form"><input type="hidden" name="settingsKey" value="seo"/>
           <Field label="Website title" name="title" value={str(seo.title,"CCTV Care | Smarter Security Solutions")}/>
           <label className="admin-setting-field">Meta description<textarea name="description" rows={3} defaultValue={str(seo.description,"Surveillance products, professional CCTV installation, security audits and ongoing support.")}/></label>
@@ -67,7 +78,7 @@ export default async function AdminSettingsPage({searchParams}:{searchParams:Pro
         </form>
       </article>
       <article className="card admin-settings-card">
-        <div className="admin-settings-card-heading"><span className="settings-icon">04</span><div><h2>Payment configuration</h2><p>Gateway credentials are kept in server environment variables, never in this settings form.</p></div></div>
+        <div className="admin-settings-card-heading"><span className="settings-icon">05</span><div><h2>Payment configuration</h2><p>Gateway credentials are kept in server environment variables, never in this settings form.</p></div></div>
         <div className="admin-provider-list">
           {(["paystack","flutterwave","monnify"] as const).map(provider => <div className="admin-provider-row" key={provider}><div><strong>{provider[0].toUpperCase()+provider.slice(1)}</strong><small>{provider===defaultProvider ? "Selected default provider" : "Alternative gateway"}</small></div><span className={providers.includes(provider)?"status-pill status-active":"status-pill"}>{providers.includes(provider)?"Credentials detected":"Not configured"}</span></div>)}
         </div>
