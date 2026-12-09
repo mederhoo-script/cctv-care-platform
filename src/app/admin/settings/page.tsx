@@ -27,9 +27,9 @@ export default async function AdminSettingsPage({searchParams}:{searchParams:Pro
   const homepage = settings.homepage || {};
   const seo = settings.seo || {};
   const homepage = settings.homepage || {};
-  const {availablePaymentProviders, defaultPaymentProvider} = await import("@/lib/payments/providers");
+  const {availablePaymentProviders, configuredDefaultPaymentProvider} = await import("@/lib/payments/providers");
   const providers = availablePaymentProviders();
-  const defaultProvider = defaultPaymentProvider();
+  const defaultProvider = await configuredDefaultPaymentProvider();
 
   return <section className="section admin-settings-page"><div className="container">
     <div className="admin-heading"><div><span className="eyebrow">CCTV Care control centre</span><h1>Platform settings</h1><p className="note">Manage the public business details and storefront preferences from one place. Changes are saved to the platform settings store.</p></div><a className="button outline" href="/" target="_blank" rel="noreferrer">Preview website ↗</a></div>
