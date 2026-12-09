@@ -59,10 +59,18 @@ export async function GET(request: NextRequest, context: { params: Promise<{ pro
     }
 
     if (failedStatuses.has(verified.status.toLowerCase())) {
-      await admin.rpc("fail_payment_attempt", {
+      const { data: failed } = await admin.rpc("fail_payment_attempt", {
         p_provider: provider,
         p_provider_reference: reference,
       });
+      if (!failed) {
+        const { data: currentOrder } = await admin.from("orders")
+          .select("payment_status").eq("id", attempt.order_id).maybeSingle();
+        if (currentOrder?.payment_status === "paid") {
+          await notifyPaymentReceived(attempt.order_id);
+          return NextResponse.redirect(new URL("/account/orders?payment=verified", request.url));
+        }
+      }
       return NextResponse.redirect(new URL("/account/orders?payment=failed", request.url));
     }
 
