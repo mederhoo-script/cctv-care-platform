@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth";
+import { sendOrderEmail } from "@/lib/notifications/order-email";
 
 const statuses = ["confirmed","processing","ready_for_dispatch","dispatched","delivered","cancelled"] as const;
 
@@ -15,6 +16,8 @@ export async function updateOrderStatus(formData: FormData): Promise<void> {
   const now = new Date().toISOString();
   const timestamps = status === "dispatched" ? { dispatched_at: now } : status === "delivered" ? { delivered_at: now } : {};
   await db.from("orders").update({ status, ...timestamps, updated_at: now }).eq("id", id);
+  if (status === "dispatched") await sendOrderEmail(id, "order_dispatched");
+  if (status === "delivered") await sendOrderEmail(id, "order_delivered");
   revalidatePath("/admin/orders");
   revalidatePath("/account/orders");
 }
