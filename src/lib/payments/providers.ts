@@ -29,7 +29,7 @@ export type VerifiedPayment = {
 
 function configured(provider: PaymentProvider) {
   if (provider === "paystack") return Boolean(process.env.PAYSTACK_SECRET_KEY);
-  if (provider === "flutterwave") return Boolean(process.env.FLW_SECRET_KEY);
+  if (provider === "flutterwave") return Boolean(process.env.FLW_SECRET_KEY && process.env.FLW_SECRET_HASH);
   return Boolean(process.env.MONNIFY_API_KEY && process.env.MONNIFY_SECRET_KEY && process.env.MONNIFY_CONTRACT_CODE);
 }
 
