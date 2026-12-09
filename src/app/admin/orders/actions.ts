@@ -14,3 +14,29 @@ export async function updateOrderStatus(formData: FormData): Promise<void> {
   revalidatePath("/admin/orders");
   revalidatePath("/account/orders");
 }
+
+export async function updateDeliveryFee(formData: FormData): Promise<void> {
+  const id = String(formData.get("orderId") || "");
+  const rawFee = String(formData.get("deliveryFee") || "").trim();
+  if (!/^[0-9a-f-]{36}$/i.test(id) || !/^\d{1,10}(\.\d{1,2})?$/.test(rawFee)) return;
+
+  const fee = Number(rawFee);
+  if (!Number.isFinite(fee) || fee < 0 || fee > 9999999999.99) return;
+
+  const { db } = await requireAdmin();
+  const { data: order } = await db.from("orders")
+    .select("subtotal,payment_status").eq("id", id).maybeSingle();
+  if (!order || order.payment_status !== "not_started") return;
+
+  const total = Number(order.subtotal) + fee;
+  if (!Number.isFinite(total) || total > 9999999999.99) return;
+
+  await db.from("orders").update({
+    delivery_fee: fee,
+    total,
+    updated_at: new Date().toISOString(),
+  }).eq("id", id).eq("payment_status", "not_started");
+
+  revalidatePath("/admin/orders");
+  revalidatePath("/account/orders");
+}
