@@ -127,8 +127,8 @@ export default async function AdminSettingsPage({searchParams}:{searchParams:Pro
               </>}
               <Toggle label="Enable this gateway for customer checkout" name="enabled" checked={Boolean(status?.enabled)}/>
               <button className="button" type="submit">Save {provider[0].toUpperCase()+provider.slice(1)} settings</button>
-              <form action={testPaymentGateway} className="admin-gateway-test-form"><input type="hidden" name="provider" value={provider}/><button className="button outline" type="submit">Test connection</button></form>
-            </form>;
+            </form>
+            <form action={testPaymentGateway} className="admin-gateway-test-form"><input type="hidden" name="provider" value={provider}/><button className="button outline" type="submit">Test connection</button></form>;
           })}
         </div>
         <p className="note">Webhook endpoints must also be registered in each provider dashboard. Use test credentials first. For Monnify, the environment selector automatically chooses the official sandbox or live API host.</p>
