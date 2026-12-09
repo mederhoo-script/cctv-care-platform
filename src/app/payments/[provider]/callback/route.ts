@@ -59,10 +59,10 @@ export async function GET(request: NextRequest, context: { params: Promise<{ pro
     }
 
     if (failedStatuses.has(verified.status.toLowerCase())) {
-      await admin.from("payment_attempts").update({ status: "failed", updated_at: new Date().toISOString() })
-        .eq("provider", provider).eq("provider_reference", reference).in("status", ["created", "pending"]);
-      await admin.from("orders").update({ payment_status: "failed", updated_at: new Date().toISOString() })
-        .eq("id", attempt.order_id).eq("payment_status", "pending");
+      await admin.rpc("fail_payment_attempt", {
+        p_provider: provider,
+        p_provider_reference: reference,
+      });
       return NextResponse.redirect(new URL("/account/orders?payment=failed", request.url));
     }
 
