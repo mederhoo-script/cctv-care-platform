@@ -27,7 +27,6 @@ export default async function AdminSettingsPage({searchParams}:{searchParams:Pro
   const brand = settings.brand || {};
   const storefront = settings.storefront || {};
   const homepage = settings.homepage || {};
-  const payments = settings.payments || {};
   const seo = settings.seo || {};
   const {availablePaymentProviders, configuredDefaultPaymentProvider} = await import("@/lib/payments/providers");
   const providers = await availablePaymentProviders();
