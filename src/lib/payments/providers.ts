@@ -4,6 +4,10 @@ import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 
 export type PaymentProvider = "paystack" | "flutterwave" | "monnify";
 
+export function asRecord(value: unknown): Record<string, unknown> {
+  return value !== null && typeof value === "object" ? value as Record<string, unknown> : {};
+}
+
 export type PayableOrder = {
   id: string;
   order_number: string;
@@ -55,7 +59,7 @@ async function responseJson(response: Response) {
   if (!response.ok || !data || typeof data !== "object") {
     throw new Error("The payment provider could not process the request.");
   }
-  return data as Record<string, any>;
+  return data as Record<string, unknown>;
 }
 
 export async function initializeProviderPayment(
@@ -89,7 +93,7 @@ export async function initializeProviderPayment(
       cache: "no-store",
     });
     const data = await responseJson(response);
-    const authorizationUrl = data.data?.authorization_url;
+    const authorizationUrl = asRecord(data.data).authorization_url;
     if (data.status !== true || typeof authorizationUrl !== "string") {
       throw new Error("Paystack did not return a checkout link.");
     }
@@ -119,7 +123,7 @@ export async function initializeProviderPayment(
       cache: "no-store",
     });
     const data = await responseJson(response);
-    const authorizationUrl = data.data?.link;
+    const authorizationUrl = asRecord(data.data).link;
     if (data.status !== "success" || typeof authorizationUrl !== "string") {
       throw new Error("Flutterwave did not return a checkout link.");
     }
@@ -134,7 +138,7 @@ export async function initializeProviderPayment(
     cache: "no-store",
   });
   const auth = await responseJson(authResponse);
-  const token = auth.responseBody?.accessToken;
+  const token = asRecord(auth.responseBody).accessToken;
   if (auth.requestSuccessful !== true || typeof token !== "string") {
     throw new Error("Monnify authentication failed.");
   }
@@ -157,7 +161,7 @@ export async function initializeProviderPayment(
     cache: "no-store",
   });
   const initialized = await responseJson(initResponse);
-  const authorizationUrl = initialized.responseBody?.checkoutUrl;
+  const authorizationUrl = asRecord(initialized.responseBody).checkoutUrl;
   if (initialized.requestSuccessful !== true || typeof authorizationUrl !== "string") {
     throw new Error("Monnify did not return a checkout link.");
   }
@@ -173,10 +177,10 @@ async function monnifyAccessToken() {
     cache: "no-store",
   });
   const data = await responseJson(response);
-  if (data.requestSuccessful !== true || typeof data.responseBody?.accessToken !== "string") {
+  if (data.requestSuccessful !== true || typeof asRecord(data.responseBody).accessToken !== "string") {
     throw new Error("Monnify authentication failed.");
   }
-  return { baseUrl, token: data.responseBody.accessToken as string };
+  return { baseUrl, token: asRecord(data.responseBody).accessToken as string };
 }
 
 export async function verifyProviderPayment(
@@ -190,7 +194,7 @@ export async function verifyProviderPayment(
       cache: "no-store",
     });
     const result = await responseJson(response);
-    const tx = result.data;
+    const tx = asRecord(result.data);
     return {
       success: result.status === true && tx?.status === "success" && tx?.reference === reference,
       reference: String(tx?.reference || ""),
@@ -223,7 +227,7 @@ export async function verifyProviderPayment(
     { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" },
   );
   const result = await responseJson(response);
-  const tx = result.responseBody;
+  const tx = asRecord(result.responseBody);
   return {
     success: result.requestSuccessful === true && tx?.paymentStatus === "PAID" && tx?.paymentReference === reference,
     reference: String(tx?.paymentReference || ""),
