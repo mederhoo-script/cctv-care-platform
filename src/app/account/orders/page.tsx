@@ -37,6 +37,13 @@ export default async function MyOrdersPage({ searchParams }: { searchParams: Pro
   const { data: orders, error } = await db.from("orders")
     .select("id,order_number,status,payment_status,currency,subtotal,delivery_fee,total,shipping_carrier,tracking_number,tracking_url,fulfillment_notes,created_at,order_items(product_name,quantity,unit_price,line_total)")
     .order("created_at", { ascending: false }).limit(50);
+  const orderIds = (orders || []).map((order) => order.id);
+  const { data: shipments } = orderIds.length
+    ? await db.from("shipping_shipments")
+        .select("order_id,provider,waybill_number,status,tracking_url,estimated_delivery_at,booked_at,delivered_at")
+        .in("order_id", orderIds)
+    : { data: [] };
+  const shipmentByOrder = new Map((shipments || []).map((shipment) => [shipment.order_id, shipment]));
   const providers = availablePaymentProviders();
   const defaultProvider = defaultPaymentProvider();
 
@@ -81,7 +88,36 @@ export default async function MyOrdersPage({ searchParams }: { searchParams: Pro
                     ? <p className="note">Delivery pricing was not available for this older order. Please contact CCTV Care.</p>
                     : <div className="order-card-footer"><span>Delivery: {money(Number(order.delivery_fee), order.currency)}</span><strong>Total: {money(Number(order.total), order.currency)}</strong></div>}
                   {order.payment_status === "pending" && <form action={checkOrderPaymentStatus} className="pay-order-form"><input type="hidden" name="orderId" value={order.id} /><button className="button button-secondary" type="submit">Check payment status</button><small>We will verify directly with your payment provider. This will not start a new charge.</small></form>}
-                  {order.payment_status === "paid" ? <div className="order-tracking"><strong>Delivery tracking</strong>{order.shipping_carrier && <p>Carrier: {order.shipping_carrier}</p>}{order.tracking_number && <p>Tracking number: {order.tracking_number}</p>}{order.fulfillment_notes && <p>{order.fulfillment_notes}</p>}{order.tracking_url && <a className="text-link" href={order.tracking_url} target="_blank" rel="noreferrer">Track shipment</a>}{!order.shipping_carrier && !order.tracking_number && !order.tracking_url && <p>Your order is paid. Tracking details will appear here when dispatched.</p>}</div>
+                  {order.payment_status === "paid" ? (() => {
+                    const shipment = shipmentByOrder.get(order.id);
+                    const shipmentStatus = shipment?.status || "pending";
+                    const isDispatched = ["picked_up", "in_transit", "out_for_delivery", "delivered"].includes(shipmentStatus) || ["dispatched", "delivered"].includes(order.status);
+                    const isDelivered = shipmentStatus === "delivered" || order.status === "delivered";
+                    const isProcessing = ["processing", "ready_for_dispatch", "dispatched", "delivered"].includes(order.status);
+                    const steps = [
+                      { title: "Order placed", done: true, detail: new Date(order.created_at).toLocaleDateString("en-NG", { dateStyle: "medium" }) },
+                      { title: "Payment confirmed", done: true, detail: "Payment verified" },
+                      { title: "Preparing order", done: isProcessing, detail: isProcessing ? "Your order is being prepared" : "Awaiting fulfilment update" },
+                      { title: "Dispatched", done: isDispatched, detail: isDispatched ? "Your parcel is with the delivery service" : "Tracking appears after dispatch" },
+                      { title: "Delivered", done: isDelivered, detail: isDelivered ? "Order delivered" : "Awaiting delivery" },
+                    ];
+                    return <div className="order-tracking" style={{ marginTop: "1.25rem", padding: "1rem", border: "1px solid #dce4ee", borderRadius: "12px" }}>
+                      <strong>Delivery progress</strong>
+                      <ol aria-label="Order delivery progress" style={{ display: "grid", gap: ".85rem", listStyle: "none", padding: 0, margin: "1rem 0" }}>
+                        {steps.map((step, index) => <li key={step.title} style={{ display: "grid", gridTemplateColumns: "24px minmax(0,1fr)", gap: ".7rem", alignItems: "start" }}>
+                          <span aria-hidden="true" style={{ display: "grid", placeItems: "center", width: "22px", height: "22px", borderRadius: "50%", background: step.done ? "#e7f7ed" : "#f1f5f9", color: step.done ? "#187344" : "#64748b", fontSize: "12px", fontWeight: 800 }}>{step.done ? "✓" : index + 1}</span>
+                          <span><strong style={{ display: "block", color: "#19304c", fontSize: "13px" }}>{step.title}</strong><small style={{ color: "#64748b" }}>{step.detail}</small></span>
+                        </li>)}
+                      </ol>
+                      {order.shipping_carrier && <p>Carrier: {order.shipping_carrier}</p>}
+                      {(order.tracking_number || shipment?.waybill_number) && <p>Tracking / waybill: {order.tracking_number || shipment?.waybill_number}</p>}
+                      {shipment && <p>Shipment status: {label(shipmentStatus)}</p>}
+                      {shipment?.estimated_delivery_at && <p>Estimated delivery: {new Date(shipment.estimated_delivery_at).toLocaleDateString("en-NG", { dateStyle: "medium" })}</p>}
+                      {order.fulfillment_notes && <p>{order.fulfillment_notes}</p>}
+                      {(order.tracking_url || shipment?.tracking_url) && <a className="text-link" href={order.tracking_url || shipment?.tracking_url || "#"} target="_blank" rel="noreferrer">Track shipment</a>}
+                      {!order.shipping_carrier && !order.tracking_number && !order.tracking_url && !shipment && <p>Your order is paid. Dispatch and tracking details will appear here when available.</p>}
+                    </div>;
+                  })()
                     : order.payment_status !== "pending" && order.status === "confirmed" && order.delivery_fee !== null && order.total !== null
                       ? <PayOrderButton orderId={order.id} providers={providers} defaultProvider={defaultProvider} />
                       : null}
