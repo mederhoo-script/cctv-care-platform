@@ -142,8 +142,8 @@ export async function initializeProviderPayment(
     return { authorizationUrl };
   }
 
-  const baseUrl = (process.env.MONNIFY_BASE_URL || "https://sandbox.monnify.com").replace(/\/$/, "");
-  const credentials = Buffer.from(`${process.env.MONNIFY_API_KEY}:${process.env.MONNIFY_SECRET_KEY}`).toString("base64");
+  const baseUrl = (config.baseUrl || "https://sandbox.monnify.com").replace(/\/$/, "");
+  const credentials = Buffer.from(`${config.apiKey}:${config.secretKey}`).toString("base64");
   const authResponse = await fetch(`${baseUrl}/api/v1/auth/login`, {
     method: "POST",
     headers: { Authorization: `Basic ${credentials}`, "Content-Type": "application/json" },
@@ -202,9 +202,11 @@ export async function verifyProviderPayment(
   reference: string,
   transactionId?: string,
 ): Promise<VerifiedPayment> {
+  const config = await getGatewayConfig(provider);
+  if (!config.enabled) throw new Error("This payment gateway is not enabled or is missing credentials.");
   if (provider === "paystack") {
     const response = await fetch(`https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`, {
-      headers: { Authorization: `Bearer ${process.env.PAYSTACK_SECRET_KEY}` },
+      headers: { Authorization: `Bearer ${config.secretKey}` },
       cache: "no-store",
     });
     const result = await responseJson(response);
@@ -222,7 +224,7 @@ export async function verifyProviderPayment(
   if (provider === "flutterwave") {
     if (!transactionId || !/^\d+$/.test(transactionId)) throw new Error("Missing Flutterwave transaction ID.");
     const response = await fetch(`https://api.flutterwave.com/v3/transactions/${encodeURIComponent(transactionId)}/verify`, {
-      headers: { Authorization: `Bearer ${process.env.FLW_SECRET_KEY}` },
+      headers: { Authorization: `Bearer ${config.secretKey}` },
       cache: "no-store",
     });
     const result = await responseJson(response);
@@ -261,9 +263,10 @@ export function safeEqualHex(expected: string, received: string) {
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
-export function verifyPaystackWebhook(rawBody: string, headers: Headers) {
-  const signingSecret = process.env.PAYSTACK_WEBHOOK_SECRET;
-  const secretKey = process.env.PAYSTACK_SECRET_KEY;
+export async function verifyPaystackWebhook(rawBody: string, headers: Headers) {
+  const config = await getGatewayConfig("paystack");
+  const signingSecret = config.webhookSecret;
+  const secretKey = config.secretKey;
   const modern = headers.get("paystack-signature");
   if (modern && signingSecret) {
     const parts = modern.split(",");
@@ -280,8 +283,9 @@ export function verifyPaystackWebhook(rawBody: string, headers: Headers) {
   return safeEqualHex(expected, legacy);
 }
 
-export function verifyFlutterwaveWebhook(headers: Headers) {
-  const secret = process.env.FLW_SECRET_HASH;
+export async function verifyFlutterwaveWebhook(headers: Headers) {
+  const config = await getGatewayConfig("flutterwave");
+  const secret = config.webhookSecret;
   const received = headers.get("verif-hash");
   if (!secret || !received) return false;
   const a = Buffer.from(secret);
@@ -289,8 +293,9 @@ export function verifyFlutterwaveWebhook(headers: Headers) {
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
-export function verifyMonnifyWebhook(rawBody: string, headers: Headers) {
-  const secret = process.env.MONNIFY_SECRET_KEY;
+export async function verifyMonnifyWebhook(rawBody: string, headers: Headers) {
+  const config = await getGatewayConfig("monnify");
+  const secret = config.secretKey;
   const signature = headers.get("monnify-signature");
   if (!secret || !signature) return false;
   const expected = createHmac("sha512", secret).update(rawBody).digest("hex");
