@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Camera, HardDrive, Network, Cable, Zap, Shield, Video, Radio } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { ProductsCatalogue } from "@/components/products-catalogue";
-import { getPublicStorefrontSettings } from "@/lib/site";
+import { getPublicStorefrontSettings } from "@/lib/site-settings";
 
 export const metadata: Metadata = { title: "Surveillance Products" };
 
