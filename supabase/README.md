@@ -111,7 +111,7 @@ After applying migration `0017_expire_abandoned_orders.sql`, enable the `pg_cron
 select cron.schedule(
   'cctv-care-expire-abandoned-orders',
   '*/15 * * * *',
-  $select public.expire_abandoned_orders(interval '30 minutes');$
+  'select public.expire_abandoned_orders(interval ''30 minutes'');'
 );
 ```
 
