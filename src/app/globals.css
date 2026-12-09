@@ -51,4 +51,4 @@
 .admin-order-address p { margin: .35rem 0; }
 .admin-order-status-form { display: flex; align-items: end; flex-wrap: wrap; gap: .8rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #e7edf4; }
 .admin-order-status-form label { display: grid; gap: .35rem; min-width: 220px; color: #19304c; font-size: .88rem; font-weight: 600; }
-.admin-order-status-form select { min-height: 42px; padding: .6rem .75rem; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; color: #10243d; font: inherit; }
+.admin-order-status-form select, .admin-order-status-form input { min-height: 42px; padding: .6rem .75rem; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; color: #10243d; font: inherit; }
