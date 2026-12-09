@@ -31,6 +31,12 @@ export async function startOrderPayment(formData: FormData): Promise<void> {
   if (order.currency !== "NGN") redirect("/account/orders?payment=currency");
 
   const admin = createAdminClient();
+  const { data: activeAttempt } = await admin.from("payment_attempts")
+    .select("provider,authorization_url")
+    .eq("order_id", order.id).in("status", ["created", "pending"]).maybeSingle();
+  if (activeAttempt?.authorization_url) redirect(activeAttempt.authorization_url);
+  if (activeAttempt) redirect("/account/orders?payment=pending");
+
   const reference = newPaymentReference(order.order_number);
   const { data: started, error: startError } = await admin.rpc("begin_order_payment", {
     p_order_id: order.id,
