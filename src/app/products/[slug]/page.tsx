@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { Camera, ArrowLeft } from "lucide-react";
 import { AddToCartButton } from "@/components/cart/cart-controls";
 import { createClient } from "@/lib/supabase/server";
-import { getPublicStorefrontSettings } from "@/lib/site";
+import { getPublicStorefrontSettings } from "@/lib/site-settings";
 
 type ProductDetail = {
   id: string;
