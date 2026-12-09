@@ -59,6 +59,8 @@ Set these in local development and the hosting provider:
 
 Add the local and deployed callback URLs to Supabase Authentication → URL Configuration → Redirect URLs (for example, `http://localhost:3000/auth/callback` and `https://YOUR-DOMAIN/auth/callback`). Password recovery uses this callback before opening `/reset-password`.
 
+The `0009_payment_ledger.sql` migration creates a private payment-attempt ledger. Payment attempts have no browser grants or public policies; payment initiation and provider callback verification must be implemented server-side after the gateway is selected.
+
 The contact form stores enquiries in `public.contact_requests`; public visitors can submit but cannot read submissions. Staff and administrators can read and update requests.
 
 The Supabase service-role key is not needed by the current browser/server-client foundation. Never put it in a `NEXT_PUBLIC_*` variable or expose it to client-side code.
