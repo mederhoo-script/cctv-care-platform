@@ -5,6 +5,7 @@ const links = [
   ["Overview", "/admin"],
   ["Settings", "/admin/settings"],
   ["Products", "/admin/products"],
+  ["Categories", "/admin/categories"],
   ["Orders", "/admin/orders"],
   ["Delivery", "/admin/shipping"],
   ["Enquiries", "/admin/enquiries"],
