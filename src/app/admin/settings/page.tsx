@@ -117,7 +117,7 @@ export default async function AdminSettingsPage({searchParams}:{searchParams:Pro
                 </select>
               </label>
               {provider==="monnify" ? <>
-                <Field label="Monnify API key" name="api_key" value="" placeholder="Paste API key (blank keeps saved value)"/>
+                <label className="admin-setting-field">Monnify API key<input name="api_key" type="password" autoComplete="new-password" placeholder="Paste API key (blank keeps saved value)"/></label>
                 <label className="admin-setting-field">Monnify secret key<input name="secret_key" type="password" autoComplete="new-password" placeholder="Paste secret key (blank keeps saved value)"/></label>
                 <Field label="Contract code" name="contract_code" value="" placeholder="Enter your Monnify contract code"/>
               </> : <>
