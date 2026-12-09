@@ -122,9 +122,9 @@ begin
       raise exception 'Invalid product quantity';
     end if;
     if exists (
-      select 1 from jsonb_array_elements(p_items) x
-      where x->>'productId' = v_product_id::text
-      group by x->>'productId' having count(*) > 1
+      select 1 from jsonb_array_elements(p_items) as x(value)
+      where x.value->>'productId' = v_product_id::text
+      group by x.value->>'productId' having count(*) > 1
     ) then
       raise exception 'Duplicate products in cart';
     end if;
