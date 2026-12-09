@@ -3,7 +3,12 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { retryOrderEmail, updateOrderStatus, updateOrderTracking } from "./actions";
 
 export const metadata = { title: "Orders | CCTV Care Admin" };
-const statuses = ["confirmed","processing","ready_for_dispatch","dispatched","delivered","cancelled"];
+const nextStatuses: Record<string, string[]> = {
+  confirmed: ["processing", "ready_for_dispatch", "dispatched", "delivered"],
+  processing: ["ready_for_dispatch", "dispatched", "delivered"],
+  ready_for_dispatch: ["dispatched", "delivered"],
+  dispatched: ["delivered"],
+};
 function money(value: number, currency: string) {
   try { return new Intl.NumberFormat("en-NG", { style: "currency", currency, maximumFractionDigits: 2 }).format(value); }
   catch { return `${currency} ${value.toLocaleString("en-NG")}`; }
@@ -63,7 +68,7 @@ export default async function AdminOrdersPage() {
                 <button className="button outline" type="submit">Save shipment update</button>
               </form>;
             })()}
-            {order.payment_status === "paid" && <form action={updateOrderStatus} className="admin-order-status-form"><input type="hidden" name="orderId" value={order.id} /><label>Fulfilment status<select name="status" defaultValue={order.status}>{statuses.filter((status) => status !== "cancelled").map((status) => <option key={status} value={status}>{label(status)}</option>)}</select></label><button className="button" type="submit">Update fulfilment</button></form>}
+            {order.payment_status === "paid" && (nextStatuses[order.status]?.length ? <form action={updateOrderStatus} className="admin-order-status-form"><input type="hidden" name="orderId" value={order.id} /><label>Next fulfilment stage<select name="status" defaultValue={nextStatuses[order.status][0]}>{nextStatuses[order.status].map((status) => <option key={status} value={status}>{label(status)}</option>)}</select></label><button className="button" type="submit">Update fulfilment</button></form> : <p className="form-success">Order fulfilment is complete.</p>)}
             {order.payment_status === "pending" && <p className="note">Payment is still being checked with the provider. Cancellation is disabled until the payment result is known.</p>}
             {order.payment_status !== "paid" && order.payment_status !== "pending" && order.status !== "cancelled" && <form action={updateOrderStatus} className="admin-order-status-form"><input type="hidden" name="orderId" value={order.id} /><input type="hidden" name="status" value="cancelled" /><button className="button outline" type="submit">Cancel unpaid order and release reserved stock</button></form>}
           </article>
