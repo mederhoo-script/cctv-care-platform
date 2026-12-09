@@ -4,7 +4,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { sendOrderEmail } from "@/lib/notifications/order-email";
 
 export async function POST(request: NextRequest) {
-  if (!verifyFlutterwaveWebhook(request.headers)) {
+  if (!(await verifyFlutterwaveWebhook(request.headers))) {
     return NextResponse.json({ received: false }, { status: 401 });
   }
 
