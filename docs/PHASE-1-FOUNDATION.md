@@ -13,17 +13,20 @@ Implemented:
 - Persistent browser cart with quantity controls and live catalogue pricing display.
 - Authenticated checkout that recalculates product prices in a secure database function and stores immutable order-item snapshots.
 - Customer order history and admin order-status management with row-level security.
+- Admin delivery-fee confirmation; payment is available only after an order is confirmed and the final total is set.
+- Paystack-default payment selection with optional Flutterwave and Monnify gateways, server-side verification, private payment attempts and provider webhook endpoints.
 
 ## Setup
 1. Use Node.js 20.9+.
 2. Run `npm install`.
-3. Copy `.env.example` to `.env.local` and configure Supabase URL, anon/publishable key and the correct public site URL.
+3. Copy `.env.example` to `.env.local` and configure Supabase URL, anon/publishable key, site URL and server-only service-role key.
 4. Apply every SQL file in `supabase/migrations` in filename order to a fresh Supabase project.
-5. Set Supabase Auth Site URL and allow the app's `/auth/callback` URL in Redirect URLs.
-6. Register your owner account and promote it to admin using the trusted SQL procedure in [the Supabase setup guide](../supabase/README.md).
-7. Run `npm run typecheck`, `npm run lint` and `npm run build`.
+5. Configure the required gateway credentials and provider webhook URLs as documented in [the Supabase setup guide](../supabase/README.md).
+6. Set Supabase Auth Site URL and allow the app's `/auth/callback` URL in Redirect URLs.
+7. Register your owner account and promote it to admin using the trusted SQL procedure in [the Supabase setup guide](../supabase/README.md).
+8. Run `npm run typecheck`, `npm run lint` and `npm run build`.
 
-## Acceptance checklist (requires testing against a real Supabase project)
+## Acceptance checklist (requires testing against a real Supabase project and provider sandbox)
 - [ ] Register, confirm email and sign in.
 - [ ] Request password reset and successfully set a new password.
 - [ ] Sign out and confirm protected account/admin pages redirect correctly.
@@ -38,7 +41,10 @@ Implemented:
 - [ ] Public visitors can submit contact enquiries but cannot read stored submissions.
 - [ ] Staff/admin permissions are limited by database policies.
 - [ ] All migrations apply cleanly to a fresh Supabase project.
+- [ ] A customer cannot pay an order before confirmation and delivery-fee assignment.
+- [ ] Paystack, Flutterwave and Monnify sandbox payments verify exact amount, currency and provider reference.
+- [ ] Repeated callbacks/webhooks do not mark the same order paid more than once.
 - [ ] CI passes typecheck, lint and production build.
 - [ ] Review mobile, tablet and desktop layouts.
 
-Gateway checkout and webhook verification, shipping automation, order notifications, trade approval workflow, blog and launch hardening remain upcoming work. The current build is not yet a production commerce launch.
+Shipping automation, order notifications, trade approval workflow, blog and final launch hardening remain upcoming work. Live payment acceptance still requires the merchant accounts, credentials, dashboard webhook configuration and real sandbox/production acceptance tests. The current build is not yet a production commerce launch.
