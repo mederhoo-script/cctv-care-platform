@@ -1,25 +1,37 @@
-# Phase 1 — Foundation
+# Phase 1 — Foundation and first catalogue features
 
-Includes the Next.js App Router project, strict TypeScript, Tailwind design foundation, responsive shell, public company/service pages, Supabase browser/server clients, registration/login/logout/password-reset request screens, account profile editing, initial schema and RLS migrations, category seeds and setup guide.
+Implemented:
+- Next.js App Router, TypeScript, Tailwind design foundation and responsive public company/service pages.
+- Supabase browser/server clients, registration, sign-in, sign-out and password recovery with a protected auth callback.
+- Account profile editing with database protection against self-service role and trade-approval changes.
+- Product categories, product pricing fields, storage bucket, active public catalogue and dynamic product detail pages.
+- Admin-only product creation, publishing/unpublishing and archiving.
+- Contact enquiry form with server-side validation, honeypot field and private enquiry storage.
+- Search-engine sitemap and crawler rules for private account routes.
 
 ## Setup
 1. Use Node.js 20.9+.
 2. Run `npm install`.
-3. Copy `.env.example` to `.env.local` and configure Supabase URL and anon key.
+3. Copy `.env.example` to `.env.local` and configure Supabase URL, anon/publishable key and the correct public site URL.
 4. Apply every SQL file in `supabase/migrations` in filename order to a fresh Supabase project.
-5. Set Supabase Auth Site URL and allowed redirect URLs to the app URL.
-6. Run `npm run typecheck`, `npm run lint` and `npm run build`.
+5. Set Supabase Auth Site URL and allow the app's `/auth/callback` URL in Redirect URLs.
+6. Register your owner account and promote it to admin using the trusted SQL procedure in [the Supabase setup guide](../supabase/README.md).
+7. Run `npm run typecheck`, `npm run lint` and `npm run build`.
 
 ## Acceptance checklist (requires testing against a real Supabase project)
-- [ ] Register and confirm an email.
-- [ ] Sign in, sign out and request password reset.
+- [ ] Register, confirm email and sign in.
+- [ ] Request password reset and successfully set a new password.
+- [ ] Sign out and confirm protected account/admin pages redirect correctly.
 - [ ] New profiles are retail by default.
 - [ ] A user can update their own contact and business profile fields.
 - [ ] A user cannot change their own role or trade approval.
-- [ ] Protected account data is unavailable to anonymous visitors.
-- [ ] Staff/admin write access is limited by database policies.
-- [ ] Migrations apply cleanly to a fresh Supabase project.
+- [ ] Public visitors can read only active products and categories.
+- [ ] Admin can create a draft product, publish it and archive it.
+- [ ] Product detail pages show only active products.
+- [ ] Public visitors can submit contact enquiries but cannot read stored submissions.
+- [ ] Staff/admin permissions are limited by database policies.
+- [ ] All migrations apply cleanly to a fresh Supabase project.
 - [ ] CI passes typecheck, lint and production build.
 - [ ] Review mobile, tablet and desktop layouts.
 
-The full admin dashboard, product management, live catalogue, cart, checkout, payment integrations, order tracking, trade approval workflow, enquiry storage/email, blog and launch hardening are later phases. This is not yet a production checkout or full commerce launch.
+Cart, checkout, payment integrations, shipping, order tracking, trade approval workflow, image upload UI, admin enquiry inbox, email notifications, blog and launch hardening remain upcoming work. The current build is not yet a production commerce launch.
