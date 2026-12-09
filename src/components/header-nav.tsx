@@ -7,7 +7,7 @@ import {Menu, X, UserRound, LogOut} from "lucide-react";
 import {CartIndicator} from "@/components/cart/cart-controls";
 import {nav,whatsapp} from "@/lib/site";
 
-export function HeaderNav({isLoggedIn}:{isLoggedIn:boolean}) {
+export function HeaderNav({isLoggedIn,allowRegistration=true,whatsappNumber}:{isLoggedIn:boolean;allowRegistration?:boolean;whatsappNumber?:string}) {
   const pathname = usePathname();
   const [menuOpen,setMenuOpen] = useState(false);
   const links = nav.map(([label,href]) => ({label,href}));
@@ -24,9 +24,9 @@ export function HeaderNav({isLoggedIn}:{isLoggedIn:boolean}) {
         <form action="/auth/signout" method="post"><button className="button outline account-signup" type="submit"><LogOut size={15}/> Sign out</button></form>
       </> : <>
         <Link className="account-entry" href="/login">Log in</Link>
-        <Link className="button account-signup" href="/register">Sign up</Link>
+        {allowRegistration && <Link className="button account-signup" href="/register">Sign up</Link>}
       </>}
-      <a className="button quote-button" href={whatsapp("I would like a CCTV quote.")}>Get a quote</a>
+      <a className="button quote-button" href={whatsapp("I would like a CCTV quote.",whatsappNumber)}>Get a quote</a>
       <button type="button" className="mobile-menu-toggle" aria-label={menuOpen?"Close navigation":"Open navigation"} aria-expanded={menuOpen} aria-controls="mobile-navigation" onClick={()=>setMenuOpen(value=>!value)}>
         {menuOpen?<X size={22}/>:<Menu size={22}/>}
       </button>
@@ -37,7 +37,7 @@ export function HeaderNav({isLoggedIn}:{isLoggedIn:boolean}) {
       </nav>
       <div className="mobile-navigation-account">
         {isLoggedIn ? <><Link href="/account" onClick={()=>setMenuOpen(false)}>My account</Link><form action="/auth/signout" method="post"><button type="submit" className="mobile-signout-button">Sign out</button></form></> : <><Link href="/login" onClick={()=>setMenuOpen(false)}>Log in</Link><Link href="/register" onClick={()=>setMenuOpen(false)}>Create an account</Link></>}
-        <a href={whatsapp("I would like a CCTV quote.")}>Request a quote on WhatsApp</a>
+        <a href={whatsapp("I would like a CCTV quote.",whatsappNumber)}>Request a quote on WhatsApp</a>
       </div>
     </div>}
   </div>;
