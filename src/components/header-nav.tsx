@@ -36,7 +36,7 @@ export function HeaderNav({isLoggedIn,allowRegistration=true,whatsappNumber}:{is
         {links.map(link=><Link key={link.href} href={link.href} className={isActive(link.href)?"mobile-nav-link active":"mobile-nav-link"} aria-current={isActive(link.href)?"page":undefined} onClick={()=>setMenuOpen(false)}>{link.label}</Link>)}
       </nav>
       <div className="mobile-navigation-account">
-        {isLoggedIn ? <><Link href="/account" onClick={()=>setMenuOpen(false)}>My account</Link><form action="/auth/signout" method="post"><button type="submit" className="mobile-signout-button">Sign out</button></form></> : <><Link href="/login" onClick={()=>setMenuOpen(false)}>Log in</Link><Link href="/register" onClick={()=>setMenuOpen(false)}>Create an account</Link></>}
+        {isLoggedIn ? <><Link href="/account" onClick={()=>setMenuOpen(false)}>My account</Link><form action="/auth/signout" method="post"><button type="submit" className="mobile-signout-button">Sign out</button></form></> : <><Link href="/login" onClick={()=>setMenuOpen(false)}>Log in</Link>{allowRegistration && <Link href="/register" onClick={()=>setMenuOpen(false)}>Create an account</Link>}</>}
         <a href={whatsapp("I would like a CCTV quote.",whatsappNumber)}>Request a quote on WhatsApp</a>
       </div>
     </div>}
