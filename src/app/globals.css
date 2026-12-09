@@ -57,3 +57,11 @@
 .pay-order-form label { display: grid; gap: .35rem; min-width: 210px; color: #19304c; font-size: .9rem; font-weight: 600; }
 .pay-order-form select { min-height: 44px; padding: .65rem .8rem; border: 1px solid #cbd5e1; border-radius: 9px; background: #fff; color: #10243d; font: inherit; }
 .form-success { padding: .8rem 1rem; border: 1px solid #b7e4ca; border-radius: 10px; background: #effaf3; color: #17653a; }
+
+.shipping-rate-editor { margin-bottom: 1.5rem; }
+.shipping-rate-editor h2 { margin-top: 0; }
+.shipping-rate-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); align-items: end; gap: .8rem; }
+.shipping-active { display: flex !important; align-items: center; gap: .5rem !important; min-height: 44px; }
+.checkout-total-summary { width: min(100%, 480px); margin: 1.25rem auto; padding: 1rem; border: 1px solid #dbe4ef; border-radius: 12px; text-align: left; }
+.checkout-total-summary > div { display: flex; justify-content: space-between; gap: 1rem; padding: .65rem 0; }
+.checkout-total-summary > div:last-child { border-top: 1px solid #dbe4ef; margin-top: .3rem; padding-top: 1rem; font-size: 1.08rem; }
