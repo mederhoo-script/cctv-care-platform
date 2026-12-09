@@ -34,6 +34,12 @@ export async function saveAdminSettings(form: FormData): Promise<void> {
     if (!name || !phone || (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) {
       throw new Error("Enter a business name, phone number and valid email address.");
     }
+  } else if (key === "brand") {
+    const primary = textValue(form, "primary", 7);
+    const secondary = textValue(form, "secondary", 7);
+    const background = textValue(form, "background", 7);
+    if (![primary, secondary, background].every(color => /^#[0-9a-f]{6}$/i.test(color))) throw new Error("Use valid six-digit hex colours.");
+    value = { primary, secondary, background };
   } else if (key === "storefront") {
     value = {
       currency: "NGN",
