@@ -31,7 +31,7 @@ const paymentMessages: Record<string, string> = {
 export default async function MyOrdersPage({ searchParams }: { searchParams: Promise<{ payment?: string }> }) {
   const [{ db }, params] = await Promise.all([requireUser(), searchParams]);
   const { data: orders, error } = await db.from("orders")
-    .select("id,order_number,status,payment_status,currency,subtotal,delivery_fee,total,created_at,order_items(product_name,quantity,unit_price,line_total)")
+    .select("id,order_number,status,payment_status,currency,subtotal,delivery_fee,total,shipping_carrier,tracking_number,tracking_url,fulfillment_notes,created_at,order_items(product_name,quantity,unit_price,line_total)")
     .order("created_at", { ascending: false }).limit(50);
   const providers = availablePaymentProviders();
   const defaultProvider = defaultPaymentProvider();
@@ -76,8 +76,7 @@ export default async function MyOrdersPage({ searchParams }: { searchParams: Pro
                   {order.delivery_fee === null
                     ? <p className="note">Delivery pricing was not available for this older order. Please contact CCTV Care.</p>
                     : <div className="order-card-footer"><span>Delivery: {money(Number(order.delivery_fee), order.currency)}</span><strong>Total: {money(Number(order.total), order.currency)}</strong></div>}
-                  {order.payment_status === "paid"
-                    ? <p className="form-success">Payment received. CCTV Care can now process your order.</p>
+                  {order.payment_status === "paid" ? <div className="order-tracking"><strong>Delivery tracking</strong>{order.shipping_carrier && <p>Carrier: {order.shipping_carrier}</p>}{order.tracking_number && <p>Tracking number: {order.tracking_number}</p>}{order.fulfillment_notes && <p>{order.fulfillment_notes}</p>}{order.tracking_url && <a className="text-link" href={order.tracking_url} target="_blank" rel="noreferrer">Track shipment</a>}{!order.shipping_carrier && !order.tracking_number && !order.tracking_url && <p>Your order is paid. Tracking details will appear here when dispatched.</p>}</div>
                     : order.status === "confirmed" && order.delivery_fee !== null && order.total !== null
                       ? <PayOrderButton orderId={order.id} providers={providers} defaultProvider={defaultProvider} />
                       : null}
