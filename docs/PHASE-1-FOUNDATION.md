@@ -38,4 +38,4 @@ Implemented:
 - [ ] CI passes typecheck, lint and production build.
 - [ ] Review mobile, tablet and desktop layouts.
 
-Delivery fee confirmation, payment gateway integrations, shipping automation, order notifications, trade approval workflow, blog and launch hardening remain upcoming work. The current build is not yet a production commerce launch.
+Gateway checkout and webhook verification, shipping automation, order notifications, trade approval workflow, blog and launch hardening remain upcoming work. The current build is not yet a production commerce launch.
