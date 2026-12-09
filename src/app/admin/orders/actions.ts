@@ -10,6 +10,8 @@ export async function updateOrderStatus(formData: FormData): Promise<void> {
   const status = String(formData.get("status") || "");
   if (!/^[0-9a-f-]{36}$/i.test(id) || !statuses.includes(status as typeof statuses[number])) return;
   const { db } = await requireAdmin();
+  const { data: order } = await db.from("orders").select("payment_status").eq("id", id).maybeSingle();
+  if (!order || order.payment_status === "pending") return;
   await db.from("orders").update({ status, updated_at: new Date().toISOString() }).eq("id", id);
   revalidatePath("/admin/orders");
   revalidatePath("/account/orders");
@@ -26,7 +28,7 @@ export async function updateDeliveryFee(formData: FormData): Promise<void> {
   const { db } = await requireAdmin();
   const { data: order } = await db.from("orders")
     .select("subtotal,payment_status").eq("id", id).maybeSingle();
-  if (!order || order.payment_status !== "not_started") return;
+  if (!order || !["not_started", "failed"].includes(order.payment_status)) return;
 
   const total = Number(order.subtotal) + fee;
   if (!Number.isFinite(total) || total > 9999999999.99) return;
@@ -34,8 +36,9 @@ export async function updateDeliveryFee(formData: FormData): Promise<void> {
   await db.from("orders").update({
     delivery_fee: fee,
     total,
+    payment_status: "not_started",
     updated_at: new Date().toISOString(),
-  }).eq("id", id).eq("payment_status", "not_started");
+  }).eq("id", id).in("payment_status", ["not_started", "failed"]);
 
   revalidatePath("/admin/orders");
   revalidatePath("/account/orders");
