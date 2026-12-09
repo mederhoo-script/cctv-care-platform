@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { submitContactRequest, type ContactFormState } from "./actions";
+import { submitContactRequest, type ContactFormState } from "@/app/contact/actions";
 
 const initialState: ContactFormState = { status: "idle", message: "" };
 
