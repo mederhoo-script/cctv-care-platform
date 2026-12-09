@@ -26,7 +26,6 @@ type Product = {
   currency: string;
   image_path: string | null;
   is_featured: boolean;
-  product_variants: { stock_quantity: number }[];
 };
 
 function money(value: number, currency: string) {
@@ -44,7 +43,7 @@ export default async function ProductsPage() {
   if (db) {
     const { data } = await db
       .from("products")
-      .select("id,name,slug,description,brand,price,currency,image_path,is_featured,product_variants(stock_quantity)")
+      .select("id,name,slug,description,brand,price,currency,image_path,is_featured")
       .eq("status", "active")
       .order("is_featured", { ascending: false })
       .order("created_at", { ascending: false });
@@ -71,7 +70,6 @@ export default async function ProductsPage() {
               </div>
               <div className="product-grid">
                 {products.map((product) => {
-                  const stock = product.product_variants.reduce((sum, variant) => sum + variant.stock_quantity, 0);
                   const imageUrl = product.image_path && db
                     ? db.storage.from("product-media").getPublicUrl(product.image_path).data.publicUrl
                     : null;
@@ -91,7 +89,7 @@ export default async function ProductsPage() {
                         <p>{product.description}</p>
                         <div className="product-meta">
                           <strong>{product.price === null ? "Request a quote" : money(product.price, product.currency)}</strong>
-                          <span className="note">{stock > 0 ? "In stock" : "Check availability"}</span>
+                          <span className="note">{"Check availability"}</span>
                         </div>
                         <Link className="text-link" href={`/contact?product=${encodeURIComponent(product.name)}`}>Enquire about this product ↗</Link>
                       </div>
