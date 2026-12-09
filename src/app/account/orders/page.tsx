@@ -45,7 +45,7 @@ export default async function MyOrdersPage({ searchParams }: { searchParams: Pro
         .in("order_id", orderIds)
     : { data: [] };
   const shipmentByOrder = new Map((shipments || []).map((shipment) => [shipment.order_id, shipment]));
-  const providers = availablePaymentProviders();
+  const providers = await availablePaymentProviders();
   const defaultProvider = await configuredDefaultPaymentProvider();
 
   return (
