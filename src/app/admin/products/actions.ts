@@ -79,3 +79,17 @@ export async function createProduct(
   revalidatePath("/admin/products");
   return { status: "success", message: "Product saved successfully." };
 }
+
+export async function updateProductStatus(formData: FormData): Promise<void> {
+  const productId = String(formData.get("productId") || "");
+  const nextStatus = String(formData.get("nextStatus") || "");
+
+  if (!/^[0-9a-f-]{36}$/i.test(productId) || !["draft", "active", "archived"].includes(nextStatus)) {
+    return;
+  }
+
+  const { db } = await requireAdmin();
+  await db.from("products").update({ status: nextStatus }).eq("id", productId);
+  revalidatePath("/products");
+  revalidatePath("/admin/products");
+}
