@@ -23,7 +23,7 @@ In a fresh Supabase project, open **SQL Editor** and run every file in `migratio
 16. `0016_payment_order_race_safety.sql`
 17. `0017_expire_abandoned_orders.sql`
 
-Do not skip migrations or run them out of order. If migration 0008 fails, do not edit or repeatedly rerun it. Apply `patches/0008_orders_and_secure_checkout_v2.sql` manually after 0001–0007 and before 0009–0016. This patch is outside the migrations folder to avoid a duplicate migration version. If 0008 succeeds on a fresh database, do not run the patch.
+Do not skip migrations or run them out of order. If migration 0008 fails, do not edit or repeatedly rerun it. Apply `patches/0008_orders_and_secure_checkout_v2.sql` manually after 0001–0007 and before 0009–0017. This patch is outside the migrations folder to avoid a duplicate migration version. If 0008 succeeds on a fresh database, do not run the patch.
 
 ## Disable email verification (password-only registration)
 
