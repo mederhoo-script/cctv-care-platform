@@ -13,10 +13,16 @@ export async function updateOrderStatus(formData: FormData): Promise<void> {
   const status = String(formData.get("status") || "");
   if (!/^[0-9a-f-]{36}$/i.test(id) || !statuses.includes(status as typeof statuses[number])) return;
   const { db } = await requireAdmin();
+  if (status === "cancelled") {
+    const admin = createAdminClient();
+    const { data: cancelled, error } = await admin.rpc("cancel_unpaid_order", { p_order_id: id });
+    if (error || !cancelled) return;
+    revalidatePath("/admin/orders");
+    revalidatePath("/account/orders");
+    return;
+  }
   const { data: order } = await db.from("orders").select("payment_status").eq("id", id).maybeSingle();
-  if (!order
-    || (status === "cancelled" && (order.payment_status === "pending" || order.payment_status === "paid"))
-    || (status !== "cancelled" && order.payment_status !== "paid")) return;
+  if (!order || order.payment_status !== "paid") return;
   const now = new Date().toISOString();
   const timestamps = status === "dispatched" ? { dispatched_at: now } : status === "delivered" ? { delivered_at: now } : {};
   await db.from("orders").update({ status, ...timestamps, updated_at: now }).eq("id", id);
