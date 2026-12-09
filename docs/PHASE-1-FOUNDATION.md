@@ -5,7 +5,8 @@ Implemented:
 - Supabase browser/server clients, registration, sign-in, sign-out and password recovery with a protected auth callback.
 - Account profile editing with database protection against self-service role and trade-approval changes.
 - Product categories, product pricing fields, storage bucket, active public catalogue and dynamic product detail pages.
-- Admin-only product creation, publishing/unpublishing and archiving.
+- Admin-only product creation, validated product image uploads, publishing/unpublishing and archiving.
+- Admin enquiry inbox with status tracking for new, in-progress, resolved and spam submissions.
 - Contact enquiry form with server-side validation, honeypot field and private enquiry storage.
 - Search-engine sitemap and crawler rules for private account routes.
 
@@ -26,7 +27,8 @@ Implemented:
 - [ ] A user can update their own contact and business profile fields.
 - [ ] A user cannot change their own role or trade approval.
 - [ ] Public visitors can read only active products and categories.
-- [ ] Admin can create a draft product, publish it and archive it.
+- [ ] Admin can create a draft product, upload a valid image, publish it and archive it.
+- [ ] Admin can review contact enquiries and update their statuses.
 - [ ] Product detail pages show only active products.
 - [ ] Public visitors can submit contact enquiries but cannot read stored submissions.
 - [ ] Staff/admin permissions are limited by database policies.
@@ -34,4 +36,4 @@ Implemented:
 - [ ] CI passes typecheck, lint and production build.
 - [ ] Review mobile, tablet and desktop layouts.
 
-Cart, checkout, payment integrations, shipping, order tracking, trade approval workflow, image upload UI, admin enquiry inbox, email notifications, blog and launch hardening remain upcoming work. The current build is not yet a production commerce launch.
+Cart, checkout, payment integrations, shipping, order tracking, trade approval workflow, email notifications, blog and launch hardening remain upcoming work. The current build is not yet a production commerce launch.
