@@ -67,7 +67,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
           <>
             <div className="heading"><h2>{selectedCategory ? selectedCategory.name : "Find the right equipment"}</h2>
               <p>Search the catalogue, narrow it by category or sort by price. Contact our team to confirm compatibility, stock and delivery before ordering.</p></div>
-            <ProductsCatalogue products={catalogueProducts} categories={categories} initialCategoryId={selectedCategory?.id ?? "all"} />
+            <ProductsCatalogue key={selectedCategory?.id ?? "all"} products={catalogueProducts} categories={categories} initialCategoryId={selectedCategory?.id ?? "all"} />
           </>
         ) : (
           <>
