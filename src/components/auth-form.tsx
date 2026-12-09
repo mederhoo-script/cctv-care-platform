@@ -27,7 +27,10 @@ export function AuthForm({ mode, notice }: { mode: Mode; notice?: string }) {
         const { error } = await db.auth.signUp({
           email,
           password,
-          options: { data: { full_name: name } },
+          options: {
+            data: { full_name: name },
+            emailRedirectTo: window.location.origin + "/auth/callback?next=/account",
+          },
         });
         if (error) throw error;
         setMessage("Account request submitted. Check your email to confirm your address.");
