@@ -30,7 +30,13 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
   let products: ProductRow[] = [];
   let categories: Category[] = [];
 
+  let canManageProducts = false;
   if (db) {
+    const { data: authData } = await db.auth.getUser();
+    if (authData.user) {
+      const { data: profile } = await db.from("profiles").select("role").eq("id", authData.user.id).maybeSingle();
+      canManageProducts = profile?.role === "admin" || profile?.role === "staff";
+    }
     const [productResult, categoryResult] = await Promise.all([
       db.from("products").select("id,name,slug,description,brand,price,currency,image_path,is_featured,category_id")
         .eq("status", "active").order("is_featured", { ascending: false }).order("created_at", { ascending: false }),
@@ -56,6 +62,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
         <p>Explore surveillance products and essential system components. Product prices and availability are shown when confirmed in the live catalogue.</p>
       </div></section>
       <section className="section"><div className="container">
+        {canManageProducts && <p className="admin-catalogue-link"><Link className="text-link" href="/admin/products">Manage catalogue →</Link></p>}
         {catalogueProducts.length > 0 ? (
           <>
             <div className="heading"><h2>{selectedCategory ? selectedCategory.name : "Find the right equipment"}</h2>
@@ -79,7 +86,8 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
                 </Link>
               ))}
             </div>
-            <p className="note">There are no published products in this catalogue yet. An administrator can add products and publish them from Product management.</p>
+            <p className="note">There are no published products in this catalogue yet. {canManageProducts ? "Add your first product and publish it when its details are confirmed." : "Our catalogue is being updated. Contact CCTV Care if you need help choosing equipment."}</p>
+            {canManageProducts && <Link className="button" href="/admin/products">Add your first product</Link>}
             <Link className="text-link" href="/contact">Need help choosing equipment? Contact CCTV Care →</Link>
           </>
         )}
