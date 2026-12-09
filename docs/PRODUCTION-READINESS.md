@@ -26,7 +26,7 @@ Use provider sandbox credentials and sandbox endpoints for acceptance testing. C
 ## 2. Supabase database and authentication
 
 1. Create a dedicated production Supabase project and enable database backups appropriate to the business.
-2. Apply every SQL file in `supabase/migrations/` in ascending filename order, through `0016_payment_order_race_safety.sql`.
+2. Apply every SQL file in `supabase/migrations/` in ascending filename order, through `0017_expire_abandoned_orders.sql`.
 3. If the original `0008_orders_and_secure_checkout.sql` fails on a fresh database, stop. Follow the repair instructions in [Supabase setup](../supabase/README.md); never apply both 0008 variants.
 4. Review the SQL Editor output for every migration. Do not treat a successful Next.js build as proof that SQL ran.
 5. In Supabase Auth, set the production Site URL and allowed redirect URLs to the final HTTPS domain and required auth callback paths.
