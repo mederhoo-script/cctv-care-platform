@@ -24,16 +24,18 @@ export function AuthForm({ mode, notice }: { mode: Mode; notice?: string }) {
       const db = createClient();
 
       if (mode === "register") {
-        const { error } = await db.auth.signUp({
+        const { data, error } = await db.auth.signUp({
           email,
           password,
-          options: {
-            data: { full_name: name },
-            emailRedirectTo: window.location.origin + "/auth/callback?next=/account",
-          },
+          options: { data: { full_name: name } },
         });
         if (error) throw error;
-        setMessage("Account request submitted. Check your email to confirm your address.");
+        if (data.session) {
+          router.push("/account");
+          router.refresh();
+        } else {
+          setMessage("Account created, but Supabase is still requiring email confirmation. Turn off Confirm email in Supabase Authentication settings to allow immediate sign-in.");
+        }
       } else if (mode === "login") {
         const { error } = await db.auth.signInWithPassword({ email, password });
         if (error) throw error;
