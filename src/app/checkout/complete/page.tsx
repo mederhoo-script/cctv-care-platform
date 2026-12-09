@@ -14,7 +14,7 @@ export default async function CheckoutCompletePage({ searchParams }: { searchPar
 
   return <CheckoutComplete
     order={order}
-    providers={availablePaymentProviders()}
+    providers={await availablePaymentProviders()}
     defaultProvider={await configuredDefaultPaymentProvider()}
   />;
 }
