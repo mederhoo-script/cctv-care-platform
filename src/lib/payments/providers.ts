@@ -2,6 +2,7 @@ import "server-only";
 
 import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { getGatewayConfig, paymentGatewayStatus } from "@/lib/payments/credentials";
 
 export type PaymentProvider = "paystack" | "flutterwave" | "monnify";
 
@@ -28,36 +29,27 @@ export type VerifiedPayment = {
   status: string;
 };
 
-function configured(provider: PaymentProvider) {
-  if (provider === "paystack") return Boolean(process.env.PAYSTACK_SECRET_KEY);
-  if (provider === "flutterwave") return Boolean(process.env.FLW_SECRET_KEY && process.env.FLW_SECRET_HASH);
-  return Boolean(process.env.MONNIFY_API_KEY && process.env.MONNIFY_SECRET_KEY && process.env.MONNIFY_CONTRACT_CODE);
+export async function availablePaymentProviders(): Promise<PaymentProvider[]> {
+  const statuses = await paymentGatewayStatus();
+  return statuses.filter(item => item.enabled).map(item => item.provider);
 }
 
-export function availablePaymentProviders(): PaymentProvider[] {
-  return (["paystack", "flutterwave", "monnify"] as const).filter(configured);
-}
-
-export function defaultPaymentProvider(): PaymentProvider {
-  const requested = process.env.DEFAULT_PAYMENT_PROVIDER?.toLowerCase();
-  if (requested === "flutterwave" || requested === "monnify" || requested === "paystack") {
-    if (configured(requested)) return requested;
-  }
-  return configured("paystack") ? "paystack" : availablePaymentProviders()[0] || "paystack";
+export async function defaultPaymentProvider(): Promise<PaymentProvider> {
+  const available = await availablePaymentProviders();
+  return available.includes("paystack") ? "paystack" : available[0] || "paystack";
 }
 
 export async function configuredDefaultPaymentProvider(): Promise<PaymentProvider> {
-  const fallback = defaultPaymentProvider();
+  const fallback = await defaultPaymentProvider();
   try {
     const db = createAdminClient();
-    if (!db) return fallback;
     const { data } = await db.from("site_settings").select("value").eq("key", "payments").maybeSingle();
     const value = data?.value as { default_provider?: unknown } | null;
     const selected = value?.default_provider;
-    if ((selected === "paystack" || selected === "flutterwave" || selected === "monnify") &&
-      availablePaymentProviders().includes(selected)) return selected;
+    if ((selected === "paystack" || selected === "flutterwave" || selected === "monnify")
+      && (await availablePaymentProviders()).includes(selected)) return selected;
   } catch {
-    // Keep the environment-configured provider as the safe fallback.
+    // Keep the first configured gateway as a safe fallback.
   }
   return fallback;
 }
@@ -97,7 +89,7 @@ export async function initializeProviderPayment(
     const response = await fetch("https://api.paystack.co/transaction/initialize", {
       method: "POST",
       headers: {
-        Authorization: `Bearer ${process.env.PAYSTACK_SECRET_KEY}`,
+        Authorization: `Bearer ${config.secretKey}`,
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
@@ -122,7 +114,7 @@ export async function initializeProviderPayment(
     const response = await fetch("https://api.flutterwave.com/v3/payments", {
       method: "POST",
       headers: {
-        Authorization: `Bearer ${process.env.FLW_SECRET_KEY}`,
+        Authorization: `Bearer ${config.secretKey}`,
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
@@ -171,7 +163,7 @@ export async function initializeProviderPayment(
       paymentReference: reference,
       paymentDescription: `CCTV Care order ${order.order_number}`,
       currencyCode: order.currency,
-      contractCode: process.env.MONNIFY_CONTRACT_CODE,
+      contractCode: config.contractCode,
       redirectUrl: callback,
       paymentMethods: ["CARD", "ACCOUNT_TRANSFER", "USSD"],
       metadata: { orderId: order.id, orderNumber: order.order_number },
