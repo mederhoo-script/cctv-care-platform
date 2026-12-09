@@ -13,7 +13,8 @@ Implemented:
 - Persistent browser cart with quantity controls and live catalogue pricing display.
 - Authenticated checkout that recalculates product prices in a secure database function and stores immutable order-item snapshots.
 - Customer order history and admin order-status management with row-level security.
-- Admin delivery-fee confirmation; payment is available only after an order is confirmed and the final total is set.
+- Configurable state/city delivery zones; delivery fee and final total are calculated in the database during checkout.
+- Automatic order confirmation and immediate payment checkout without manual admin approval or per-order delivery quotes.
 - Paystack-default payment selection with optional Flutterwave and Monnify gateways, server-side verification, private payment attempts and provider webhook endpoints.
 
 ## Setup
