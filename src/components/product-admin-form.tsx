@@ -1,7 +1,9 @@
 "use client";
 
 import { useActionState } from "react";
-import { createProduct, initialProductAdminState } from "@/app/admin/products/actions";
+import { createProduct, type ProductAdminState } from "@/app/admin/products/actions";
+
+const initialProductAdminState: ProductAdminState = { status: "idle", message: "" };
 
 type CategoryOption = { id: string; name: string };
 
