@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
 import { ProductAdminForm } from "@/components/product-admin-form";
+import { updateProductStatus } from "./actions";
 
 export const metadata: Metadata = { title: "Product management" };
 
@@ -48,7 +49,7 @@ export default async function AdminProductsPage() {
                       <strong>{product.name}</strong>
                       <p className="note">/{product.slug} · {product.price === null ? "Price on request" : new Intl.NumberFormat("en-NG", { style: "currency", currency: product.currency }).format(product.price)}</p>
                     </div>
-                    <span className={product.status === "active" ? "status-pill status-active" : "status-pill"}>{product.status}</span>
+                    <div className="admin-product-actions"><span className={product.status === "active" ? "status-pill status-active" : "status-pill"}>{product.status}</span><form action={updateProductStatus}><input type="hidden" name="productId" value={product.id} /><input type="hidden" name="nextStatus" value={product.status === "active" ? "draft" : "active"} /><button className="text-link admin-status-button" type="submit">{product.status === "active" ? "Unpublish" : "Publish"}</button></form><form action={updateProductStatus}><input type="hidden" name="productId" value={product.id} /><input type="hidden" name="nextStatus" value="archived" /><button className="text-link admin-status-button" type="submit">Archive</button></form></div>
                   </article>
                 ))}
               </div>
