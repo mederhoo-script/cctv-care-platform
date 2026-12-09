@@ -5,6 +5,7 @@ import {createClient} from "@/lib/supabase/server";
 export type PublicBusinessSettings = {name:string;tagline:string;phone:string;whatsapp:string;email:string;address:string;support_hours:string};
 export type PublicStorefrontSettings = {show_prices:boolean;allow_customer_registration:boolean;quote_only_without_price:boolean};
 export type PublicSeoSettings = {title:string;description:string;keywords:string};
+export type PublicBrandSettings = {primary:string;secondary:string;background:string};
 export type PublicHomepageSettings = {eyebrow:string;title:string;description:string;primary_cta:string;secondary_cta:string};
 
 async function readSetting(key:string):Promise<unknown>{
@@ -14,6 +15,12 @@ async function readSetting(key:string):Promise<unknown>{
     const {data}=await db.from("site_settings").select("value").eq("key",key).maybeSingle();
     return data?.value ?? null;
   } catch { return null; }
+}
+export async function getPublicBrandSettings():Promise<PublicBrandSettings>{
+  const fallback:PublicBrandSettings={primary:"#071b35",secondary:"#1677e8",background:"#f5f8fc"};
+  const value=await readSetting("brand") as Partial<PublicBrandSettings>|null;
+  const valid=(color:unknown,defaultValue:string)=>typeof color==="string"&&/^#[0-9a-f]{6}$/i.test(color)?color:defaultValue;
+  return {primary:valid(value?.primary,fallback.primary),secondary:valid(value?.secondary,fallback.secondary),background:valid(value?.background,fallback.background)};
 }
 export async function getPublicBusinessSettings():Promise<PublicBusinessSettings>{
   const fallback:PublicBusinessSettings={name:site.name,tagline:site.promise,phone:site.phone,whatsapp:site.whatsapp,email:"",address:"",support_hours:""};
