@@ -28,7 +28,7 @@ export default async function AccountPage() {
           <p className="note">Trade account permissions remain restricted until reviewed and approved by CCTV Care.</p>
         </div>
         {profile?.role === "admin" && (
-          <div className="account-admin-links"><Link className="button" href="/admin/products">Manage products</Link><Link className="button outline" href="/admin/enquiries">Customer enquiries</Link></div>
+          <div className="account-admin-links"><Link className="button" href="/admin/products">Manage products</Link><Link className="button outline" href="/admin/enquiries">Customer enquiries</Link><Link className="button outline" href="/admin/orders">Customer orders</Link></div>
         )}
         <ProfileForm profile={profile} />
         <form action="/auth/signout" method="post" style={{ marginTop: 20 }}>
