@@ -16,8 +16,6 @@ const productSchema = z.object({
 });
 
 export type ProductAdminState = { status: "idle" | "success" | "error"; message: string };
-export const initialProductAdminState: ProductAdminState = { status: "idle", message: "" };
-
 export async function createProduct(
   _previous: ProductAdminState,
   formData: FormData,
