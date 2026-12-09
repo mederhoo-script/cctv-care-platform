@@ -9,7 +9,7 @@ Implemented:
 - Admin-only product creation, product editing, validated product image uploads, publishing/unpublishing and archiving.
 - Admin enquiry inbox with status tracking for new, in-progress, resolved and spam submissions.
 - Contact enquiry form with server-side validation, honeypot field and private enquiry storage.
-- Search-engine sitemap and crawler rules for private account routes.
+- Search-engine sitemap and crawler rules for private account routes.\n- Persistent browser cart with quantity controls and live catalogue pricing display.\n- Authenticated checkout that recalculates product prices in a secure database function and stores immutable order-item snapshots.\n- Customer order history and admin order-status management with row-level security.
 
 ## Setup
 1. Use Node.js 20.9+.
@@ -38,4 +38,4 @@ Implemented:
 - [ ] CI passes typecheck, lint and production build.
 - [ ] Review mobile, tablet and desktop layouts.
 
-Cart, checkout, payment integrations, shipping, order tracking, trade approval workflow, email notifications, blog and launch hardening remain upcoming work. The current build is not yet a production commerce launch.
+Delivery fee confirmation, payment gateway integrations, shipping automation, order notifications, trade approval workflow, blog and launch hardening remain upcoming work. The current build is not yet a production commerce launch.
