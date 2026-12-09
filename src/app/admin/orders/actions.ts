@@ -51,7 +51,7 @@ export async function updateOrderTracking(formData: FormData): Promise<void> {
   if (!/^[0-9a-f-]{36}$/i.test(id) || carrier.length > 100 || trackingNumber.length > 120 || notes.length > 1000 || !shipmentStatuses.includes(shipmentStatus)) return;
   let estimatedDeliveryAt: string | null = null;
   if (estimatedDeliveryRaw) {
-    if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(estimatedDeliveryRaw)) return;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(estimatedDeliveryRaw)) return;
     const parsedDate = new Date(`${estimatedDeliveryRaw}T12:00:00.000Z`);
     if (Number.isNaN(parsedDate.getTime()) || parsedDate.toISOString().slice(0, 10) !== estimatedDeliveryRaw) return;
     estimatedDeliveryAt = parsedDate.toISOString();
@@ -66,6 +66,8 @@ export async function updateOrderTracking(formData: FormData): Promise<void> {
   const { data: order } = await db.from("orders").select("payment_status").eq("id", id).maybeSingle();
   if (!order || order.payment_status !== "paid") return;
   const now = new Date().toISOString();
+  const { data: previousShipment } = await db.from("shipping_shipments")
+    .select("booked_at,delivered_at").eq("order_id", id).maybeSingle();
   const { error: orderError } = await db.from("orders").update({
     shipping_carrier: carrier || null,
     tracking_number: trackingNumber || null,
@@ -81,8 +83,12 @@ export async function updateOrderTracking(formData: FormData): Promise<void> {
     tracking_url: trackingUrl || null,
     status: shipmentStatus,
     estimated_delivery_at: estimatedDeliveryAt,
-    booked_at: ["booked","picked_up","in_transit","out_for_delivery","delivered"].includes(shipmentStatus) ? now : null,
-    delivered_at: shipmentStatus === "delivered" ? now : null,
+    booked_at: ["booked","picked_up","in_transit","out_for_delivery","delivered"].includes(shipmentStatus)
+      ? previousShipment?.booked_at || now
+      : null,
+    delivered_at: shipmentStatus === "delivered"
+      ? previousShipment?.delivered_at || now
+      : null,
     provider_metadata: { carrier_name: carrier || null, staff_note: notes || null },
     updated_at: now,
   }, { onConflict: "order_id" });
