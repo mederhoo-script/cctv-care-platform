@@ -17,8 +17,9 @@ In a fresh Supabase project, open **SQL Editor** and run every file in `migratio
 11. `0011_automatic_delivery_checkout.sql`
 12. `0012_order_fulfilment_tracking.sql`
 13. `0013_order_email_notifications.sql`
+14. `0014_orders_checkout_v2.sql`
 
-Do not skip migrations or run them out of order.
+Do not skip migrations or run them out of order. If migration 0008 was already attempted or partially applied and failed, do not edit or rerun 0008: apply the forward-only repair migration `0014_orders_checkout_v2.sql` after the earlier migrations. It safely ensures the order schema, policies and checkout function are present.
 
 ## Disable email verification (password-only registration)
 
