@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { availablePaymentProviders, type PaymentProvider } from "@/lib/payments/providers";
+import { getGatewayConfig, saveGatewayConfig } from "@/lib/payments/credentials";
 
 function textValue(form: FormData, key: string, max: number) {
   const value = String(form.get(key) || "").trim();
@@ -48,7 +49,7 @@ export async function saveAdminSettings(form: FormData): Promise<void> {
     };
   } else if (key === "payments") {
     const provider = textValue(form, "default_provider", 20);
-    if (!(["paystack", "flutterwave", "monnify"] as string[]).includes(provider) || !availablePaymentProviders().includes(provider as PaymentProvider)) {
+    if (!(["paystack", "flutterwave", "monnify"] as string[]).includes(provider) || !(await availablePaymentProviders()).includes(provider as PaymentProvider)) {
       throw new Error("Choose a payment gateway with valid server credentials configured.");
     }
     value = { default_provider: provider };
@@ -84,4 +85,38 @@ export async function saveAdminSettings(form: FormData): Promise<void> {
   revalidatePath("/", "layout");
   revalidatePath("/admin/settings");
   redirect("/admin/settings?saved=" + key);
+}
+
+
+export async function savePaymentGateway(form: FormData): Promise<void> {
+  const { user } = await requireAdmin();
+  const provider = textValue(form, "provider", 20) as PaymentProvider;
+  if (!["paystack", "flutterwave", "monnify"].includes(provider)) throw new Error("Unsupported payment gateway.");
+
+  const current = await getGatewayConfig(provider);
+  const supplied = (key: string) => textValue(form, key, 500);
+  const secretKey = supplied("secret_key") || current.secretKey || "";
+  const webhookSecret = supplied("webhook_secret") || current.webhookSecret || "";
+  const apiKey = supplied("api_key") || current.apiKey || "";
+  const contractCode = supplied("contract_code") || current.contractCode || "";
+  const mode = supplied("mode");
+  if (mode !== "test" && mode !== "live") throw new Error("Choose test or live mode.");
+
+  let baseUrl = current.baseUrl;
+  if (provider === "monnify") {
+    baseUrl = mode === "test" ? "https://sandbox.monnify.com" : "https://api.monnify.com";
+  }
+
+  await saveGatewayConfig(provider, {
+    enabled: form.get("enabled") === "on",
+    mode,
+    secretKey,
+    webhookSecret: provider === "monnify" ? secretKey : webhookSecret,
+    apiKey,
+    contractCode,
+    baseUrl,
+  }, user.id);
+
+  revalidatePath("/admin/settings");
+  redirect("/admin/settings?saved=gateway-" + provider);
 }
