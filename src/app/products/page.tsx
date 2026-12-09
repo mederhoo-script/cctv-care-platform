@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Camera, HardDrive, Network, Cable, Zap, Shield, Video, Radio } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { ProductsCatalogue } from "@/components/products-catalogue";
+import { getPublicStorefrontSettings } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Surveillance Products" };
 
@@ -25,7 +26,7 @@ type ProductRow = {
 };
 
 export default async function ProductsPage({ searchParams }: { searchParams: Promise<{ category?: string }> }) {
-  const query = await searchParams;
+  const [query, storefront] = await Promise.all([searchParams, getPublicStorefrontSettings()]);
   const db = await createClient();
   let products: ProductRow[] = [];
   let categories: Category[] = [];
@@ -67,7 +68,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
           <>
             <div className="heading"><h2>{selectedCategory ? selectedCategory.name : "Find the right equipment"}</h2>
               <p>Search the catalogue, narrow it by category or sort by price. Contact our team to confirm compatibility, stock and delivery before ordering.</p></div>
-            <ProductsCatalogue key={selectedCategory?.id ?? "all"} products={catalogueProducts} categories={categories} initialCategoryId={selectedCategory?.id ?? "all"} />
+            <ProductsCatalogue key={selectedCategory?.id ?? "all"} products={catalogueProducts} categories={categories} initialCategoryId={selectedCategory?.id ?? "all"} showPrices={storefront.show_prices} />
           </>
         ) : (
           <>
