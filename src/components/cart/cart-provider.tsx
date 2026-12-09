@@ -43,17 +43,23 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    try {
-      const raw = window.localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed: unknown = JSON.parse(raw);
-        setItems(Array.isArray(parsed) ? parsed.filter(isCartItem) : []);
+    // Defer restoration until after the effect commits. This keeps the initial
+    // server/client render identical and avoids a synchronous effect update.
+    const restoreTimer = window.setTimeout(() => {
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed: unknown = JSON.parse(raw);
+          setItems(Array.isArray(parsed) ? parsed.filter(isCartItem) : []);
+        }
+      } catch {
+        try { window.localStorage.removeItem(STORAGE_KEY); } catch { /* Storage may be disabled by the browser. */ }
+      } finally {
+        setReady(true);
       }
-    } catch {
-      try { window.localStorage.removeItem(STORAGE_KEY); } catch { /* Storage may be disabled by the browser. */ }
-    } finally {
-      setReady(true);
-    }
+    }, 0);
+
+    return () => window.clearTimeout(restoreTimer);
   }, []);
 
   useEffect(() => {
