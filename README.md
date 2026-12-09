@@ -7,7 +7,7 @@ A phase-structured Next.js + Supabase platform for CCTV Care, a Nigerian surveil
 - Admin product creation/editing, image uploads, publishing controls and a protected customer enquiry inbox are implemented; database migrations and real Supabase acceptance tests still need to be run in the CCTV Care project.
 - Persistent shopping cart, authenticated checkout, server-priced order creation, customer order history and admin order-status management are implemented.
 - Paystack-default payment checkout is implemented with optional Flutterwave and Monnify alternatives. Provider credentials are server-only; order payment is finalized only after independent provider verification and exact amount/currency matching. Live acceptance still requires environment configuration, webhook setup and sandbox tests.
-- Automatic delivery pricing by configured state/city zones and customer self-service payment checkout are implemented. Carrier booking/tracking APIs, order notifications and launch hardening remain upcoming work.
+- Automatic delivery pricing by configured state/city zones and customer self-service payment checkout are implemented. Automatic courier booking APIs and transactional email/SMS notifications remain upcoming work; carrier and tracking details can already be added by staff and viewed by customers.
 
 CI runs TypeScript checks, linting and a production build. Superseded runs on the same branch are automatically cancelled so the latest commit gets verified.
 
