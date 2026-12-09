@@ -68,13 +68,15 @@ export async function startOrderPayment(formData: FormData): Promise<void> {
       updated_at: new Date().toISOString(),
     }).eq("provider_reference", reference).eq("provider", provider);
   } catch {
+    // The request may have reached the gateway even if our connection timed out.
+    // Keep the attempt active so a second checkout cannot charge the customer twice.
     await admin.from("payment_attempts").update({
-      status: "failed",
+      status: "pending",
       updated_at: new Date().toISOString(),
-    }).eq("provider_reference", reference).eq("provider", provider);
-    await admin.from("orders").update({ payment_status: "not_started", updated_at: new Date().toISOString() })
-      .eq("id", order.id).eq("payment_status", "pending");
-    redirect("/account/orders?payment=failed");
+    }).eq("provider_reference", reference).eq("provider", provider).eq("status", "created");
+    await admin.from("orders").update({ payment_status: "pending", updated_at: new Date().toISOString() })
+      .eq("id", order.id).neq("payment_status", "paid");
+    redirect("/account/orders?payment=check-pending");
   }
 
   redirect(authorizationUrl);
