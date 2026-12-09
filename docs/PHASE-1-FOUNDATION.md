@@ -5,6 +5,7 @@ Implemented:
 - Supabase browser/server clients, registration, sign-in, sign-out and password recovery with a protected auth callback.
 - Account profile editing with database protection against self-service role and trade-approval changes.
 - Product categories, product pricing fields, storage bucket, active public catalogue and dynamic product detail pages.
+- Inventory quantity access restricted to staff/admin; public visitors see availability messaging rather than exact counts.
 - Admin-only product creation, validated product image uploads, publishing/unpublishing and archiving.
 - Admin enquiry inbox with status tracking for new, in-progress, resolved and spam submissions.
 - Contact enquiry form with server-side validation, honeypot field and private enquiry storage.
@@ -27,6 +28,7 @@ Implemented:
 - [ ] A user can update their own contact and business profile fields.
 - [ ] A user cannot change their own role or trade approval.
 - [ ] Public visitors can read only active products and categories.
+- [ ] Public visitors cannot read product variant stock quantities.
 - [ ] Admin can create a draft product, upload a valid image, publish it and archive it.
 - [ ] Admin can review contact enquiries and update their statuses.
 - [ ] Product detail pages show only active products.
