@@ -23,6 +23,7 @@ export default async function AdminSettingsPage({searchParams}:{searchParams:Pro
   const {data, error} = await admin.from("site_settings").select("key,value").in("key", ["business","storefront","seo","homepage"]);
   const settings = Object.fromEntries((data || []).map(row => [row.key, record(row.value)]));
   const business = settings.business || {};
+  const brand = settings.brand || {};
   const storefront = settings.storefront || {};
   const homepage = settings.homepage || {};
   const seo = settings.seo || {};
@@ -49,7 +50,16 @@ export default async function AdminSettingsPage({searchParams}:{searchParams:Pro
         </form>
       </article>
       <article className="card admin-settings-card">
-        <div className="admin-settings-card-heading"><span className="settings-icon">02</span><div><h2>Storefront preferences</h2><p>Control the customer-facing catalogue defaults.</p></div></div>
+        <div className="admin-settings-card-heading"><span className="settings-icon">02</span><div><h2>Brand & appearance</h2><p>Set the core colours used across buttons, headings and site surfaces.</p></div></div>
+        <form action={saveAdminSettings} className="admin-settings-form"><input type="hidden" name="settingsKey" value="brand"/>
+          <div className="admin-settings-two"><Field label="Primary colour" name="primary" type="color" value={str(brand.primary,"#071b35")}/><Field label="Accent colour" name="secondary" type="color" value={str(brand.secondary,"#1677e8")}/></div>
+          <Field label="Soft background colour" name="background" type="color" value={str(brand.background,"#f5f8fc")}/>
+          <p className="note">Use the colour picker to keep the site accessible and consistent. Changes apply across the public site after saving.</p>
+          <button className="button" type="submit">Save brand appearance</button>
+        </form>
+      </article>
+      <article className="card admin-settings-card">
+        <div className="admin-settings-card-heading"><span className="settings-icon">03</span><div><h2>Storefront preferences</h2><p>Control the customer-facing catalogue defaults.</p></div></div>
         <form action={saveAdminSettings} className="admin-settings-form"><input type="hidden" name="settingsKey" value="storefront"/>
           <Toggle label="Show product prices when a price is available" name="show_prices" checked={bool(storefront.show_prices,true)}/>
           <Toggle label="Allow customers to create accounts" name="allow_customer_registration" checked={bool(storefront.allow_customer_registration,true)}/>
@@ -59,7 +69,7 @@ export default async function AdminSettingsPage({searchParams}:{searchParams:Pro
         </form>
       </article>
       <article className="card admin-settings-card">
-        <div className="admin-settings-card-heading"><span className="settings-icon">03</span><div><h2>Homepage content</h2><p>Update the main message and customer-facing call-to-action labels.</p></div></div>
+        <div className="admin-settings-card-heading"><span className="settings-icon">04</span><div><h2>Homepage content</h2><p>Update the main message and customer-facing call-to-action labels.</p></div></div>
         <form action={saveAdminSettings} className="admin-settings-form"><input type="hidden" name="settingsKey" value="homepage"/>
           <Field label="Eyebrow text" name="eyebrow" value={str(homepage.eyebrow,"Surveillance technology & professional services")}/>
           <Field label="Main headline" name="title" value={str(homepage.title,"Your Trusted Partner for Smarter Security Solutions")}/>
@@ -69,7 +79,7 @@ export default async function AdminSettingsPage({searchParams}:{searchParams:Pro
         </form>
       </article>
       <article className="card admin-settings-card">
-        <div className="admin-settings-card-heading"><span className="settings-icon">04</span><div><h2>Search & SEO</h2><p>Default metadata used to describe the website.</p></div></div>
+        <div className="admin-settings-card-heading"><span className="settings-icon">05</span><div><h2>Search & SEO</h2><p>Default metadata used to describe the website.</p></div></div>
         <form action={saveAdminSettings} className="admin-settings-form"><input type="hidden" name="settingsKey" value="seo"/>
           <Field label="Website title" name="title" value={str(seo.title,"CCTV Care | Smarter Security Solutions")}/>
           <label className="admin-setting-field">Meta description<textarea name="description" rows={3} defaultValue={str(seo.description,"Surveillance products, professional CCTV installation, security audits and ongoing support.")}/></label>
@@ -78,19 +88,19 @@ export default async function AdminSettingsPage({searchParams}:{searchParams:Pro
         </form>
       </article>
       <article className="card admin-settings-card">
-        <div className="admin-settings-card-heading"><span className="settings-icon">05</span><div><h2>Payment configuration</h2><p>Gateway credentials are kept in server environment variables, never in this settings form.</p></div></div>
+        <div className="admin-settings-card-heading"><span className="settings-icon">06</span><div><h2>Payment configuration</h2><p>Gateway credentials are kept in server environment variables, never in this settings form.</p></div></div>
         <div className="admin-provider-list">
           {(["paystack","flutterwave","monnify"] as const).map(provider => <div className="admin-provider-row" key={provider}><div><strong>{provider[0].toUpperCase()+provider.slice(1)}</strong><small>{provider===defaultProvider ? "Selected default provider" : "Alternative gateway"}</small></div><span className={providers.includes(provider)?"status-pill status-active":"status-pill"}>{providers.includes(provider)?"Credentials detected":"Not configured"}</span></div>)}
         </div>
         <p className="note">To connect or switch a gateway, update the relevant server-side environment variables and redeploy. Configure webhook URLs in the payment provider dashboard. Never paste secret keys into public settings.</p>
       </article>
       <article className="card admin-settings-card">
-        <div className="admin-settings-card-heading"><span className="settings-icon">06</span><div><h2>Delivery & fulfilment</h2><p>Manage the rates customers pay at checkout and shipment tracking.</p></div></div>
+        <div className="admin-settings-card-heading"><span className="settings-icon">07</span><div><h2>Delivery & fulfilment</h2><p>Manage the rates customers pay at checkout and shipment tracking.</p></div></div>
         <p>Delivery pricing is configured by state or city. Customers receive the matching rate automatically during checkout.</p><a className="button outline" href="/admin/shipping">Manage delivery rates</a>
         <p className="note">Courier booking is not connected. Staff can record carrier and tracking details after dispatch.</p>
       </article>
       <article className="card admin-settings-card">
-        <div className="admin-settings-card-heading"><span className="settings-icon">07</span><div><h2>Notifications & operations</h2><p>Check the server-side services used for customer communications.</p></div></div>
+        <div className="admin-settings-card-heading"><span className="settings-icon">08</span><div><h2>Notifications & operations</h2><p>Check the server-side services used for customer communications.</p></div></div>
         <div className="admin-provider-list">
           <div className="admin-provider-row"><div><strong>Order email</strong><small>Resend integration</small></div><span className={process.env.RESEND_API_KEY&&process.env.EMAIL_FROM?"status-pill status-active":"status-pill"}>{process.env.RESEND_API_KEY&&process.env.EMAIL_FROM?"Environment configured":"Not configured"}</span></div>
           <div className="admin-provider-row"><div><strong>Abandoned order cleanup</strong><small>Supabase pg_cron</small></div><span className="status-pill">Check Supabase Cron dashboard</span></div>
