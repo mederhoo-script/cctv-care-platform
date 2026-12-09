@@ -28,7 +28,7 @@ export async function updateDeliveryFee(formData: FormData): Promise<void> {
   const { db } = await requireAdmin();
   const { data: order } = await db.from("orders")
     .select("subtotal,payment_status").eq("id", id).maybeSingle();
-  if (!order || !["not_started", "failed"].includes(order.payment_status)) return;
+  if (!order || (order.payment_status !== "not_started" && order.payment_status !== "failed")) return;
 
   const total = Number(order.subtotal) + fee;
   if (!Number.isFinite(total) || total > 9999999999.99) return;
