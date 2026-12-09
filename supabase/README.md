@@ -10,6 +10,7 @@ In a fresh Supabase project, open **SQL Editor** and run every file in `migratio
 4. `0004_profile_update_policy.sql`
 5. `0005_contact_requests.sql`
 6. `0006_product_commercial_fields.sql`
+7. `0007_protect_inventory_quantities.sql`
 
 Do not skip migrations or run them out of order.
 
