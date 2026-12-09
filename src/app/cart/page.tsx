@@ -73,7 +73,7 @@ export default function CartPage() {
               <div className="cart-subtotal"><span>Subtotal</span><strong>{money(subtotal, currency)}</strong></div>
             )}
             <p className="note">Delivery charges and final availability will be confirmed during checkout.</p>
-            <button className="button cart-checkout-button" type="button" disabled>Checkout coming next</button>
+            <Link className="button cart-checkout-button" href="/checkout">Continue to checkout</Link>
             <Link className="text-link" href="/products">Continue shopping</Link>
           </aside>
         </div>
