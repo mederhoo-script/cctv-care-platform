@@ -2,9 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { sendOrderEmail } from "@/lib/notifications/order-email";
 
 const statuses = ["confirmed","processing","ready_for_dispatch","dispatched","delivered","cancelled"] as const;
+const emailEvents = ["order_confirmed","payment_received","order_dispatched","order_delivered"] as const;
 
 export async function updateOrderStatus(formData: FormData): Promise<void> {
   const id = String(formData.get("orderId") || "");
@@ -20,6 +22,21 @@ export async function updateOrderStatus(formData: FormData): Promise<void> {
   if (status === "delivered") await sendOrderEmail(id, "order_delivered");
   revalidatePath("/admin/orders");
   revalidatePath("/account/orders");
+}
+
+export async function retryOrderEmail(formData: FormData): Promise<void> {
+  const orderId = String(formData.get("orderId") || "");
+  const event = String(formData.get("event") || "");
+  if (!/^[0-9a-f-]{36}$/i.test(orderId) || !emailEvents.includes(event as typeof emailEvents[number])) return;
+
+  await requireAdmin();
+  const admin = createAdminClient();
+  const { data: notification } = await admin.from("order_email_notifications")
+    .select("id,status").eq("order_id", orderId).eq("event", event).maybeSingle();
+  if (!notification || notification.status !== "failed") return;
+
+  await sendOrderEmail(orderId, event as typeof emailEvents[number]);
+  revalidatePath("/admin/orders");
 }
 
 export async function updateOrderTracking(formData: FormData): Promise<void> {
