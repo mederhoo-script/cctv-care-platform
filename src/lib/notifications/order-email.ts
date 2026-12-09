@@ -15,6 +15,10 @@ function money(value: number, currency: string) {
   catch { return `${currency} ${value.toLocaleString("en-NG")}`; }
 }
 
+function wait(milliseconds: number) {
+  return new Promise((resolve) => setTimeout(resolve, milliseconds));
+}
+
 export async function sendOrderEmail(orderId: string, event: OrderEmailEvent) {
   const apiKey = process.env.RESEND_API_KEY;
   const from = process.env.EMAIL_FROM;
@@ -26,11 +30,30 @@ export async function sendOrderEmail(orderId: string, event: OrderEmailEvent) {
     .eq("id", orderId).maybeSingle();
   if (!order || !order.customer_email) return { sent: false, reason: "order_not_found" as const };
 
-  const { data: log, error: insertError } = await admin.from("order_email_notifications")
+  const { data: inserted, error: insertError } = await admin.from("order_email_notifications")
     .insert({ order_id: orderId, event, status: "queued" })
-    .select("id").single();
-  if (insertError?.code === "23505") return { sent: false, reason: "already_sent_or_attempted" as const };
-  if (insertError || !log) return { sent: false, reason: "notification_log_error" as const };
+    .select("id").maybeSingle();
+
+  let notificationId = inserted?.id;
+  if (insertError?.code === "23505") {
+    const { data: existing } = await admin.from("order_email_notifications")
+      .select("id,status").eq("order_id", orderId).eq("event", event).maybeSingle();
+    if (!existing || existing.status !== "failed") {
+      return { sent: false, reason: existing?.status === "sent" ? "already_sent" as const : "already_queued" as const };
+    }
+
+    // Claim only a failed notification. This prevents two concurrent retries
+    // from both sending the same event.
+    const { data: claimed } = await admin.from("order_email_notifications")
+      .update({ status: "queued", error_message: null })
+      .eq("id", existing.id).eq("status", "failed")
+      .select("id").maybeSingle();
+    notificationId = claimed?.id;
+  } else if (insertError || !notificationId) {
+    return { sent: false, reason: "notification_log_error" as const };
+  }
+
+  if (!notificationId) return { sent: false, reason: "already_queued" as const };
 
   const subjects: Record<OrderEmailEvent, string> = {
     order_confirmed: `CCTV Care order confirmed — ${order.order_number}`,
@@ -52,23 +75,38 @@ export async function sendOrderEmail(orderId: string, event: OrderEmailEvent) {
     : "";
   const html = `<div style="font-family:Arial,sans-serif;max-width:640px;margin:auto;color:#14243a"><h1 style="color:#1264d8">CCTV Care</h1><p>Hello ${escapeHtml(order.customer_name)},</p><p>${messages[event]}</p><p><strong>Order reference: ${escapeHtml(order.order_number)}</strong></p><table style="width:100%;border-collapse:collapse">${itemRows}</table><p>Items: <strong>${escapeHtml(money(Number(order.subtotal), order.currency))}</strong></p><p>Delivery: <strong>${escapeHtml(money(Number(order.delivery_fee), order.currency))}</strong></p><p>Total: <strong>${escapeHtml(money(Number(order.total), order.currency))}</strong></p>${tracking}<p>Thank you for choosing CCTV Care.</p></div>`;
 
-  try {
-    const response = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from, to: [order.customer_email], subject: subjects[event], html }),
-      cache: "no-store",
-    });
-    const result = await response.json().catch(() => ({})) as { id?: string; message?: string };
-    if (!response.ok) throw new Error(result.message || "Email provider rejected the message");
-    await admin.from("order_email_notifications").update({
-      status: "sent", provider_message_id: result.id || null, sent_at: new Date().toISOString(), error_message: null,
-    }).eq("id", log.id);
-    return { sent: true as const };
-  } catch (error) {
-    await admin.from("order_email_notifications").update({
-      status: "failed", error_message: error instanceof Error ? error.message.slice(0, 500) : "Email delivery failed",
-    }).eq("id", log.id);
-    return { sent: false as const, reason: "delivery_failed" as const };
+  let lastError = "Email delivery failed";
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    try {
+      const response = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          "Content-Type": "application/json",
+          "Idempotency-Key": `${event}/${orderId}`,
+        },
+        body: JSON.stringify({ from, to: [order.customer_email], subject: subjects[event], html }),
+        cache: "no-store",
+      });
+      const result = await response.json().catch(() => ({})) as { id?: string; message?: string };
+      if (response.ok) {
+        await admin.from("order_email_notifications").update({
+          status: "sent", provider_message_id: result.id || null, sent_at: new Date().toISOString(), error_message: null,
+        }).eq("id", notificationId);
+        return { sent: true as const };
+      }
+
+      lastError = result.message || `Email provider returned HTTP ${response.status}`;
+      if (response.status !== 429 && response.status < 500) break;
+    } catch (error) {
+      lastError = error instanceof Error ? error.message : "Email delivery failed";
+    }
+
+    if (attempt < 2) await wait(500 * (2 ** attempt));
   }
+
+  await admin.from("order_email_notifications").update({
+    status: "failed", error_message: lastError.slice(0, 500),
+  }).eq("id", notificationId);
+  return { sent: false as const, reason: "delivery_failed" as const };
 }
