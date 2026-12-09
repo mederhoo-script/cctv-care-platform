@@ -36,7 +36,6 @@ export async function saveAdminSettings(form: FormData): Promise<void> {
       currency: "NGN",
       show_prices: form.get("show_prices") === "on",
       allow_customer_registration: form.get("allow_customer_registration") === "on",
-      quote_only_without_price: form.get("quote_only_without_price") === "on",
     };
   } else if (key === "seo") {
     value = {
