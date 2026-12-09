@@ -8,7 +8,7 @@ function money(value: number, currency: string) {
   try { return new Intl.NumberFormat("en-NG", { style: "currency", currency, maximumFractionDigits: 2 }).format(value); }
   catch { return `${currency} ${value.toLocaleString("en-NG")}`; }
 }
-function label(value: string) { return value.replaceAll("_", " ").replace(/\\b\\w/g, (letter) => letter.toUpperCase()); }
+function label(value: string) { return value.replaceAll("_", " ").replace(/\b\w/g, (letter) => letter.toUpperCase()); }
 
 export default async function AdminOrdersPage() {
   const { db } = await requireAdmin();
