@@ -46,6 +46,8 @@ export async function startOrderPayment(formData: FormData): Promise<void> {
     status: "created",
   });
   if (insertError) redirect("/account/orders?payment=try-again");
+  await admin.from("orders").update({ payment_status: "pending", updated_at: new Date().toISOString() })
+    .eq("id", order.id).eq("payment_status", order.payment_status);
 
   let authorizationUrl = "";
   try {
@@ -70,6 +72,8 @@ export async function startOrderPayment(formData: FormData): Promise<void> {
       status: "failed",
       updated_at: new Date().toISOString(),
     }).eq("provider_reference", reference).eq("provider", provider);
+    await admin.from("orders").update({ payment_status: "not_started", updated_at: new Date().toISOString() })
+      .eq("id", order.id).eq("payment_status", "pending");
     redirect("/account/orders?payment=failed");
   }
 
