@@ -1,8 +1,23 @@
 "use client";
 
 import { useState } from "react";
+import { useFormStatus } from "react-dom";
 import { startOrderPayment } from "@/app/account/orders/payment-actions";
 type PaymentProvider = "paystack" | "flutterwave" | "monnify";
+
+function PaymentSubmitButton() {
+  const { pending } = useFormStatus();
+  return <button className="button" type="submit" disabled={pending} aria-busy={pending}>
+    {pending ? "Connecting to payment…" : "Continue to secure payment"}
+  </button>;
+}
+
+export function CheckPaymentButton() {
+  const { pending } = useFormStatus();
+  return <button className="button button-secondary" type="submit" disabled={pending} aria-busy={pending}>
+    {pending ? "Checking with provider…" : "Check payment status"}
+  </button>;
+}
 
 const names: Record<PaymentProvider, string> = {
   paystack: "Paystack",
@@ -36,7 +51,7 @@ export function PayOrderButton({
           {providers.map((item) => <option value={item} key={item}>{names[item]}{item === defaultProvider ? " (default)" : ""}</option>)}
         </select>
       </label>
-      <button className="button" type="submit">Continue to secure payment</button>
+      <PaymentSubmitButton />
     </form>
   );
 }
