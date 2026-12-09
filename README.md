@@ -5,7 +5,7 @@ A phase-structured Next.js + Supabase platform for CCTV Care, a Nigerian surveil
 ## Project status
 - Public marketing pages, account registration/sign-in, password recovery, contact enquiries and a Supabase-backed product catalogue are implemented.
 - Admin product creation/editing, image uploads, publishing controls and a protected customer enquiry inbox are implemented; database migrations and real Supabase acceptance tests still need to be run in the CCTV Care project.
-- Checkout, payment gateway integration, shipping and order management remain upcoming work.
+- Persistent shopping cart, authenticated checkout, server-priced order creation, customer order history and admin order-status management are implemented. Delivery pricing, payment gateway integration, shipping automation and order notifications remain upcoming work.
 
 CI runs TypeScript checks, linting and a production build. Superseded runs on the same branch are automatically cancelled so the latest commit gets verified.
 
