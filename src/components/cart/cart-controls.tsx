@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { Check, ShoppingCart } from "lucide-react";
 import { useCart } from "@/components/cart/cart-provider";
 
@@ -39,10 +40,10 @@ export function AddToCartButton({ product, compact = false }: Props) {
 export function CartIndicator() {
   const { itemCount, ready } = useCart();
   return (
-    <a className="cart-indicator" href="/cart" aria-label={`Shopping cart, ${itemCount} items`}>
+    <Link className="cart-indicator" href="/cart" aria-label={`Shopping cart, ${itemCount} items`}>
       <ShoppingCart size={17} />
       <span>Cart</span>
       <b>{ready ? itemCount : "…"}</b>
-    </a>
+    </Link>
   );
 }
