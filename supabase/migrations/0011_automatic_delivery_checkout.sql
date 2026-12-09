@@ -118,6 +118,9 @@ begin
   if v_delivery_fee is null then
     raise exception 'Delivery is not yet available for the selected location. Please contact CCTV Care before placing this order.';
   end if;
+  if v_subtotal + v_delivery_fee <= 0 then
+    raise exception 'The order total must be greater than zero.';
+  end if;
 
   insert into public.orders (
     id, order_number, customer_id, customer_name, customer_email, customer_phone,
