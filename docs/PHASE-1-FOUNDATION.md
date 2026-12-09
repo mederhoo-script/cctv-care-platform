@@ -15,6 +15,7 @@ Implemented:
 - Customer order history and admin order-status management with row-level security.
 - Configurable state/city delivery zones; delivery fee and final total are calculated in the database during checkout.
 - Automatic order confirmation and immediate payment checkout without manual admin approval or per-order delivery quotes.
+- Admin fulfilment updates and customer-visible courier/tracking details after payment.
 - Paystack-default payment selection with optional Flutterwave and Monnify gateways, server-side verification, private payment attempts and provider webhook endpoints.
 
 ## Setup
