@@ -6,6 +6,11 @@ import { verifyProviderPayment, type PaymentProvider } from "@/lib/payments/prov
 const allowed = ["paystack", "flutterwave", "monnify"] as const;
 const failedStatuses = new Set(["failed", "abandoned", "cancelled", "canceled", "reversed", "expired"]);
 
+async function notifyPaymentReceived(orderId: string) {
+  try { await sendOrderEmail(orderId, "payment_received"); }
+  catch (error) { console.error("Payment verified, but receipt email could not be queued:", error); }
+}
+
 export async function GET(request: NextRequest, context: { params: Promise<{ provider: string }> }) {
   const { provider: rawProvider } = await context.params;
   if (!allowed.includes(rawProvider as PaymentProvider)) {
@@ -42,7 +47,7 @@ export async function GET(request: NextRequest, context: { params: Promise<{ pro
         p_currency: verified.currency,
       });
       if (finalized) {
-        await sendOrderEmail(attempt.order_id, "payment_received");
+        await notifyPaymentReceived(attempt.order_id);
         return NextResponse.redirect(new URL("/account/orders?payment=verified", request.url));
       }
       const { data: order } = await admin.from("orders").select("payment_status").eq("id", attempt.order_id).maybeSingle();
