@@ -62,7 +62,11 @@ export async function placeOrder(_previous: CheckoutState, formData: FormData): 
   if (error || !data?.[0]?.order_id || !data?.[0]?.order_number) {
     return { error: error?.message.includes("different currencies")
       ? "Your cart contains different currencies. Please place separate orders."
-      : "We could not place your order. Please review your cart and try again." };
+      : error?.message.includes("Delivery is not yet available")
+        ? "We do not have an automatic delivery rate for this location yet. Please choose another delivery location or contact CCTV Care."
+        : error?.message.includes("available for NGN")
+          ? "Online checkout currently supports Nigerian naira orders only."
+          : "We could not place your order. Please review your cart and try again." };
   }
 
   redirect(`/checkout/complete?order=${encodeURIComponent(data[0].order_number)}`);
