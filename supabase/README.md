@@ -19,10 +19,16 @@ In a fresh Supabase project, open **SQL Editor** and run every file in `migratio
 
 Do not skip migrations or run them out of order.
 
+## Disable email verification (password-only registration)
+
+In the Supabase Dashboard, open **Authentication → Sign In / Providers → Email** and turn **Confirm email** OFF, then save. With this setting disabled, a successful email/password signup returns an active session and the app signs the customer in immediately. The application does not send confirmation emails during registration. Keep strong passwords, rate limits, CAPTCHA/spam protection and secure password-reset email enabled. This does not disable password-reset emails.
+
+If Confirm email remains ON, Supabase will not issue a session at signup; the app displays a setup warning instead of pretending the user is signed in.
+
 ## Create the first administrator
 
 1. Configure the app with the Supabase project URL and anon/publishable key.
-2. Register your own account through the app and confirm the email if email confirmation is enabled.
+2. Register your own account through the app. With Confirm email disabled, you can sign in immediately.
 3. In Supabase **SQL Editor**, first verify that the email resolves to exactly one profile:
 
 ```sql
