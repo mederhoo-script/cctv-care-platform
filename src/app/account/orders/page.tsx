@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { ClipboardList, Package } from "lucide-react";
 import { requireUser } from "@/lib/auth";
+import { availablePaymentProviders, defaultPaymentProvider } from "@/lib/payments/providers";
+import { PayOrderButton } from "@/components/checkout/pay-order-button";
 
 export const metadata = { title: "My orders | CCTV Care" };
 
@@ -13,11 +15,26 @@ function label(value: string) {
   return value.replaceAll("_", " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
 }
 
-export default async function MyOrdersPage() {
-  const { db } = await requireUser();
+const paymentMessages: Record<string, string> = {
+  verified: "Payment verified. Your order payment has been recorded.",
+  "check-pending": "We are still checking the provider. Refresh this page shortly before trying again.",
+  "not-confirmed": "The provider has not confirmed this payment yet. Your order has not been marked as paid.",
+  unmatched: "We could not match that payment to an order. Please contact CCTV Care.",
+  failed: "Payment could not be started. Please try again.",
+  unavailable: "That payment option is not configured yet.",
+  pending: "A payment attempt is already in progress for this order.",
+  currency: "Online checkout is currently available for NGN orders only.",
+  "not-ready": "This order is not ready for payment. CCTV Care must confirm it and set the delivery fee first.",
+  "try-again": "We could not create a payment attempt. Please try again.",
+};
+
+export default async function MyOrdersPage({ searchParams }: { searchParams: Promise<{ payment?: string }> }) {
+  const [{ db }, params] = await Promise.all([requireUser(), searchParams]);
   const { data: orders, error } = await db.from("orders")
     .select("id,order_number,status,payment_status,currency,subtotal,delivery_fee,total,created_at,order_items(product_name,quantity,unit_price,line_total)")
     .order("created_at", { ascending: false }).limit(50);
+  const providers = availablePaymentProviders();
+  const defaultProvider = defaultPaymentProvider();
 
   return (
     <section className="section">
@@ -27,6 +44,7 @@ export default async function MyOrdersPage() {
           <h1>My orders</h1>
           <p>Track order requests and review the items you have submitted.</p>
         </div>
+        {params.payment && paymentMessages[params.payment] && <p className={params.payment === "verified" ? "form-success" : "note"} role="status">{paymentMessages[params.payment]}</p>}
         {error ? <p className="form-error">We could not load your orders right now. Please try again later.</p>
           : !orders?.length ? (
             <div className="cart-empty">
@@ -55,7 +73,14 @@ export default async function MyOrdersPage() {
                     <span>Payment: {label(order.payment_status)}</span>
                     <strong>{money(Number(order.subtotal), order.currency)} <small>· subtotal</small></strong>
                   </div>
-                  {order.delivery_fee === null ? <p className="note">Delivery charge and final payable total are awaiting confirmation.</p> : <div className="order-card-footer"><span>Delivery: {money(Number(order.delivery_fee), order.currency)}</span><strong>Total: {money(Number(order.total), order.currency)}</strong></div>}
+                  {order.delivery_fee === null
+                    ? <p className="note">Delivery charge and final payable total are awaiting confirmation.</p>
+                    : <div className="order-card-footer"><span>Delivery: {money(Number(order.delivery_fee), order.currency)}</span><strong>Total: {money(Number(order.total), order.currency)}</strong></div>}
+                  {order.payment_status === "paid"
+                    ? <p className="form-success">Payment received. CCTV Care can now process your order.</p>
+                    : order.status === "confirmed" && order.delivery_fee !== null && order.total !== null
+                      ? <PayOrderButton orderId={order.id} providers={providers} defaultProvider={defaultProvider} />
+                      : null}
                 </article>
               ))}
             </div>
