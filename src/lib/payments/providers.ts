@@ -84,6 +84,8 @@ export async function initializeProviderPayment(
   const callback = `${siteUrl()}/payments/${provider}/callback`;
   const amount = Number(order.total);
   if (!Number.isFinite(amount) || amount <= 0) throw new Error("Invalid order total.");
+  const config = await getGatewayConfig(provider);
+  if (!config.enabled) throw new Error("This payment gateway is not enabled or is missing credentials.");
 
   if (provider === "paystack") {
     const response = await fetch("https://api.paystack.co/transaction/initialize", {
@@ -179,8 +181,10 @@ export async function initializeProviderPayment(
 }
 
 async function monnifyAccessToken() {
-  const baseUrl = (process.env.MONNIFY_BASE_URL || "https://sandbox.monnify.com").replace(/\/$/, "");
-  const credentials = Buffer.from(`${process.env.MONNIFY_API_KEY}:${process.env.MONNIFY_SECRET_KEY}`).toString("base64");
+  const config = await getGatewayConfig("monnify");
+  if (!config.enabled) throw new Error("Monnify is not enabled or is missing credentials.");
+  const baseUrl = (config.baseUrl || "https://sandbox.monnify.com").replace(/\/$/, "");
+  const credentials = Buffer.from(`${config.apiKey}:${config.secretKey}`).toString("base64");
   const response = await fetch(`${baseUrl}/api/v1/auth/login`, {
     method: "POST",
     headers: { Authorization: `Basic ${credentials}`, "Content-Type": "application/json" },
