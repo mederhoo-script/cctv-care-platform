@@ -30,7 +30,7 @@ export async function startOrderPayment(formData: FormData): Promise<void> {
 
   const admin = createAdminClient();
   const { data: activeAttempt } = await admin.from("payment_attempts")
-    .select("id,status,authorization_url,provider")
+    .select("id,status,authorization_url")
     .eq("order_id", order.id).in("status", ["created", "pending"]).maybeSingle();
 
   if (activeAttempt?.authorization_url) redirect(activeAttempt.authorization_url);
@@ -47,6 +47,7 @@ export async function startOrderPayment(formData: FormData): Promise<void> {
   });
   if (insertError) redirect("/account/orders?payment=try-again");
 
+  let authorizationUrl = "";
   try {
     const checkout = await initializeProviderPayment(provider, {
       id: order.id,
@@ -58,13 +59,12 @@ export async function startOrderPayment(formData: FormData): Promise<void> {
       total: Number(order.total),
     }, reference);
 
+    authorizationUrl = checkout.authorizationUrl;
     await admin.from("payment_attempts").update({
       status: "pending",
-      authorization_url: checkout.authorizationUrl,
+      authorization_url: authorizationUrl,
       updated_at: new Date().toISOString(),
     }).eq("provider_reference", reference).eq("provider", provider);
-
-    redirect(checkout.authorizationUrl);
   } catch {
     await admin.from("payment_attempts").update({
       status: "failed",
@@ -72,4 +72,6 @@ export async function startOrderPayment(formData: FormData): Promise<void> {
     }).eq("provider_reference", reference).eq("provider", provider);
     redirect("/account/orders?payment=failed");
   }
+
+  redirect(authorizationUrl);
 }
