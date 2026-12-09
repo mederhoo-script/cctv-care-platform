@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { sendOrderEmail } from "@/lib/notifications/order-email";
 import { verifyProviderPayment, type PaymentProvider } from "@/lib/payments/providers";
 
 const allowed = ["paystack", "flutterwave", "monnify"] as const;
@@ -40,9 +41,13 @@ export async function GET(request: NextRequest, context: { params: Promise<{ pro
         p_amount: verified.amount,
         p_currency: verified.currency,
       });
-      if (finalized) return NextResponse.redirect(new URL("/account/orders?payment=verified", request.url));
+      if (finalized) {
+        await sendOrderEmail(attempt.order_id, "payment_received");
+        return NextResponse.redirect(new URL("/account/orders?payment=verified", request.url));
+      }
       const { data: order } = await admin.from("orders").select("payment_status").eq("id", attempt.order_id).maybeSingle();
       if (order?.payment_status === "paid") {
+        await sendOrderEmail(attempt.order_id, "payment_received");
         return NextResponse.redirect(new URL("/account/orders?payment=verified", request.url));
       }
       return NextResponse.redirect(new URL("/account/orders?payment=not-confirmed", request.url));
