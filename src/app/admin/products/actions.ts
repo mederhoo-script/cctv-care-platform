@@ -41,6 +41,12 @@ export async function createProduct(
     return { status: "error", message: "Enter a valid non-negative price and whole-number stock quantity." };
   }
 
+  const image = formData.get("image");
+  const imageFile = image instanceof File && image.size > 0 ? image : null;
+  if (imageFile && (!["image/jpeg", "image/png", "image/webp"].includes(imageFile.type) || imageFile.size > 10 * 1024 * 1024)) {
+    return { status: "error", message: "Product images must be JPG, PNG or WebP and no larger than 10 MB." };
+  }
+
   const { db } = await requireAdmin();
   const { data: product, error } = await db
     .from("products")
@@ -62,6 +68,27 @@ export async function createProduct(
     return { status: "error", message: error?.code === "23505" ? "That product URL slug is already in use." : "The product could not be saved. Check the details and try again." };
   }
 
+  let imagePath: string | null = null;
+  if (imageFile) {
+    const extension = imageFile.type === "image/jpeg" ? "jpg" : imageFile.type === "image/png" ? "png" : "webp";
+    imagePath = `${product.id}/${crypto.randomUUID()}.${extension}`;
+    const { error: uploadError } = await db.storage.from("product-media").upload(imagePath, imageFile, {
+      contentType: imageFile.type,
+      cacheControl: "3600",
+      upsert: false,
+    });
+    if (uploadError) {
+      await db.from("products").delete().eq("id", product.id);
+      return { status: "error", message: "The product image could not be uploaded. Check storage policies and try again." };
+    }
+    const { error: imageUpdateError } = await db.from("products").update({ image_path: imagePath }).eq("id", product.id);
+    if (imageUpdateError) {
+      await db.storage.from("product-media").remove([imagePath]);
+      await db.from("products").delete().eq("id", product.id);
+      return { status: "error", message: "The product image could not be attached. Please try again." };
+    }
+  }
+
   const { error: variantError } = await db.from("product_variants").insert({
     product_id: product.id,
     stock_quantity: stock,
@@ -69,6 +96,7 @@ export async function createProduct(
   });
 
   if (variantError) {
+    if (imagePath) await db.storage.from("product-media").remove([imagePath]);
     await db.from("products").delete().eq("id", product.id);
     return { status: "error", message: "The product could not be fully saved. Please try again." };
   }
