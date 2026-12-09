@@ -30,6 +30,7 @@ const paymentMessages: Record<string, string> = {
   currency: "Online checkout is currently available for NGN orders only.",
   "not-ready": "This order is not ready for payment. Check that an active delivery rate was available when the order was placed.",
   "try-again": "We could not create a payment attempt. Please try again.",
+  "out-of-stock": "There is no longer enough stock reserved for this order. Please contact CCTV Care before trying payment again.",
 };
 
 export default async function MyOrdersPage({ searchParams }: { searchParams: Promise<{ payment?: string }> }) {
