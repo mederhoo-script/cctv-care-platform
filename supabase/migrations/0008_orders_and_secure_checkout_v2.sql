@@ -107,6 +107,20 @@ drop policy if exists "Staff read all order items" on public.order_items;
 create policy "Staff read all order items" on public.order_items
   for select to authenticated using (public.current_user_role() in ('staff','admin'));
 
+-- Keep the v2 checkout compatible with automatic delivery pricing in migration 0011.
+create table if not exists public.delivery_rates (
+  id uuid primary key default gen_random_uuid(),
+  state text not null check (length(trim(state)) between 2 and 100),
+  city text,
+  fee numeric(12,2) not null check (fee >= 0),
+  currency text not null default 'NGN' check (currency = 'NGN'),
+  is_active boolean not null default true,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create unique index if not exists delivery_rates_location_unique
+  on public.delivery_rates (lower(state), coalesce(lower(city), ''));
+
 create or replace function public.create_customer_order(
   p_items jsonb,
   p_customer_name text,
@@ -132,6 +146,7 @@ declare
   v_product record;
   v_currency text;
   v_subtotal numeric(12,2) := 0;
+  v_delivery_fee numeric(12,2);
 begin
   if v_customer_id is null then
     raise exception 'Please sign in before placing an order';
@@ -184,16 +199,35 @@ begin
     v_subtotal := v_subtotal + (v_product.price * v_quantity);
   end loop;
 
+  if v_currency <> 'NGN' then
+    raise exception 'Online checkout is currently available for NGN orders only';
+  end if;
+
+  select r.fee into v_delivery_fee
+  from public.delivery_rates r
+  where r.is_active = true
+    and lower(trim(r.state)) = lower(trim(p_delivery_state))
+    and (r.city is null or lower(trim(r.city)) = lower(trim(p_delivery_city)))
+  order by (r.city is not null) desc
+  limit 1;
+
+  if v_delivery_fee is null then
+    raise exception 'Delivery is not yet available for the selected location. Please contact CCTV Care before placing this order.';
+  end if;
+  if v_subtotal + v_delivery_fee <= 0 then
+    raise exception 'The order total must be greater than zero.';
+  end if;
+
   insert into public.orders (
     id, order_number, customer_id, customer_name, customer_email, customer_phone,
     delivery_address, delivery_city, delivery_state, delivery_postal_code,
-    delivery_notes, currency, subtotal, status, payment_status
+    delivery_notes, currency, subtotal, delivery_fee, total, status, payment_status
   ) values (
     v_order_id, v_order_number, v_customer_id, trim(p_customer_name), lower(trim(p_customer_email)),
     trim(p_customer_phone), trim(p_delivery_address), trim(p_delivery_city), trim(p_delivery_state),
     nullif(trim(coalesce(p_delivery_postal_code, '')), ''),
     nullif(trim(coalesce(p_delivery_notes, '')), ''), v_currency, v_subtotal,
-    'pending_review', 'not_started'
+    v_delivery_fee, v_subtotal + v_delivery_fee, 'confirmed', 'not_started'
   );
 
   for v_item in select value from jsonb_array_elements(p_items)
