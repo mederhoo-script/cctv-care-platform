@@ -5,7 +5,7 @@ import { sendOrderEmail } from "@/lib/notifications/order-email";
 
 export async function POST(request: NextRequest) {
   const rawBody = await request.text();
-  if (!verifyPaystackWebhook(rawBody, request.headers)) {
+  if (!(await verifyPaystackWebhook(rawBody, request.headers))) {
     return NextResponse.json({ received: false }, { status: 401 });
   }
 
