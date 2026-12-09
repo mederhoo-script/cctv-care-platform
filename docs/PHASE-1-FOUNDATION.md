@@ -27,6 +27,9 @@ Implemented:
 7. Register your owner account and promote it to admin using the trusted SQL procedure in [the Supabase setup guide](../supabase/README.md).
 8. Run `npm run typecheck`, `npm run lint` and `npm run build`.
 
+## Delivery-rate setup
+After applying migration `0011_automatic_delivery_checkout.sql`, sign in as an administrator and open `/admin/shipping`. Add your actual delivery charges by state or city. A city-specific rate takes priority over the state-wide rate. No sample fees are seeded, so checkout intentionally stays unavailable for a location until a real rate is configured.
+
 ## Acceptance checklist (requires testing against a real Supabase project and provider sandbox)
 - [ ] Register, confirm email and sign in.
 - [ ] Request password reset and successfully set a new password.
@@ -42,7 +45,8 @@ Implemented:
 - [ ] Public visitors can submit contact enquiries but cannot read stored submissions.
 - [ ] Staff/admin permissions are limited by database policies.
 - [ ] All migrations apply cleanly to a fresh Supabase project.
-- [ ] A customer cannot pay an order before confirmation and delivery-fee assignment.
+- [ ] Customer checkout automatically applies the configured delivery rate and confirms the order without admin approval.
+- [ ] Customers cannot pay when no active delivery rate exists for their selected location.
 - [ ] Paystack, Flutterwave and Monnify sandbox payments verify exact amount, currency and provider reference.
 - [ ] Repeated callbacks/webhooks do not mark the same order paid more than once.
 - [ ] CI passes typecheck, lint and production build.
