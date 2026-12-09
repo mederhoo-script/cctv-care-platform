@@ -64,7 +64,8 @@ export default async function AdminOrdersPage() {
               </form>;
             })()}
             {order.payment_status === "paid" && <form action={updateOrderStatus} className="admin-order-status-form"><input type="hidden" name="orderId" value={order.id} /><label>Fulfilment status<select name="status" defaultValue={order.status}>{statuses.map((status) => <option key={status} value={status}>{label(status)}</option>)}</select></label><button className="button" type="submit">Update fulfilment</button></form>}
-            {order.payment_status !== "paid" && order.status !== "cancelled" && <form action={updateOrderStatus} className="admin-order-status-form"><input type="hidden" name="orderId" value={order.id} /><input type="hidden" name="status" value="cancelled" /><button className="button outline" type="submit">Cancel unpaid order and release reserved stock</button></form>}
+            {order.payment_status === "pending" && <p className="note">Payment is still being checked with the provider. Cancellation is disabled until the payment result is known.</p>}
+            {order.payment_status !== "paid" && order.payment_status !== "pending" && order.status !== "cancelled" && <form action={updateOrderStatus} className="admin-order-status-form"><input type="hidden" name="orderId" value={order.id} /><input type="hidden" name="status" value="cancelled" /><button className="button outline" type="submit">Cancel unpaid order and release reserved stock</button></form>}
           </article>
         ))}</div>}
     </div></section>
