@@ -267,3 +267,145 @@ button:disabled{cursor:not-allowed;opacity:.65}
     padding: 13px;
   }
 }
+
+/* Compact admin dashboard and prevent mobile viewport overflow */
+html, body {
+  width: 100%;
+  max-width: 100%;
+}
+body {
+  overflow-x: hidden;
+}
+main {
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+}
+.admin-shell,
+.admin-main,
+.admin-main > .section,
+.admin-main > .section > .container,
+.admin-main .admin-heading,
+.admin-main .admin-settings-grid,
+.admin-main .admin-settings-card,
+.admin-main .admin-settings-form,
+.admin-main .admin-setting-field,
+.admin-main .admin-settings-two {
+  box-sizing: border-box;
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+.admin-main .admin-settings-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.admin-main .admin-setting-field input,
+.admin-main .admin-setting-field select,
+.admin-main .admin-setting-field textarea {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+.admin-access-link,
+.mobile-admin-access {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  color: var(--blue);
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.admin-access-link {
+  padding: 9px 12px;
+  border: 1px solid #cfe2fa;
+  border-radius: 9px;
+  background: #eff6ff;
+}
+.mobile-admin-access {
+  justify-content: flex-start;
+  padding: 11px 12px;
+  border-radius: 8px;
+  background: #eff6ff;
+}
+@media (max-width: 700px) {
+  .admin-main > .section {
+    padding: 18px 0 !important;
+  }
+  .admin-main .container {
+    width: calc(100% - 24px) !important;
+    margin-inline: auto;
+    padding-inline: 0;
+  }
+  .admin-main .admin-settings-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 10px;
+  }
+  .admin-main .admin-settings-card {
+    padding: 13px !important;
+    border-radius: 12px;
+  }
+  .admin-main .admin-settings-card-heading {
+    gap: 9px;
+    margin-bottom: 12px;
+  }
+  .admin-main .settings-icon {
+    flex-basis: 32px;
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    font-size: 10px;
+  }
+  .admin-main .admin-settings-card-heading h2 {
+    font-size: 15px;
+    line-height: 1.25;
+  }
+  .admin-main .admin-settings-card-heading p {
+    font-size: 11px;
+    line-height: 1.35;
+  }
+  .admin-main .admin-settings-form {
+    gap: 10px;
+    width: 100%;
+  }
+  .admin-main .admin-setting-field {
+    gap: 4px;
+    font-size: 11px;
+    width: 100%;
+  }
+  .admin-main .admin-setting-field input,
+  .admin-main .admin-setting-field select {
+    min-height: 40px;
+    padding: 8px 10px;
+    font-size: 13px;
+  }
+  .admin-main .admin-setting-field textarea {
+    padding: 8px 10px;
+    font-size: 13px;
+  }
+  .admin-main .admin-settings-two {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 10px;
+  }
+  .admin-main .admin-heading h1,
+  .admin-main h1 {
+    font-size: 24px !important;
+  }
+  .admin-main .admin-heading .note {
+    font-size: 12px;
+    line-height: 1.4;
+  }
+  .admin-main .admin-heading > a {
+    min-height: 40px;
+    padding: 9px 12px;
+  }
+}
+@media (max-width: 420px) {
+  .admin-main .container {
+    width: calc(100% - 20px) !important;
+  }
+  .admin-main .admin-settings-card {
+    padding: 11px !important;
+  }
+}
