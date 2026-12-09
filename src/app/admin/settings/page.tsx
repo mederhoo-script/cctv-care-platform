@@ -20,12 +20,13 @@ export default async function AdminSettingsPage({searchParams}:{searchParams:Pro
   await requireAdmin();
   const query = await searchParams;
   const admin = createAdminClient();
-  const {data, error} = await admin.from("site_settings").select("key,value").in("key", ["business","storefront","seo","homepage"]);
+  const {data, error} = await admin.from("site_settings").select("key,value").in("key", ["business","storefront","seo","homepage","payments"]);
   const settings = Object.fromEntries((data || []).map(row => [row.key, record(row.value)]));
   const business = settings.business || {};
   const brand = settings.brand || {};
   const storefront = settings.storefront || {};
   const homepage = settings.homepage || {};
+  const payments = settings.payments || {};
   const seo = settings.seo || {};
   const homepage = settings.homepage || {};
   const {availablePaymentProviders, configuredDefaultPaymentProvider} = await import("@/lib/payments/providers");
@@ -89,10 +90,18 @@ export default async function AdminSettingsPage({searchParams}:{searchParams:Pro
       </article>
       <article className="card admin-settings-card">
         <div className="admin-settings-card-heading"><span className="settings-icon">06</span><div><h2>Payment configuration</h2><p>Gateway credentials are kept in server environment variables, never in this settings form.</p></div></div>
+        <form action={saveAdminSettings} className="admin-settings-form"><input type="hidden" name="settingsKey" value="payments"/>
+          <label className="admin-setting-field">Default checkout gateway
+            <select name="default_provider" defaultValue={str(payments.default_provider,defaultProvider)}>
+              {providers.map(provider => <option key={provider} value={provider}>{provider[0].toUpperCase()+provider.slice(1)}</option>)}
+            </select>
+          </label>
+          <button className="button" type="submit" disabled={!providers.length}>Save payment preference</button>
+        </form>
         <div className="admin-provider-list">
-          {(["paystack","flutterwave","monnify"] as const).map(provider => <div className="admin-provider-row" key={provider}><div><strong>{provider[0].toUpperCase()+provider.slice(1)}</strong><small>{provider===defaultProvider ? "Selected default provider" : "Alternative gateway"}</small></div><span className={providers.includes(provider)?"status-pill status-active":"status-pill"}>{providers.includes(provider)?"Credentials detected":"Not configured"}</span></div>)}
+          {(["paystack","flutterwave","monnify"] as const).map(provider => <div className="admin-provider-row" key={provider}><div><strong>{provider[0].toUpperCase()+provider.slice(1)}</strong><small>{provider===defaultProvider ? "Environment fallback" : "Available gateway"}</small></div><span className={providers.includes(provider)?"status-pill status-active":"status-pill"}>{providers.includes(provider)?"Credentials detected":"Not configured"}</span></div>)}
         </div>
-        <p className="note">To connect or switch a gateway, update the relevant server-side environment variables and redeploy. Configure webhook URLs in the payment provider dashboard. Never paste secret keys into public settings.</p>
+        <p className="note">Only gateways with valid server credentials can be selected. Add or rotate API keys in your hosting environment and redeploy. Configure webhook URLs in each provider dashboard. Never paste secret keys here.</p>
       </article>
       <article className="card admin-settings-card">
         <div className="admin-settings-card-heading"><span className="settings-icon">07</span><div><h2>Delivery & fulfilment</h2><p>Manage the rates customers pay at checkout and shipment tracking.</p></div></div>
