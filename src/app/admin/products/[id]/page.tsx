@@ -18,11 +18,13 @@ export default async function EditProductPage({
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
 
   const { db } = await requireAdmin();
-  const [{ data: product }, { data: categories }] = await Promise.all([
+  const [{ data: product }, { data: categories }, { data: variants }] = await Promise.all([
     db.from("products").select("id,name,slug,description,brand,category_id,price,status").eq("id", id).maybeSingle(),
     db.from("categories").select("id,name").eq("is_active", true).order("display_order"),
+    db.from("product_variants").select("stock_quantity").eq("product_id", id),
   ]);
   if (!product) notFound();
+  const stockQuantity = (variants ?? []).reduce((total, variant) => total + variant.stock_quantity, 0);
 
   return (
     <section className="section">
@@ -59,6 +61,11 @@ export default async function EditProductPage({
           <div className="field">
             <label htmlFor="edit-price">Price (NGN)</label>
             <input id="edit-price" name="price" type="number" min="0" step="0.01" defaultValue={product.price ?? ""} placeholder="Leave blank for quote" />
+          </div>
+          <div className="field">
+            <label htmlFor="edit-stock">Available stock</label>
+            <input id="edit-stock" name="stock" type="number" min="0" step="1" defaultValue={stockQuantity} required />
+            <p className="note">This quantity is managed privately and is not shown to public visitors.</p>
           </div>
           <div className="field">
             <label htmlFor="edit-status">Publishing status</label>
