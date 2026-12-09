@@ -1,5 +1,5 @@
 import { requireAdmin } from "@/lib/auth";
-import { updateOrderStatus } from "./actions";
+import { updateDeliveryFee, updateOrderStatus } from "./actions";
 
 export const metadata = { title: "Orders | CCTV Care Admin" };
 
@@ -17,7 +17,7 @@ function label(value: string) {
 export default async function AdminOrdersPage() {
   const { db } = await requireAdmin();
   const { data: orders, error } = await db.from("orders")
-    .select("id,order_number,customer_name,customer_email,customer_phone,delivery_address,delivery_city,delivery_state,delivery_notes,status,payment_status,currency,subtotal,created_at,order_items(product_name,quantity,unit_price,line_total)")
+    .select("id,order_number,customer_name,customer_email,customer_phone,delivery_address,delivery_city,delivery_state,delivery_notes,status,payment_status,currency,subtotal,delivery_fee,total,created_at,order_items(product_name,quantity,unit_price,line_total)")
     .order("created_at", { ascending: false }).limit(100);
 
   return (
@@ -37,7 +37,7 @@ export default async function AdminOrdersPage() {
                 <div className="order-items-list">
                   {(order.order_items || []).map((item, index) => <div className="order-line" key={index}><span>{item.product_name} × {item.quantity}</span><strong>{money(Number(item.line_total), order.currency)}</strong></div>)}
                 </div>
-                <div className="order-card-footer"><span>Payment: {label(order.payment_status)}</span><strong>{money(Number(order.subtotal), order.currency)} <small>· subtotal</small></strong></div>
+                <div className="order-card-footer"><span>Payment: {label(order.payment_status)}</span><strong>{money(Number(order.subtotal), order.currency)} <small>· subtotal</small></strong></div>\n                {order.delivery_fee === null ? <p className="note">Delivery fee has not been confirmed.</p> : <div className="order-card-footer"><span>Delivery: {money(Number(order.delivery_fee), order.currency)}</span><strong>Order total: {money(Number(order.total), order.currency)}</strong></div>}\n                {order.payment_status === "not_started" && <form action={updateDeliveryFee} className="admin-order-status-form"><input type="hidden" name="orderId" value={order.id} /><label>Delivery fee ({order.currency})<input name="deliveryFee" type="number" min="0" max="9999999999.99" step="0.01" defaultValue={order.delivery_fee === null ? "" : Number(order.delivery_fee)} required /></label><button className="button outline" type="submit">Save delivery quote</button></form>}
                 <form action={updateOrderStatus} className="admin-order-status-form">
                   <input type="hidden" name="orderId" value={order.id} />
                   <label>Update order status<select name="status" defaultValue={order.status}>{statuses.map((status) => <option key={status} value={status}>{label(status)}</option>)}</select></label>
