@@ -5,7 +5,7 @@ import { sendOrderEmail } from "@/lib/notifications/order-email";
 
 export async function POST(request: NextRequest) {
   const rawBody = await request.text();
-  if (!verifyMonnifyWebhook(rawBody, request.headers)) {
+  if (!(await verifyMonnifyWebhook(rawBody, request.headers))) {
     return NextResponse.json({ received: false }, { status: 401 });
   }
 
