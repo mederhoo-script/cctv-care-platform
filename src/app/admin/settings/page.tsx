@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { requireAdmin } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { saveAdminSettings } from "./actions";
+import { saveAdminSettings, savePaymentGateway } from "./actions";
+import { paymentGatewayStatus } from "@/lib/payments/credentials";
 
 export const metadata: Metadata = { title: "Settings | CCTV Care Admin" };
 type Settings = Record<string, unknown>;
@@ -29,7 +30,8 @@ export default async function AdminSettingsPage({searchParams}:{searchParams:Pro
   const payments = settings.payments || {};
   const seo = settings.seo || {};
   const {availablePaymentProviders, configuredDefaultPaymentProvider} = await import("@/lib/payments/providers");
-  const providers = availablePaymentProviders();
+  const providers = await availablePaymentProviders();
+  const gatewayStatuses = await paymentGatewayStatus();
   const defaultProvider = await configuredDefaultPaymentProvider();
 
   return <section className="section admin-settings-page"><div className="container">
@@ -86,20 +88,47 @@ export default async function AdminSettingsPage({searchParams}:{searchParams:Pro
           <button className="button" type="submit">Save SEO settings</button>
         </form>
       </article>
-      <article className="card admin-settings-card">
-        <div className="admin-settings-card-heading"><span className="settings-icon">06</span><div><h2>Payment configuration</h2><p>Gateway credentials are kept in server environment variables, never in this settings form.</p></div></div>
-        <form action={saveAdminSettings} className="admin-settings-form"><input type="hidden" name="settingsKey" value="payments"/>
+      <article className="card admin-settings-card admin-payment-settings">
+        <div className="admin-settings-card-heading"><span className="settings-icon">06</span><div><h2>Payment gateway management</h2><p>Configure, enable and select the gateways customers can use at checkout.</p></div></div>
+        <form action={saveAdminSettings} className="admin-settings-form">
+          <input type="hidden" name="settingsKey" value="payments"/>
           <label className="admin-setting-field">Default checkout gateway
-            <select name="default_provider" defaultValue={str(payments.default_provider,defaultProvider)}>
+            <select name="default_provider" defaultValue={str(payments.default_provider,defaultProvider)} disabled={!providers.length}>
               {providers.map(provider => <option key={provider} value={provider}>{provider[0].toUpperCase()+provider.slice(1)}</option>)}
             </select>
           </label>
-          <button className="button" type="submit" disabled={!providers.length}>Save payment preference</button>
+          <button className="button" type="submit" disabled={!providers.length}>Save default gateway</button>
         </form>
         <div className="admin-provider-list">
-          {(["paystack","flutterwave","monnify"] as const).map(provider => <div className="admin-provider-row" key={provider}><div><strong>{provider[0].toUpperCase()+provider.slice(1)}</strong><small>{provider===defaultProvider ? "Selected default provider" : "Available gateway"}</small></div><span className={providers.includes(provider)?"status-pill status-active":"status-pill"}>{providers.includes(provider)?"Credentials detected":"Not configured"}</span></div>)}
+          {gatewayStatuses.map(status => <div className="admin-provider-row" key={status.provider}><div><strong>{status.provider[0].toUpperCase()+status.provider.slice(1)}</strong><small>{status.configured ? `Credentials saved · ${status.mode.toUpperCase()} mode` : "Credentials incomplete"}</small></div><span className={status.enabled?"status-pill status-active":"status-pill"}>{status.enabled?"Enabled":"Disabled"}</span></div>)}
         </div>
-        <p className="note">Only gateways with valid server credentials can be selected. Add or rotate API keys in your hosting environment and redeploy. Configure webhook URLs in each provider dashboard. Never paste secret keys here.</p>
+        <div className="admin-payment-gateway-forms">
+          <h3>Gateway credentials</h3>
+          <p className="note">Enter new credentials to replace saved values. Leave secret fields blank to keep the existing credentials. Saved secrets are encrypted on the server and are never sent back to this page.</p>
+          {(["paystack","flutterwave","monnify"] as const).map(provider => {
+            const status = gatewayStatuses.find(item => item.provider === provider);
+            return <form action={savePaymentGateway} className="admin-settings-form admin-gateway-form" key={provider}>
+              <input type="hidden" name="provider" value={provider}/>
+              <div className="admin-settings-card-heading"><div><h3>{provider[0].toUpperCase()+provider.slice(1)}</h3><p>{provider==="paystack"?"Card and bank payments":provider==="flutterwave"?"Cards, bank and supported local methods":"Bank transfer and supported checkout methods"}</p></div><span className={status?.enabled?"status-pill status-active":"status-pill"}>{status?.enabled?"Enabled":"Not enabled"}</span></div>
+              <label className="admin-setting-field">Environment
+                <select name="mode" defaultValue={status?.mode || "test"}>
+                  <option value="test">Test / Sandbox</option><option value="live">Live</option>
+                </select>
+              </label>
+              {provider==="monnify" ? <>
+                <Field label="Monnify API key" name="api_key" value="" placeholder="Paste API key (blank keeps saved value)"/>
+                <label className="admin-setting-field">Monnify secret key<input name="secret_key" type="password" autoComplete="new-password" placeholder="Paste secret key (blank keeps saved value)"/></label>
+                <Field label="Contract code" name="contract_code" value="" placeholder="Enter your Monnify contract code"/>
+              </> : <>
+                <label className="admin-setting-field">{provider==="paystack"?"Paystack secret key":"Flutterwave secret key"}<input name="secret_key" type="password" autoComplete="new-password" placeholder="Paste secret key (blank keeps saved value)"/></label>
+                <label className="admin-setting-field">{provider==="paystack"?"Webhook signing secret":"Webhook secret hash"}<input name="webhook_secret" type="password" autoComplete="new-password" placeholder="Paste webhook secret (blank keeps saved value)"/></label>
+              </>}
+              <Toggle label="Enable this gateway for customer checkout" name="enabled" checked={Boolean(status?.enabled)}/>
+              <button className="button" type="submit">Save {provider[0].toUpperCase()+provider.slice(1)} settings</button>
+            </form>;
+          })}
+        </div>
+        <p className="note">Webhook endpoints must also be registered in each provider dashboard. Use test credentials first. For Monnify, the environment selector automatically chooses the official sandbox or live API host.</p>
       </article>
       <article className="card admin-settings-card">
         <div className="admin-settings-card-heading"><span className="settings-icon">07</span><div><h2>Delivery & fulfilment</h2><p>Manage the rates customers pay at checkout and shipment tracking.</p></div></div>
