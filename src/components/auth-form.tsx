@@ -1,3 +1,117 @@
-"use client";import {useState} from "react";import Link from "next/link";import {useRouter} from "next/navigation";import {createClient} from "@/lib/supabase/client";
-type Mode="login"|"register"|"reset";
-export function AuthForm({mode,notice}:{mode:Mode;notice?:string}){const [email,setEmail]=useState("");const [password,setPassword]=useState("");const [name,setName]=useState("");const [busy,setBusy]=useState(false);const [message,setMessage]=useState(notice||"");const router=useRouter();async function submit(e:React.FormEvent<HTMLFormElement>){e.preventDefault();setBusy(true);setMessage("");try{const db=createClient();if(mode==="register"){const {error}=await db.auth.signUp({email,password,options:{data:{full_name:name}}});if(error)throw error;setMessage("Account request submitted. Check your email to confirm your address.");}else if(mode==="login"){const {error}=await db.auth.signInWithPassword({email,password});if(error)throw error;router.push("/account");router.refresh();}else{const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+"/login"});if(error)throw error;setMessage("If an account exists for that email, a reset link has been sent.");}}catch(err){setMessage(err instanceof Error?err.message:"Something went wrong. Please try again.");}finally{setBusy(false);}}const title=mode==="login"?"Welcome back":mode==="register"?"Create your account":"Reset your password";return <form className="formbox" onSubmit={submit}><span className="eyebrow">CCTV Care account</span><h1>{title}</h1>{message&&<p className="note" role="status">{message}</p>}{mode==="register"&&<div className="field"><label>Full name</label><input value={name} onChange={e=>setName(e.target.value)} required/></div>}<div className="field"><label>Email address</label><input type="email" value={email} onChange={e=>setEmail(e.target.value)} required/></div>{mode!=="reset"&&<div className="field"><label>Password</label><input type="password" value={password} onChange={e=>setPassword(e.target.value)} minLength={8} required/></div>}<button className="button" disabled={busy}>{busy?"Please wait…":mode==="login"?"Sign in":mode==="register"?"Create account":"Send reset link"}</button><p className="note">{mode==="login"?<>New here? <Link href="/register">Create an account</Link> · <Link href="/forgot-password">Forgot password?</Link></>:<Link href="/login">Back to sign in</Link>}</p><p className="note">Trade accounts remain at retail access until reviewed and approved.</p></form>}
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { createClient } from "@/lib/supabase/client";
+
+type Mode = "login" | "register" | "reset" | "update";
+
+export function AuthForm({ mode, notice }: { mode: Mode; notice?: string }) {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [name, setName] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState(notice || "");
+  const router = useRouter();
+
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setBusy(true);
+    setMessage("");
+
+    try {
+      const db = createClient();
+
+      if (mode === "register") {
+        const { error } = await db.auth.signUp({
+          email,
+          password,
+          options: { data: { full_name: name } },
+        });
+        if (error) throw error;
+        setMessage("Account request submitted. Check your email to confirm your address.");
+      } else if (mode === "login") {
+        const { error } = await db.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        router.push("/account");
+        router.refresh();
+      } else if (mode === "reset") {
+        const { error } = await db.auth.resetPasswordForEmail(email, {
+          redirectTo: window.location.origin + "/auth/callback?next=/reset-password",
+        });
+        if (error) throw error;
+        setMessage("If an account exists for that email, a password reset link has been sent.");
+      } else {
+        const { error } = await db.auth.updateUser({ password });
+        if (error) throw error;
+        setMessage("Your password has been updated. You can now sign in.");
+        router.refresh();
+      }
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Something went wrong. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const title =
+    mode === "login" ? "Welcome back" :
+    mode === "register" ? "Create your account" :
+    mode === "update" ? "Choose a new password" : "Reset your password";
+
+  return (
+    <form className="formbox" onSubmit={submit}>
+      <span className="eyebrow">CCTV Care account</span>
+      <h1>{title}</h1>
+      {message && <p className="note" role="status">{message}</p>}
+
+      {mode === "register" && (
+        <div className="field">
+          <label htmlFor="full-name">Full name</label>
+          <input id="full-name" value={name} onChange={(event) => setName(event.target.value)} required />
+        </div>
+      )}
+
+      {mode === "reset" && (
+        <div className="field">
+          <label htmlFor="email">Email address</label>
+          <input id="email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} required />
+        </div>
+      )}
+
+      {mode !== "reset" && (
+        <div className="field">
+          <label htmlFor="password">{mode === "update" ? "New password" : "Password"}</label>
+          <input
+            id="password"
+            type="password"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            minLength={8}
+            autoComplete={mode === "login" ? "current-password" : "new-password"}
+            required
+          />
+        </div>
+      )}
+
+      <button className="button" disabled={busy}>
+        {busy ? "Please wait…" :
+          mode === "login" ? "Sign in" :
+          mode === "register" ? "Create account" :
+          mode === "update" ? "Update password" : "Send reset link"}
+      </button>
+
+      <p className="note">
+        {mode === "login" ? (
+          <>New here? <Link href="/register">Create an account</Link> · <Link href="/forgot-password">Forgot password?</Link></>
+        ) : mode === "update" ? (
+          <Link href="/login">Back to sign in</Link>
+        ) : (
+          <Link href="/login">Back to sign in</Link>
+        )}
+      </p>
+      {mode !== "update" && <p className="note">Trade accounts remain at retail access until reviewed and approved.</p>}
+    </form>
+  );
+}
