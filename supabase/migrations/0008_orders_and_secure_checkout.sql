@@ -48,6 +48,9 @@ create index if not exists order_items_order_idx on public.order_items(order_id)
 alter table public.orders enable row level security;
 alter table public.order_items enable row level security;
 
+grant select on public.orders, public.order_items to authenticated;
+grant update on public.orders to authenticated;
+
 create policy "Customers read own orders" on public.orders
   for select to authenticated using (customer_id = (select auth.uid()));
 create policy "Staff read all orders" on public.orders
