@@ -1,6 +1,6 @@
 import Link from "next/link";
 import {ArrowRight,Camera,ShieldCheck,ClipboardCheck,Wrench,Video,Network,Zap} from "lucide-react";
-import {whatsapp} from "@/lib/site";
+import {whatsapp} from "@/lib/site";import {getPublicHomepageSettings} from "@/lib/site-settings";
 import {getPublicHomepageSettings} from "@/lib/site-settings";
 
 const services=[{icon:Camera,title:"CCTV installation",text:"Plan and install surveillance systems around your property and security needs.",href:"/installation"},{icon:ClipboardCheck,title:"Security assessments",text:"Understand blind spots, coverage gaps and practical improvements.",href:"/security-audits"},{icon:Wrench,title:"Maintenance & support",text:"Keep cameras, recorders and connected systems working reliably.",href:"/support"}];
