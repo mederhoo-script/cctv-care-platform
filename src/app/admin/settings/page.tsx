@@ -51,7 +51,8 @@ export default async function AdminSettingsPage({searchParams}:{searchParams:Pro
         <form action={saveAdminSettings} className="admin-settings-form"><input type="hidden" name="settingsKey" value="storefront"/>
           <Toggle label="Show product prices when a price is available" name="show_prices" checked={bool(storefront.show_prices,true)}/>
           <Toggle label="Allow customers to create accounts" name="allow_customer_registration" checked={bool(storefront.allow_customer_registration,true)}/>
-          <p className="note">Online checkout currently processes NGN orders only. Account registration is also controlled by Supabase Auth settings.</p>
+          <Toggle label="Treat products without a price as quote-only" name="quote_only_without_price" checked={bool(storefront.quote_only_without_price,true)}/>
+          <p className="note">Online checkout currently processes NGN orders only. Account registration also depends on Supabase Auth settings; this switch controls the storefront navigation only.</p>
           <button className="button" type="submit">Save storefront preferences</button>
         </form>
       </article>
