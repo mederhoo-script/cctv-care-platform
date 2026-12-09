@@ -26,8 +26,8 @@ begin
         where pa.order_id = o.id and pa.status in ('created','pending')
       )
     order by o.created_at
-    for update of o skip locked
     limit 500
+    for update of o skip locked
   )
   update public.orders o
   set status = 'cancelled', updated_at = now()
