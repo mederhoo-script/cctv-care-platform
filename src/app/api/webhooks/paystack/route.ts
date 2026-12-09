@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { asRecord, verifyPaystackWebhook, verifyProviderPayment } from "@/lib/payments/providers";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { verifyPaystackWebhook, verifyProviderPayment } from "@/lib/payments/providers";
 
 export async function POST(request: NextRequest) {
   const rawBody = await request.text();
@@ -8,15 +8,17 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ received: false }, { status: 401 });
   }
 
-  let payload: any;
-  try { payload = JSON.parse(rawBody); } catch { return NextResponse.json({ received: false }, { status: 400 }); }
-  if (payload?.event !== "charge.success" || !payload.data?.reference) {
+  let payload: Record<string, unknown>;
+  try { payload = asRecord(JSON.parse(rawBody)); }
+  catch { return NextResponse.json({ received: false }, { status: 400 }); }
+  const data = asRecord(payload.data);
+  const reference = data.reference;
+  if (payload.event !== "charge.success" || typeof reference !== "string") {
     return NextResponse.json({ received: true });
   }
 
   try {
     const admin = createAdminClient();
-    const reference = String(payload.data.reference);
     const { data: attempt } = await admin.from("payment_attempts")
       .select("provider_reference,amount,currency")
       .eq("provider", "paystack").eq("provider_reference", reference).maybeSingle();
