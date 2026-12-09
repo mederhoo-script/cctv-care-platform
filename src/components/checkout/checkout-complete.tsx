@@ -31,8 +31,18 @@ export function CheckoutComplete({
   providers: Provider[];
   defaultProvider: Provider;
 }) {
-  const { clearCart } = useCart();
-  useEffect(() => { clearCart(); }, [clearCart]);
+  const { clearCart, ready } = useCart();
+  useEffect(() => {
+    if (!ready) return;
+    const marker = `cctv-care-cart-cleared:${order.id}`;
+    try {
+      if (window.localStorage.getItem(marker) === "1") return;
+      clearCart();
+      window.localStorage.setItem(marker, "1");
+    } catch {
+      clearCart();
+    }
+  }, [clearCart, order.id, ready]);
 
   return (
     <section className="section">
