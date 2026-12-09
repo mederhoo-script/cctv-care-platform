@@ -39,21 +39,22 @@ function isCartItem(value: unknown): value is CartItem {
 }
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
-  const [items, setItems] = useState<CartItem[]>([]);
+  const [items, setItems] = useState<CartItem[]>(() => {
+    if (typeof window === "undefined") return [];
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      if (!raw) return [];
+      const parsed: unknown = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed.filter(isCartItem) : [];
+    } catch {
+      try { window.localStorage.removeItem(STORAGE_KEY); } catch { /* Storage may be disabled by the browser. */ }
+      return [];
+    }
+  });
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    try {
-      const raw = window.localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed: unknown = JSON.parse(raw);
-        if (Array.isArray(parsed)) setItems(parsed.filter(isCartItem));
-      }
-    } catch {
-      try { window.localStorage.removeItem(STORAGE_KEY); } catch { /* Storage may be disabled by the browser. */ }
-    } finally {
-      setReady(true);
-    }
+    setReady(true);
   }, []);
 
   useEffect(() => {
