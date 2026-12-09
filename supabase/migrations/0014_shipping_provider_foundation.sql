@@ -22,13 +22,15 @@ create table if not exists public.shipping_shipments (
 create index if not exists shipping_shipments_status_updated_idx on public.shipping_shipments(status, updated_at desc);
 create index if not exists shipping_shipments_waybill_idx on public.shipping_shipments(waybill_number) where waybill_number is not null;
 alter table public.shipping_shipments enable row level security;
-grant select on public.shipping_shipments to authenticated;
+grant select, insert, update on public.shipping_shipments to authenticated;
 drop policy if exists "Customers read own shipment" on public.shipping_shipments;
 create policy "Customers read own shipment" on public.shipping_shipments for select to authenticated using (
   exists (select 1 from public.orders o where o.id = order_id and o.customer_id = (select auth.uid()))
 );
 drop policy if exists "Staff read all shipments" on public.shipping_shipments;
 create policy "Staff read all shipments" on public.shipping_shipments for select to authenticated using (public.current_user_role() in ('staff','admin'));
+drop policy if exists "Staff manage shipments" on public.shipping_shipments;
+create policy "Staff manage shipments" on public.shipping_shipments for all to authenticated using (public.current_user_role() in ('staff','admin')) with check (public.current_user_role() in ('staff','admin'));
 create table if not exists public.shipping_webhook_events (
   id uuid primary key default gen_random_uuid(),
   provider text not null check (provider ~ '^[a-z0-9_-]{2,40}$'),
