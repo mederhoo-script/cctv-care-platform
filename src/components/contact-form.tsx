@@ -5,7 +5,7 @@ import { submitContactRequest, type ContactFormState } from "@/app/contact/actio
 
 const initialState: ContactFormState = { status: "idle", message: "" };
 
-export function ContactForm() {
+export function ContactForm({ productName }: { productName?: string }) {
   const [state, action, pending] = useActionState(submitContactRequest, initialState);
 
   return (
@@ -40,7 +40,7 @@ export function ContactForm() {
       </div>
       <div className="field">
         <label htmlFor="contact-message">Message</label>
-        <textarea id="contact-message" name="message" minLength={10} maxLength={5000} rows={5} required />
+        <textarea id="contact-message" name="message" minLength={10} maxLength={5000} rows={5} defaultValue={productName ? `I am interested in ${productName}. Please share more details.` : ""} required />
       </div>
       <div className="honeypot" aria-hidden="true">
         <label htmlFor="contact-website">Leave this field empty</label>
