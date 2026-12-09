@@ -31,6 +31,11 @@ export async function startOrderPayment(formData: FormData): Promise<void> {
   if (order.currency !== "NGN") redirect("/account/orders?payment=currency");
 
   const admin = createAdminClient();
+  const { data: inventoryReserved, error: inventoryError } = await admin.rpc("reserve_order_inventory", {
+    p_order_id: order.id,
+  });
+  if (inventoryError || !inventoryReserved) redirect("/account/orders?payment=out-of-stock");
+
   const { data: activeAttempt } = await admin.from("payment_attempts")
     .select("id,status,authorization_url")
     .eq("order_id", order.id).in("status", ["created", "pending"]).maybeSingle();
