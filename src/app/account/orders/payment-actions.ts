@@ -99,7 +99,7 @@ export async function checkOrderPaymentStatus(formData: FormData): Promise<void>
     redirect("/account/orders?payment=flutterwave-check-pending");
   }
 
-  let outcome: "verified" | "not-confirmed" | "check-pending" = "check-pending";
+  let outcome: "verified" | "not-confirmed" | "check-pending" | "failed" = "check-pending";
   try {
     const verified = await verifyProviderPayment(
       attempt.provider as PaymentProvider,
