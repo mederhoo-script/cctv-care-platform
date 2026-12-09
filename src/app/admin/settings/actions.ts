@@ -17,18 +17,20 @@ export async function saveAdminSettings(form: FormData): Promise<void> {
   let value: Record<string, string | boolean>;
 
   if (key === "business") {
+    const name = textValue(form, "name", 100);
     const phone = textValue(form, "phone", 30);
     const whatsapp = textValue(form, "whatsapp", 20).replace(/\D/g, "");
+    const email = textValue(form, "email", 254);
     value = {
-      name: textValue(form, "name", 100),
+      name,
       tagline: textValue(form, "tagline", 220),
       phone,
       whatsapp,
-      email: textValue(form, "email", 254),
+      email,
       address: textValue(form, "address", 300),
       support_hours: textValue(form, "support_hours", 160),
     };
-    if (!value.name || !phone || (value.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.email))) {
+    if (!name || !phone || (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) {
       throw new Error("Enter a business name, phone number and valid email address.");
     }
   } else if (key === "storefront") {
@@ -36,14 +38,17 @@ export async function saveAdminSettings(form: FormData): Promise<void> {
       currency: "NGN",
       show_prices: form.get("show_prices") === "on",
       allow_customer_registration: form.get("allow_customer_registration") === "on",
+      quote_only_without_price: form.get("quote_only_without_price") === "on",
     };
   } else if (key === "seo") {
+    const title = textValue(form, "title", 160);
+    const description = textValue(form, "description", 320);
     value = {
-      title: textValue(form, "title", 160),
-      description: textValue(form, "description", 320),
+      title,
+      description,
       keywords: textValue(form, "keywords", 500),
     };
-    if (!value.title || !value.description) throw new Error("SEO title and description are required.");
+    if (!title || !description) throw new Error("SEO title and description are required.");
   } else {
     throw new Error("Unknown settings section.");
   }
