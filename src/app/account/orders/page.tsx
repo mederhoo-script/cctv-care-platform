@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ClipboardList, Package } from "lucide-react";
 import { requireUser } from "@/lib/auth";
-import { availablePaymentProviders, defaultPaymentProvider } from "@/lib/payments/providers";
+import { availablePaymentProviders, configuredDefaultPaymentProvider } from "@/lib/payments/providers";
 import { CheckPaymentButton, PayOrderButton } from "@/components/checkout/pay-order-button";
 import { checkOrderPaymentStatus } from "./payment-actions";
 
@@ -46,7 +46,7 @@ export default async function MyOrdersPage({ searchParams }: { searchParams: Pro
     : { data: [] };
   const shipmentByOrder = new Map((shipments || []).map((shipment) => [shipment.order_id, shipment]));
   const providers = availablePaymentProviders();
-  const defaultProvider = defaultPaymentProvider();
+  const defaultProvider = await configuredDefaultPaymentProvider();
 
   return (
     <section className="section">
