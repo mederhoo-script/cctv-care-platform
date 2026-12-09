@@ -1,0 +1,61 @@
+"use client";
+
+import { useActionState } from "react";
+import { createProduct, initialProductAdminState } from "@/app/admin/products/actions";
+
+type CategoryOption = { id: string; name: string };
+
+export function ProductAdminForm({ categories }: { categories: CategoryOption[] }) {
+  const [state, action, pending] = useActionState(createProduct, initialProductAdminState);
+
+  return (
+    <form className="formbox admin-product-form" action={action}>
+      <span className="eyebrow">Catalogue management</span>
+      <h2>Add a product</h2>
+      {state.message && <p className="note" role="status">{state.message}</p>}
+      <div className="field">
+        <label htmlFor="product-name">Product name</label>
+        <input id="product-name" name="name" minLength={2} maxLength={160} required />
+      </div>
+      <div className="field">
+        <label htmlFor="product-slug">URL slug</label>
+        <input id="product-slug" name="slug" placeholder="e.g. 4mp-ip-camera" pattern="[a-z0-9]+(-[a-z0-9]+)*" required />
+      </div>
+      <div className="field">
+        <label htmlFor="product-brand">Brand <span className="note">(optional)</span></label>
+        <input id="product-brand" name="brand" maxLength={120} />
+      </div>
+      <div className="field">
+        <label htmlFor="product-category">Category</label>
+        <select id="product-category" name="categoryId" defaultValue="">
+          <option value="">Uncategorised</option>
+          {categories.map((category) => <option value={category.id} key={category.id}>{category.name}</option>)}
+        </select>
+      </div>
+      <div className="field">
+        <label htmlFor="product-description">Description</label>
+        <textarea id="product-description" name="description" rows={4} maxLength={5000} />
+      </div>
+      <div className="admin-form-row">
+        <div className="field">
+          <label htmlFor="product-price">Price (NGN)</label>
+          <input id="product-price" name="price" type="number" min="0" step="0.01" placeholder="Leave blank for quote" />
+        </div>
+        <div className="field">
+          <label htmlFor="product-stock">Opening stock</label>
+          <input id="product-stock" name="stock" type="number" min="0" step="1" defaultValue="0" required />
+        </div>
+      </div>
+      <div className="field">
+        <label htmlFor="product-status">Publishing status</label>
+        <select id="product-status" name="status" defaultValue="draft">
+          <option value="draft">Draft</option>
+          <option value="active">Publish to catalogue</option>
+        </select>
+      </div>
+      <button className="button" type="submit" disabled={pending}>
+        {pending ? "Saving product…" : "Save product"}
+      </button>
+    </form>
+  );
+}
