@@ -83,6 +83,9 @@ Configure these webhook URLs in each provider dashboard after deploying the app:
 
 Paystack requires a webhook signing secret (or its legacy secret-key signature during migration). Flutterwave requires the configured webhook secret hash. Monnify sends its signature header in production; unsigned webhook calls are rejected. All three webhook handlers independently verify the transaction with the provider before finalizing an order.
 
+## Automatic delivery pricing
+After migration `0011_automatic_delivery_checkout.sql`, open the admin account and use **Delivery rates** (`/admin/shipping`) to configure actual NGN delivery fees. Add either a state-wide rate (leave city blank) or a city-specific rate. A city-specific rate takes priority. Do not invent or use placeholder rates: a location without an active matching rate cannot complete checkout. Admins configure these rates once; they do not approve individual orders or manually quote each delivery.
+
 The `payment_attempts` table has no browser grants or public policies. The service-role key is used only by server-side payment routes. The database finalization function is executable only by the Supabase `service_role`.
 
 The contact form stores enquiries in `public.contact_requests`; public visitors can submit but cannot read submissions. Staff and administrators can read and update requests.
