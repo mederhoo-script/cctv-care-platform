@@ -49,10 +49,8 @@ export default async function AdminSettingsPage({searchParams}:{searchParams:Pro
       <article className="card admin-settings-card">
         <div className="admin-settings-card-heading"><span className="settings-icon">02</span><div><h2>Storefront preferences</h2><p>Control the customer-facing catalogue defaults.</p></div></div>
         <form action={saveAdminSettings} className="admin-settings-form"><input type="hidden" name="settingsKey" value="storefront"/>
-          <Field label="Store currency" name="currency_display" value="NGN — Nigerian Naira" />
           <Toggle label="Show product prices when a price is available" name="show_prices" checked={bool(storefront.show_prices,true)}/>
           <Toggle label="Allow customers to create accounts" name="allow_customer_registration" checked={bool(storefront.allow_customer_registration,true)}/>
-          <Toggle label="Allow quote requests for products without a listed price" name="quote_only_without_price" checked={bool(storefront.quote_only_without_price,true)}/>
           <p className="note">Online checkout currently processes NGN orders only. Account registration is also controlled by Supabase Auth settings.</p>
           <button className="button" type="submit">Save storefront preferences</button>
         </form>
