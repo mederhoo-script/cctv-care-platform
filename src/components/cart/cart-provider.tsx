@@ -57,7 +57,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    if (ready) window.localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    if (ready) { try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); } catch { /* Keep cart usable for this session if storage is unavailable. */ } }
   }, [items, ready]);
 
   const addItem = useCallback((item: Omit<CartItem, "quantity">) => {
