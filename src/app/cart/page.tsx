@@ -53,9 +53,9 @@ export default function CartPage() {
                   <p>{money(item.price, item.currency)} each</p>
                   <div className="cart-item-actions">
                     <div className="quantity-control" aria-label={`Quantity for ${item.name}`}>
-                      <button type="button" aria-label="Decrease quantity" onClick={() => setQuantity(item.productId, item.quantity - 1)}><Minus size={14} /></button>
-                      <span>{item.quantity}</span>
-                      <button type="button" aria-label="Increase quantity" disabled={item.quantity >= 99} onClick={() => setQuantity(item.productId, item.quantity + 1)}><Plus size={14} /></button>
+                      <button type="button" aria-label={`Decrease ${item.name} quantity`} onClick={() => setQuantity(item.productId, item.quantity - 1)}><Minus size={14} /></button>
+                      <span aria-live="polite" aria-atomic="true">{item.quantity}</span>
+                      <button type="button" aria-label={`Increase ${item.name} quantity`} disabled={item.quantity >= 99} onClick={() => setQuantity(item.productId, item.quantity + 1)}><Plus size={14} /></button>
                     </div>
                     <button type="button" className="cart-remove" onClick={() => removeItem(item.productId)}><Trash2 size={14} /> Remove</button>
                   </div>
@@ -73,7 +73,7 @@ export default function CartPage() {
               <div className="cart-subtotal"><span>Subtotal</span><strong>{money(subtotal, currency)}</strong></div>
             )}
             <p className="note">Delivery charges and final availability will be confirmed during checkout.</p>
-            <Link className="button cart-checkout-button" href="/checkout">Continue to checkout</Link>
+            {mixedCurrencies ? <span className="button cart-checkout-button cart-checkout-disabled" aria-disabled="true">Checkout unavailable for mixed currencies</span> : <Link className="button cart-checkout-button" href="/checkout">Continue to checkout</Link>}
             <Link className="text-link" href="/products">Continue shopping</Link>
           </aside>
         </div>
