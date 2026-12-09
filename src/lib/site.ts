@@ -25,3 +25,16 @@ export async function getPublicStorefrontSettings():Promise<PublicStorefrontSett
     return value?{...fallback,...value}:fallback;
   } catch { return fallback; }
 }
+
+export type PublicSeoSettings = {title:string;description:string;keywords:string};
+export async function getPublicSeoSettings():Promise<PublicSeoSettings>{
+  const fallback:PublicSeoSettings={title:"CCTV Care | Smarter Security Solutions",description:"Surveillance products, professional CCTV installation, security audits and ongoing support.",keywords:"CCTV, security cameras, installation, surveillance"};
+  try {
+    const {createClient}=await import("@/lib/supabase/server");
+    const db=await createClient();
+    if(!db)return fallback;
+    const {data}=await db.from("site_settings").select("value").eq("key","seo").maybeSingle();
+    const value=data?.value as Partial<PublicSeoSettings>|null;
+    return value?{...fallback,...value}:fallback;
+  } catch { return fallback; }
+}
