@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Camera, HardDrive, Network, Cable, Zap, Shield, Video, Radio } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
+import { ProductsCatalogue } from "@/components/products-catalogue";
 
 export const metadata: Metadata = { title: "Surveillance Products" };
 
-const categories = [
+const fallbackCategories = [
   ["CCTV & IP cameras", "IP, analogue and network camera options.", Camera],
   ["Wireless & solar cameras", "Wireless and solar camera options.", Radio],
   ["DVR & NVR systems", "Video recording and management.", Video],
@@ -16,7 +16,8 @@ const categories = [
   ["Security accessories", "Mounting and supporting equipment.", Shield],
 ] as const;
 
-type Product = {
+type Category = { id: string; name: string; slug: string };
+type ProductRow = {
   id: string;
   name: string;
   slug: string;
@@ -26,30 +27,38 @@ type Product = {
   currency: string;
   image_path: string | null;
   is_featured: boolean;
+  category_id: string | null;
 };
-
-function money(value: number, currency: string) {
-  return new Intl.NumberFormat("en-NG", {
-    style: "currency",
-    currency,
-    maximumFractionDigits: 2,
-  }).format(value);
-}
 
 export default async function ProductsPage() {
   const db = await createClient();
-  let products: Product[] = [];
+  let products: ProductRow[] = [];
+  let categories: Category[] = [];
 
   if (db) {
-    const { data } = await db
-      .from("products")
-      .select("id,name,slug,description,brand,price,currency,image_path,is_featured")
-      .eq("status", "active")
-      .order("is_featured", { ascending: false })
-      .order("created_at", { ascending: false });
-
-    products = (data ?? []) as Product[];
+    const [productResult, categoryResult] = await Promise.all([
+      db.from("products")
+        .select("id,name,slug,description,brand,price,currency,image_path,is_featured,category_id")
+        .eq("status", "active")
+        .order("is_featured", { ascending: false })
+        .order("created_at", { ascending: false }),
+      db.from("categories")
+        .select("id,name,slug")
+        .eq("is_active", true)
+        .order("display_order", { ascending: true }),
+    ]);
+    products = (productResult.data ?? []) as ProductRow[];
+    categories = (categoryResult.data ?? []) as Category[];
   }
+
+  const categoryNames = new Map(categories.map((item) => [item.id, item.name]));
+  const catalogueProducts = products.map((product) => ({
+    ...product,
+    imageUrl: product.image_path && db
+      ? db.storage.from("product-media").getPublicUrl(product.image_path).data.publicUrl
+      : null,
+    categoryName: product.category_id ? categoryNames.get(product.category_id) ?? "" : "",
+  }));
 
   return (
     <>
@@ -62,41 +71,13 @@ export default async function ProductsPage() {
       </section>
       <section className="section">
         <div className="container">
-          {products.length > 0 ? (
+          {catalogueProducts.length > 0 ? (
             <>
               <div className="heading">
-                <h2>Available products</h2>
-                <p>Contact our team to confirm compatibility, stock and delivery before ordering.</p>
+                <h2>Find the right equipment</h2>
+                <p>Search the catalogue, narrow it by category or sort by price. Contact our team to confirm compatibility, stock and delivery before ordering.</p>
               </div>
-              <div className="product-grid">
-                {products.map((product) => {
-                  const imageUrl = product.image_path && db
-                    ? db.storage.from("product-media").getPublicUrl(product.image_path).data.publicUrl
-                    : null;
-
-                  return (
-                    <article className="product-card" key={product.id}>
-                      {imageUrl ? (
-                        // Images are stored in the public product-media bucket.
-                        <div className="product-image" style={{ backgroundImage: `url("${imageUrl}")` }} role="img" aria-label={product.name} />
-                      ) : (
-                        <div className="product-image product-image-placeholder"><Camera size={38} /></div>
-                      )}
-                      <div className="product-card-body">
-                        {product.is_featured && <span className="product-tag">Featured</span>}
-                        {product.brand && <span className="note">{product.brand}</span>}
-                        <h3><Link href={`/products/${product.slug}`}>{product.name}</Link></h3>
-                        <p>{product.description}</p>
-                        <div className="product-meta">
-                          <strong>{product.price === null ? "Request a quote" : money(product.price, product.currency)}</strong>
-                          <span className="note">{"Check availability"}</span>
-                        </div>
-                        <Link className="text-link" href={`/contact?product=${encodeURIComponent(product.name)}`}>Enquire about this product ↗</Link>
-                      </div>
-                    </article>
-                  );
-                })}
-              </div>
+              <ProductsCatalogue products={catalogueProducts} categories={categories} />
             </>
           ) : (
             <>
@@ -105,7 +86,7 @@ export default async function ProductsPage() {
                 <p>Ask our team about compatibility, coverage and choosing the right equipment.</p>
               </div>
               <div className="categories">
-                {categories.map(([title, description, Icon]) => (
+                {fallbackCategories.map(([title, description, Icon]) => (
                   <article className="card" key={title}>
                     <div className="ico"><Icon /></div>
                     <h3>{title}</h3>
