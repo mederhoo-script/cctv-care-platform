@@ -19,8 +19,9 @@ In a fresh Supabase project, open **SQL Editor** and run every file in `migratio
 12. `0012_order_fulfilment_tracking.sql`
 13. `0013_order_email_notifications.sql`
 14. `0014_shipping_provider_foundation.sql`
+15. `0015_order_inventory_reservations.sql`
 
-Do not skip migrations or run them out of order. If migration 0008 fails, do not edit or repeatedly rerun it. Apply `patches/0008_orders_and_secure_checkout_v2.sql` manually after 0001–0007 and before 0009–0014. This patch is outside the migrations folder to avoid a duplicate migration version. If 0008 succeeds on a fresh database, do not run the patch.
+Do not skip migrations or run them out of order. If migration 0008 fails, do not edit or repeatedly rerun it. Apply `patches/0008_orders_and_secure_checkout_v2.sql` manually after 0001–0007 and before 0009–0015. This patch is outside the migrations folder to avoid a duplicate migration version. If 0008 succeeds on a fresh database, do not run the patch.
 
 ## Disable email verification (password-only registration)
 
@@ -97,7 +98,7 @@ Paystack requires a webhook signing secret (or its legacy secret-key signature d
 
 Optional email notifications use Resend. Set `RESEND_API_KEY` and `EMAIL_FROM` in the hosting environment, and verify the sender domain with Resend. The app sends order-created, payment-received, dispatched and delivered emails. If these variables are absent, checkout and payment continue normally without email. Notification events are logged privately and deduplicated per order/event. Email confirmation for account registration remains disabled separately in Supabase Auth settings.
 
-## Automatic delivery pricing
+## Inventory reservations\n\nMigration `0015_order_inventory_reservations.sql` reserves available stock atomically when a confirmed order is created. Concurrent checkouts cannot reserve the same units. Verified payment consumes the reservation; a failed payment or staff cancellation returns the reserved units to inventory. If a customer retries payment after a failed attempt, the server re-reserves stock first and blocks payment if the quantity is no longer available. Stock reservation records are private and are not readable from the browser. Unpaid abandoned orders retain their reservation until the order is cancelled; configure an operational review process for old unpaid orders.\n\n## Automatic delivery pricing
 After migration `0011_automatic_delivery_checkout.sql`, open the admin account and use **Delivery rates** (`/admin/shipping`) to configure actual NGN delivery fees. Add either a state-wide rate (leave city blank) or a city-specific rate. A city-specific rate takes priority. Do not invent or use placeholder rates: a location without an active matching rate cannot complete checkout. Admins configure these rates once; they do not approve individual orders or manually quote each delivery.
 
 The `payment_attempts` and `shipping_webhook_events` tables have no browser grants or public policies. Shipment records are readable only by the order owner and staff; writes are reserved for trusted server-side integrations.
