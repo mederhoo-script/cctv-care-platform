@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth";
+import { sendOrderEmail } from "@/lib/notifications/order-email";
 
 const checkoutSchema = z.object({
   customerName: z.string().trim().min(2).max(120),
@@ -69,5 +70,6 @@ export async function placeOrder(_previous: CheckoutState, formData: FormData): 
           : "We could not place your order. Please review your cart and try again." };
   }
 
+  await sendOrderEmail(data[0].order_id, "order_confirmed");
   redirect(`/checkout/complete?order=${encodeURIComponent(data[0].order_number)}`);
 }
