@@ -31,30 +31,18 @@ export async function startOrderPayment(formData: FormData): Promise<void> {
   if (order.currency !== "NGN") redirect("/account/orders?payment=currency");
 
   const admin = createAdminClient();
-  const { data: inventoryReserved, error: inventoryError } = await admin.rpc("reserve_order_inventory", {
-    p_order_id: order.id,
-  });
-  if (inventoryError || !inventoryReserved) redirect("/account/orders?payment=out-of-stock");
-
-  const { data: activeAttempt } = await admin.from("payment_attempts")
-    .select("id,status,authorization_url")
-    .eq("order_id", order.id).in("status", ["created", "pending"]).maybeSingle();
-
-  if (activeAttempt?.authorization_url) redirect(activeAttempt.authorization_url);
-  if (activeAttempt) redirect("/account/orders?payment=pending");
-
   const reference = newPaymentReference(order.order_number);
-  const { error: insertError } = await admin.from("payment_attempts").insert({
-    order_id: order.id,
-    provider,
-    provider_reference: reference,
-    amount: Number(order.total),
-    currency: order.currency,
-    status: "created",
+  const { data: started, error: startError } = await admin.rpc("begin_order_payment", {
+    p_order_id: order.id,
+    p_provider: provider,
+    p_provider_reference: reference,
   });
-  if (insertError) redirect("/account/orders?payment=try-again");
-  await admin.from("orders").update({ payment_status: "pending", updated_at: new Date().toISOString() })
-    .eq("id", order.id).eq("payment_status", order.payment_status);
+  if (startError) {
+    redirect(startError.message.toLowerCase().includes("inventory")
+      ? "/account/orders?payment=out-of-stock"
+      : "/account/orders?payment=try-again");
+  }
+  if (!started) redirect("/account/orders?payment=pending");
 
   let authorizationUrl = "";
   try {
@@ -140,6 +128,12 @@ export async function checkOrderPaymentStatus(formData: FormData): Promise<void>
           .select("payment_status").eq("id", orderId).maybeSingle();
         outcome = refreshed?.payment_status === "paid" ? "verified" : "not-confirmed";
       }
+    } else if (["failed","abandoned","cancelled","canceled","reversed","expired"].includes(verified.status.toLowerCase())) {
+      const { data: failed } = await admin.rpc("fail_payment_attempt", {
+        p_provider: attempt.provider,
+        p_provider_reference: attempt.provider_reference,
+      });
+      outcome = failed ? "failed" : "not-confirmed";
     } else {
       outcome = "not-confirmed";
     }
