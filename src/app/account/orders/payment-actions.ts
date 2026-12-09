@@ -100,14 +100,11 @@ export async function checkOrderPaymentStatus(formData: FormData): Promise<void>
     .maybeSingle();
 
   if (!attempt) redirect("/account/orders?payment=not-confirmed");
-
-  // Flutterwave's verification endpoint requires its numeric transaction ID.
-  // If initialization timed out before a callback supplied it, leave the attempt
-  // pending rather than guessing a transaction or releasing the active slot.
   if (attempt.provider === "flutterwave" && !attempt.provider_transaction_id) {
     redirect("/account/orders?payment=flutterwave-check-pending");
   }
 
+  let outcome: "verified" | "not-confirmed" | "check-pending" = "check-pending";
   try {
     const verified = await verifyProviderPayment(
       attempt.provider as PaymentProvider,
@@ -115,34 +112,33 @@ export async function checkOrderPaymentStatus(formData: FormData): Promise<void>
       attempt.provider_transaction_id || undefined,
     );
 
-    if (!verified.success
-      || verified.reference !== attempt.provider_reference
-      || verified.currency !== attempt.currency
-      || !Number.isFinite(verified.amount)
-      || Math.abs(verified.amount - Number(attempt.amount)) > 0.001) {
-      redirect("/account/orders?payment=not-confirmed");
+    if (verified.success
+      && verified.reference === attempt.provider_reference
+      && verified.currency === attempt.currency
+      && Number.isFinite(verified.amount)
+      && Math.abs(verified.amount - Number(attempt.amount)) <= 0.001) {
+      const { data: finalized, error } = await admin.rpc("finalize_payment_attempt", {
+        p_provider: attempt.provider,
+        p_provider_reference: attempt.provider_reference,
+        p_provider_transaction_id: verified.transactionId,
+        p_amount: verified.amount,
+        p_currency: verified.currency,
+      });
+
+      if (!error && finalized) {
+        try { await sendOrderEmail(orderId, "payment_received"); } catch { /* Email failure must not undo a verified payment. */ }
+        outcome = "verified";
+      } else if (!error) {
+        const { data: refreshed } = await admin.from("orders")
+          .select("payment_status").eq("id", orderId).maybeSingle();
+        outcome = refreshed?.payment_status === "paid" ? "verified" : "not-confirmed";
+      }
+    } else {
+      outcome = "not-confirmed";
     }
-
-    const { data: finalized, error } = await admin.rpc("finalize_payment_attempt", {
-      p_provider: attempt.provider,
-      p_provider_reference: attempt.provider_reference,
-      p_provider_transaction_id: verified.transactionId,
-      p_amount: verified.amount,
-      p_currency: verified.currency,
-    });
-
-    if (error) redirect("/account/orders?payment=check-pending");
-    if (finalized) {
-      try { await sendOrderEmail(orderId, "payment_received"); } catch { /* Payment remains successful if email delivery fails. */ }
-      redirect("/account/orders?payment=verified");
-    }
-
-    // Another webhook may have finalized the same payment concurrently.
-    const { data: refreshed } = await admin.from("orders")
-      .select("payment_status").eq("id", orderId).maybeSingle();
-    if (refreshed?.payment_status === "paid") redirect("/account/orders?payment=verified");
-    redirect("/account/orders?payment=not-confirmed");
   } catch {
-    redirect("/account/orders?payment=check-pending");
+    outcome = "check-pending";
   }
+
+  redirect(`/account/orders?payment=${outcome}`);
 }
