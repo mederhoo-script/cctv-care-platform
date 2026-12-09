@@ -24,4 +24,4 @@ Next.js App Router, TypeScript, Tailwind CSS, Supabase Postgres/Auth/Storage/RLS
 7. Configure Supabase Auth Site URL and allowed redirect URLs for your local or deployed app URL.
 8. Run `npm run dev`.
 
-See [`docs/PHASE-1-FOUNDATION.md`](docs/PHASE-1-FOUNDATION.md) and [`supabase/README.md`](supabase/README.md) for setup and acceptance checklists. Never expose the Supabase service-role key or payment secret keys in browser code. Demo inventory and unconfirmed business details must not be treated as real business data.
+See [`docs/PRODUCTION-READINESS.md`](docs/PRODUCTION-READINESS.md) for the release checklist, [`docs/PHASE-1-FOUNDATION.md`](docs/PHASE-1-FOUNDATION.md) for the build plan, and [`supabase/README.md`](supabase/README.md) for database and administrator setup. Never expose the Supabase service-role key or payment secret keys in browser code. Demo inventory and unconfirmed business details must not be treated as real business data.
