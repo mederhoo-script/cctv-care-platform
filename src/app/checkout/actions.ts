@@ -62,7 +62,7 @@ export async function placeOrder(_previous: CheckoutState, formData: FormData): 
   if (error || !data?.[0]?.order_id || !data?.[0]?.order_number) {
     return { error: error?.message.includes("different currencies")
       ? "Your cart contains different currencies. Please place separate orders."
-      : error?.message || "We could not place your order. Please review your cart and try again." };
+      : "We could not place your order. Please review your cart and try again." };
   }
 
   redirect(`/checkout/complete?order=${encodeURIComponent(data[0].order_number)}`);
