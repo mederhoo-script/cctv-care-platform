@@ -21,7 +21,7 @@ export default async function AccountPage() {
       <div className="container content">
         <span className="eyebrow">Customer account</span>
         <h1>Welcome{profile?.full_name ? ", " + profile.full_name : ""}</h1>
-        <p>Signed in as {user.email}</p>
+        <p>Signed in as {user.email}</p>\n        <p><Link className="text-link" href="/account/orders">View my orders</Link></p>
         <div className="card">
           <strong>Account type:</strong> {profile?.role || "retail"}<br />
           <strong>Trade approval:</strong> {profile?.approval_status || "not applicable"}
