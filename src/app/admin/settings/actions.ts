@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { availablePaymentProviders, type PaymentProvider } from "@/lib/payments/providers";
+import { availablePaymentProviders, testPaymentGatewayConnection, type PaymentProvider } from "@/lib/payments/providers";
 import { getGatewayConfig, saveGatewayConfig } from "@/lib/payments/credentials";
 
 function textValue(form: FormData, key: string, max: number) {
@@ -119,4 +119,17 @@ export async function savePaymentGateway(form: FormData): Promise<void> {
 
   revalidatePath("/admin/settings");
   redirect("/admin/settings?saved=gateway-" + provider);
+}
+
+
+export async function testPaymentGateway(form: FormData): Promise<void> {
+  await requireAdmin();
+  const provider = textValue(form, "provider", 20) as PaymentProvider;
+  if (!["paystack", "flutterwave", "monnify"].includes(provider)) throw new Error("Unsupported payment gateway.");
+  try {
+    await testPaymentGatewayConnection(provider);
+    redirect("/admin/settings?gatewayTest=success-" + provider);
+  } catch {
+    redirect("/admin/settings?gatewayTest=failed-" + provider);
+  }
 }
