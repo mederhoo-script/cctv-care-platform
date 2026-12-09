@@ -1,7 +1,7 @@
 import Link from "next/link";
 import {ArrowRight,Camera,ShieldCheck,ClipboardCheck,Wrench,Video,Network,Zap} from "lucide-react";
-import {whatsapp} from "@/lib/site";import {getPublicHomepageSettings} from "@/lib/site-settings";
-import {getPublicHomepageSettings} from "@/lib/site-settings";
+import { whatsapp } from "@/lib/site";
+import { getPublicHomepageSettings } from "@/lib/site-settings";
 
 const services=[{icon:Camera,title:"CCTV installation",text:"Plan and install surveillance systems around your property and security needs.",href:"/installation"},{icon:ClipboardCheck,title:"Security assessments",text:"Understand blind spots, coverage gaps and practical improvements.",href:"/security-audits"},{icon:Wrench,title:"Maintenance & support",text:"Keep cameras, recorders and connected systems working reliably.",href:"/support"}];
 const categories=[{icon:Video,title:"CCTV cameras",text:"IP, analogue and wireless options.",slug:"cctv-ip-cameras"},{icon:Network,title:"DVR & NVR systems",text:"Recording and video management.",slug:"dvr-nvr-systems"},{icon:Zap,title:"Power & connectivity",text:"Power backup, cables and accessories.",slug:"power-backup"},{icon:ShieldCheck,title:"Security accessories",text:"Mounting and supporting equipment.",slug:"security-accessories"}];
