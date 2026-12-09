@@ -1,5 +1,6 @@
 import { ContactForm } from "@/components/contact-form";
-import { getPublicBusinessSettings,whatsapp } from "@/lib/site";
+import { getPublicBusinessSettings } from "@/lib/site-settings";
+import {whatsapp} from "@/lib/site";
 
 export const metadata = { title: "Contact CCTV Care" };
 
