@@ -3,7 +3,7 @@ import {site} from "@/lib/site";
 import {createClient} from "@/lib/supabase/server";
 
 export type PublicBusinessSettings = {name:string;tagline:string;phone:string;whatsapp:string;email:string;address:string;support_hours:string};
-export type PublicStorefrontSettings = {show_prices:boolean;allow_customer_registration:boolean;quote_only_without_price:boolean};
+export type PublicStorefrontSettings = {show_prices:boolean;allow_customer_registration:boolean};
 export type PublicSeoSettings = {title:string;description:string;keywords:string};
 export type PublicBrandSettings = {primary:string;secondary:string;background:string};
 export type PublicHomepageSettings = {eyebrow:string;title:string;description:string;primary_cta:string;secondary_cta:string};
@@ -28,7 +28,7 @@ export async function getPublicBusinessSettings():Promise<PublicBusinessSettings
   return value?{...fallback,...value}:fallback;
 }
 export async function getPublicStorefrontSettings():Promise<PublicStorefrontSettings>{
-  const fallback:PublicStorefrontSettings={show_prices:true,allow_customer_registration:true,quote_only_without_price:true};
+  const fallback:PublicStorefrontSettings={show_prices:true,allow_customer_registration:true};
   const value=await readSetting("storefront") as Partial<PublicStorefrontSettings>|null;
   return value?{...fallback,...value}:fallback;
 }
