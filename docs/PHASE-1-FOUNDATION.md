@@ -6,7 +6,7 @@ Implemented:
 - Account profile editing with database protection against self-service role and trade-approval changes.
 - Product categories, product pricing fields, storage bucket, active public catalogue and dynamic product detail pages.
 - Inventory quantity access restricted to staff/admin; public visitors see availability messaging rather than exact counts.
-- Admin-only product creation, validated product image uploads, publishing/unpublishing and archiving.
+- Admin-only product creation, product editing, validated product image uploads, publishing/unpublishing and archiving.
 - Admin enquiry inbox with status tracking for new, in-progress, resolved and spam submissions.
 - Contact enquiry form with server-side validation, honeypot field and private enquiry storage.
 - Search-engine sitemap and crawler rules for private account routes.
@@ -29,7 +29,7 @@ Implemented:
 - [ ] A user cannot change their own role or trade approval.
 - [ ] Public visitors can read only active products and categories.
 - [ ] Public visitors cannot read product variant stock quantities.
-- [ ] Admin can create a draft product, upload a valid image, publish it and archive it.
+- [ ] Admin can create and edit products, upload a valid image, publish them and archive them.
 - [ ] Admin can review contact enquiries and update their statuses.
 - [ ] Product detail pages show only active products.
 - [ ] Public visitors can submit contact enquiries but cannot read stored submissions.
