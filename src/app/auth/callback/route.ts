@@ -4,8 +4,9 @@ import { createClient } from "@/lib/supabase/server";
 export async function GET(request: NextRequest) {
   const url = new URL(request.url);
   const code = url.searchParams.get("code");
-  const requestedNext = url.searchParams.get("next") || "/account";
-  const next = requestedNext.startsWith("/") && !requestedNext.startsWith("//")
+  const requestedNext = url.searchParams.get("next");
+  // Only allow destinations used by the application; never accept an arbitrary redirect URL.
+  const next = requestedNext === "/reset-password" || requestedNext === "/account"
     ? requestedNext
     : "/account";
 
