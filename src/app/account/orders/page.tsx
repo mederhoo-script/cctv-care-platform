@@ -1,0 +1,66 @@
+import Link from "next/link";
+import { ClipboardList, Package } from "lucide-react";
+import { requireUser } from "@/lib/auth";
+
+export const metadata = { title: "My orders | CCTV Care" };
+
+function money(value: number, currency: string) {
+  try { return new Intl.NumberFormat("en-NG", { style: "currency", currency, maximumFractionDigits: 2 }).format(value); }
+  catch { return `${currency} ${value.toLocaleString("en-NG")}`; }
+}
+
+function label(value: string) {
+  return value.replaceAll("_", " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
+}
+
+export default async function MyOrdersPage() {
+  const { db } = await requireUser();
+  const { data: orders, error } = await db.from("orders")
+    .select("id,order_number,status,payment_status,currency,subtotal,delivery_fee,total,created_at,order_items(product_name,quantity,unit_price,line_total)")
+    .order("created_at", { ascending: false }).limit(50);
+
+  return (
+    <section className="section">
+      <div className="container">
+        <div className="heading">
+          <span className="eyebrow">Your account</span>
+          <h1>My orders</h1>
+          <p>Track order requests and review the items you have submitted.</p>
+        </div>
+        {error ? <p className="form-error">We could not load your orders right now. Please try again later.</p>
+          : !orders?.length ? (
+            <div className="cart-empty">
+              <ClipboardList size={40} />
+              <h2>No orders yet</h2>
+              <p>Your submitted orders will appear here.</p>
+              <Link className="button" href="/products">Browse products</Link>
+            </div>
+          ) : (
+            <div className="orders-list">
+              {orders.map((order) => (
+                <article className="order-card" key={order.id}>
+                  <div className="order-card-header">
+                    <div><span className="eyebrow">Order reference</span><h2>{order.order_number}</h2><p>{new Date(order.created_at).toLocaleString("en-NG", { dateStyle: "medium", timeStyle: "short" })}</p></div>
+                    <span className="order-status">{label(order.status)}</span>
+                  </div>
+                  <div className="order-items-list">
+                    {(order.order_items || []).map((item, index) => (
+                      <div className="order-line" key={index}>
+                        <span><Package size={15} /> {item.product_name} × {item.quantity}</span>
+                        <strong>{money(Number(item.line_total), order.currency)}</strong>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="order-card-footer">
+                    <span>Payment: {label(order.payment_status)}</span>
+                    <strong>{money(Number(order.subtotal), order.currency)} <small>· subtotal</small></strong>
+                  </div>
+                  {order.delivery_fee === null && <p className="note">Delivery charge and final payable total are awaiting confirmation.</p>}
+                </article>
+              ))}
+            </div>
+          )}
+      </div>
+    </section>
+  );
+}
