@@ -57,7 +57,7 @@ export async function updateOrderTracking(formData: FormData): Promise<void> {
     provider_metadata: { carrier_name: carrier || null, staff_note: notes || null },
     updated_at: now,
   }, { onConflict: "order_id" });
-  if (shipmentError) return;
+  if (shipmentError) console.error("Could not sync manual shipment record:", shipmentError.message);
   revalidatePath("/admin/orders");
   revalidatePath("/account/orders");
 }
