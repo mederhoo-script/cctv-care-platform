@@ -17,14 +17,14 @@ function label(value: string) {
 
 const paymentMessages: Record<string, string> = {
   verified: "Payment verified. Your order payment has been recorded.",
-  "check-pending": "We are still checking the provider. Refresh this page shortly before trying again.",
+  "check-pending": "The payment provider did not return a clear response. Do not start another payment yet. Refresh your orders shortly; if the status remains pending, contact CCTV Care with your order reference.",
   "not-confirmed": "The provider has not confirmed this payment yet. Your order has not been marked as paid.",
   unmatched: "We could not match that payment to an order. Please contact CCTV Care.",
   failed: "Payment could not be started. Please try again.",
   unavailable: "That payment option is not configured yet.",
   provider: "That payment provider is not supported. Please choose another option.",
   unverified: "We did not receive a payment reference, so the payment could not be verified.",
-  pending: "A payment attempt is already in progress for this order.",
+  pending: "A payment attempt is already in progress for this order. Continue using the existing checkout or wait for its status to update.",
   currency: "Online checkout is currently available for NGN orders only.",
   "not-ready": "This order is not ready for payment. Check that an active delivery rate was available when the order was placed.",
   "try-again": "We could not create a payment attempt. Please try again.",
