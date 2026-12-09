@@ -6,6 +6,12 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { sendOrderEmail } from "@/lib/notifications/order-email";
 
 const statuses = ["confirmed","processing","ready_for_dispatch","dispatched","delivered","cancelled"] as const;
+const nextOrderStatuses: Record<string, string[]> = {
+  confirmed: ["processing", "ready_for_dispatch", "dispatched", "delivered"],
+  processing: ["ready_for_dispatch", "dispatched", "delivered"],
+  ready_for_dispatch: ["dispatched", "delivered"],
+  dispatched: ["delivered"],
+};
 const emailEvents = ["order_confirmed","payment_received","order_dispatched","order_delivered"] as const;
 
 export async function updateOrderStatus(formData: FormData): Promise<void> {
@@ -21,8 +27,8 @@ export async function updateOrderStatus(formData: FormData): Promise<void> {
     revalidatePath("/account/orders");
     return;
   }
-  const { data: order } = await db.from("orders").select("payment_status").eq("id", id).maybeSingle();
-  if (!order || order.payment_status !== "paid") return;
+  const { data: order } = await db.from("orders").select("payment_status,status").eq("id", id).maybeSingle();
+  if (!order || order.payment_status !== "paid" || !nextOrderStatuses[order.status]?.includes(status)) return;
   const now = new Date().toISOString();
   const timestamps = status === "dispatched" ? { dispatched_at: now } : status === "delivered" ? { delivered_at: now } : {};
   await db.from("orders").update({ status, ...timestamps, updated_at: now }).eq("id", id);
@@ -76,6 +82,7 @@ export async function updateOrderTracking(formData: FormData): Promise<void> {
   const now = new Date().toISOString();
   const { data: previousShipment } = await db.from("shipping_shipments")
     .select("status,booked_at,delivered_at").eq("order_id", id).maybeSingle();
+  if (previousShipment?.status === "delivered" && shipmentStatus !== "delivered") return;
   const { error: orderError } = await db.from("orders").update({
     shipping_carrier: carrier || null,
     tracking_number: trackingNumber || null,
