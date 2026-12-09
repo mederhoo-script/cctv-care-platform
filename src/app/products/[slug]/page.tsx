@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Camera, ArrowLeft } from "lucide-react";
 import { AddToCartButton } from "@/components/cart/cart-controls";
 import { createClient } from "@/lib/supabase/server";
+import { getPublicStorefrontSettings } from "@/lib/site";
 
 type ProductDetail = {
   id: string;
@@ -52,6 +53,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
   if (!result) notFound();
 
   const { product, db } = result;
+  const storefront = await getPublicStorefrontSettings();
   const imageUrl = product.image_path
     ? db.storage.from("product-media").getPublicUrl(product.image_path).data.publicUrl
     : null;
@@ -70,7 +72,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
             <span className="eyebrow">{product.brand || "CCTV Care product"}</span>
             <h1>{product.name}</h1>
             <p>{product.description}</p>
-            <h2 className="product-detail-price">{product.price === null ? "Request a quote" : money(product.price, product.currency)}</h2>
+            <h2 className="product-detail-price">{!storefront.show_prices ? "Contact us for pricing" : product.price === null ? "Request a quote" : money(product.price, product.currency)}</h2>
             <p className="note">Please confirm current availability, compatibility and delivery with our team.</p>
             <div className="product-detail-actions"><AddToCartButton product={{ id: product.id, slug: product.slug, name: product.name, price: product.price, currency: product.currency, imageUrl }} /><Link className="button outline" href={`/contact?product=${encodeURIComponent(product.name)}`}>Enquire about this product</Link></div>
           </div>
