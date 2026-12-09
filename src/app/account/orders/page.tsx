@@ -24,7 +24,7 @@ const paymentMessages: Record<string, string> = {
   unavailable: "That payment option is not configured yet.",
   pending: "A payment attempt is already in progress for this order.",
   currency: "Online checkout is currently available for NGN orders only.",
-  "not-ready": "This order is not ready for payment. CCTV Care must confirm it and set the delivery fee first.",
+  "not-ready": "This order is not ready for payment. Check that an active delivery rate was available when the order was placed.",
   "try-again": "We could not create a payment attempt. Please try again.",
 };
 
@@ -74,7 +74,7 @@ export default async function MyOrdersPage({ searchParams }: { searchParams: Pro
                     <strong>{money(Number(order.subtotal), order.currency)} <small>· subtotal</small></strong>
                   </div>
                   {order.delivery_fee === null
-                    ? <p className="note">Delivery charge and final payable total are awaiting confirmation.</p>
+                    ? <p className="note">Delivery pricing was not available for this older order. Please contact CCTV Care.</p>
                     : <div className="order-card-footer"><span>Delivery: {money(Number(order.delivery_fee), order.currency)}</span><strong>Total: {money(Number(order.total), order.currency)}</strong></div>}
                   {order.payment_status === "paid"
                     ? <p className="form-success">Payment received. CCTV Care can now process your order.</p>
