@@ -176,3 +176,94 @@ button:disabled{cursor:not-allowed;opacity:.65}
  .admin-main .container{width:calc(100% - 22px)}
  .admin-main .admin-settings-card{padding:14px}
 }
+
+
+/* Admin mobile overflow correction: constrain grid and form intrinsic widths */
+.admin-main,
+.admin-main > *,
+.admin-main .section,
+.admin-main .section > .container,
+.admin-main .admin-settings-page,
+.admin-main .admin-settings-grid,
+.admin-main .admin-settings-card,
+.admin-main .admin-settings-form,
+.admin-main .admin-settings-card-heading,
+.admin-main .admin-settings-card-heading > div,
+.admin-main .admin-settings-two,
+.admin-main .admin-setting-field {
+  min-width: 0;
+  max-width: 100%;
+}
+.admin-main .admin-settings-form {
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+}
+.admin-main .admin-settings-form > *,
+.admin-main .admin-settings-two > *,
+.admin-main .admin-settings-card-heading > * {
+  min-width: 0;
+  max-width: 100%;
+}
+.admin-main .admin-setting-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  overflow-wrap: anywhere;
+}
+.admin-main .admin-setting-field input,
+.admin-main .admin-setting-field select,
+.admin-main .admin-setting-field textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.admin-main .admin-settings-two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 100%;
+}
+.admin-main .admin-settings-card-heading h2,
+.admin-main .admin-settings-card-heading p,
+.admin-main .admin-settings-card .note,
+.admin-main .admin-settings-footnote {
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+@media (max-width: 700px) {
+  .admin-main .admin-heading {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    min-width: 0;
+  }
+  .admin-main .admin-heading > div,
+  .admin-main .admin-heading > a {
+    min-width: 0;
+    max-width: 100%;
+    width: 100%;
+  }
+  .admin-main .admin-settings-two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .admin-main .admin-settings-card {
+    width: 100%;
+    max-width: 100%;
+    overflow: hidden;
+  }
+  .admin-main .admin-settings-card .button {
+    width: 100%;
+    max-width: 100%;
+    white-space: normal;
+    text-align: center;
+  }
+}
+@media (max-width: 420px) {
+  .admin-main .container {
+    width: calc(100% - 24px);
+    padding-inline: 0;
+  }
+  .admin-main .admin-settings-card {
+    padding: 13px;
+  }
+}
