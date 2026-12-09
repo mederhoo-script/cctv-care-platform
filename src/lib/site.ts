@@ -2,6 +2,7 @@ export const site={name:"CCTV Care",promise:"Making security smarter, more acces
 export const nav=[["Home","/"],["Products","/products"],["Installation","/installation"],["Security audits","/security-audits"],["Support","/support"],["About","/about"],["Contact","/contact"]] as const;
 export const whatsapp=(text="Hello CCTV Care, I would like to make an enquiry.", number=site.whatsapp)=>"https://wa.me/"+number.replace(/\D/g,"")+"?text="+encodeURIComponent(text);
 export type PublicBusinessSettings = {name:string;tagline:string;phone:string;whatsapp:string;email:string;address:string;support_hours:string};
+export type PublicStorefrontSettings = {show_prices:boolean;allow_customer_registration:boolean;quote_only_without_price:boolean};
 export async function getPublicBusinessSettings():Promise<PublicBusinessSettings>{
   const fallback:PublicBusinessSettings={...site,email:"",address:"",support_hours:""};
   try {
@@ -10,6 +11,17 @@ export async function getPublicBusinessSettings():Promise<PublicBusinessSettings
     if(!db)return fallback;
     const {data}=await db.from("site_settings").select("value").eq("key","business").maybeSingle();
     const value=data?.value as Partial<PublicBusinessSettings>|null;
+    return value?{...fallback,...value}:fallback;
+  } catch { return fallback; }
+}
+export async function getPublicStorefrontSettings():Promise<PublicStorefrontSettings>{
+  const fallback:PublicStorefrontSettings={show_prices:true,allow_customer_registration:true,quote_only_without_price:true};
+  try {
+    const {createClient}=await import("@/lib/supabase/server");
+    const db=await createClient();
+    if(!db)return fallback;
+    const {data}=await db.from("site_settings").select("value").eq("key","storefront").maybeSingle();
+    const value=data?.value as Partial<PublicStorefrontSettings>|null;
     return value?{...fallback,...value}:fallback;
   } catch { return fallback; }
 }
