@@ -4,8 +4,33 @@ import Link from "next/link";
 import { useEffect } from "react";
 import { CheckCircle2, ClipboardList } from "lucide-react";
 import { useCart } from "@/components/cart/cart-provider";
+import { PayOrderButton } from "@/components/checkout/pay-order-button";
 
-export function CheckoutComplete({ orderNumber }: { orderNumber: string | null }) {
+type Provider = "paystack" | "flutterwave" | "monnify";
+type Order = {
+  id: string;
+  order_number: string;
+  status: string;
+  payment_status: string;
+  currency: string;
+  subtotal: number;
+  delivery_fee: number;
+  total: number;
+};
+
+function money(value: number, currency: string) {
+  return new Intl.NumberFormat("en-NG", { style: "currency", currency, maximumFractionDigits: 2 }).format(Number(value));
+}
+
+export function CheckoutComplete({
+  order,
+  providers,
+  defaultProvider,
+}: {
+  order: Order;
+  providers: Provider[];
+  defaultProvider: Provider;
+}) {
   const { clearCart } = useCart();
   useEffect(() => { clearCart(); }, [clearCart]);
 
@@ -13,12 +38,20 @@ export function CheckoutComplete({ orderNumber }: { orderNumber: string | null }
     <section className="section">
       <div className="container cart-empty checkout-complete">
         <CheckCircle2 size={48} />
-        <span className="eyebrow">Order request received</span>
-        <h1>Thank you for your order</h1>
-        <p>Your order request has been saved. CCTV Care will review product availability and confirm delivery charges and payment instructions with you.</p>
-        {orderNumber && <p className="order-reference">Order reference: <strong>{orderNumber}</strong></p>}
+        <span className="eyebrow">Order created</span>
+        <h1>Your order is ready for payment</h1>
+        <p>Your delivery fee has been calculated automatically. Review the full amount below and continue to secure payment.</p>
+        <p className="order-reference">Order reference: <strong>{order.order_number}</strong></p>
+        <div className="checkout-total-summary">
+          <div><span>Items subtotal</span><strong>{money(order.subtotal, order.currency)}</strong></div>
+          <div><span>Delivery fee</span><strong>{money(order.delivery_fee, order.currency)}</strong></div>
+          <div><span>Total payable</span><strong>{money(order.total, order.currency)}</strong></div>
+        </div>
+        {order.payment_status === "paid"
+          ? <p className="form-success">Payment received and verified. Your order is now recorded as paid.</p>
+          : <PayOrderButton orderId={order.id} providers={providers} defaultProvider={defaultProvider} />}
         <div className="checkout-complete-actions">
-          <Link className="button" href="/account/orders"><ClipboardList size={16} /> View my orders</Link>
+          <Link className="button outline" href="/account/orders"><ClipboardList size={16} /> View my orders</Link>
           <Link className="text-link" href="/products">Continue shopping</Link>
         </div>
       </div>
