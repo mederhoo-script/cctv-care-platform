@@ -1,6 +1,7 @@
 import "server-only";
 
 import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
+import { createClient } from "@/lib/supabase/server";
 
 export type PaymentProvider = "paystack" | "flutterwave" | "monnify";
 
@@ -43,6 +44,22 @@ export function defaultPaymentProvider(): PaymentProvider {
     if (configured(requested)) return requested;
   }
   return configured("paystack") ? "paystack" : availablePaymentProviders()[0] || "paystack";
+}
+
+export async function configuredDefaultPaymentProvider(): Promise<PaymentProvider> {
+  const fallback = defaultPaymentProvider();
+  try {
+    const db = await createClient();
+    if (!db) return fallback;
+    const { data } = await db.from("site_settings").select("value").eq("key", "payments").maybeSingle();
+    const value = data?.value as { default_provider?: unknown } | null;
+    const selected = value?.default_provider;
+    if ((selected === "paystack" || selected === "flutterwave" || selected === "monnify") &&
+      availablePaymentProviders().includes(selected)) return selected;
+  } catch {
+    // Keep the environment-configured provider as the safe fallback.
+  }
+  return fallback;
 }
 
 export function newPaymentReference(orderNumber: string) {
