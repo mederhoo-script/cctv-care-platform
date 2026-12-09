@@ -26,7 +26,7 @@ Use provider sandbox credentials and sandbox endpoints for acceptance testing. C
 ## 2. Supabase database and authentication
 
 1. Create a dedicated production Supabase project and enable database backups appropriate to the business.
-2. Apply every SQL file in `supabase/migrations/` in ascending filename order, through `0017_expire_abandoned_orders.sql`.
+2. Apply every SQL file in `supabase/migrations/` in ascending filename order, through `0018_admin_site_settings.sql`.
 3. If the original `0008_orders_and_secure_checkout.sql` fails on a fresh database, stop. Follow the repair instructions in [Supabase setup](../supabase/README.md); never apply both 0008 variants.
 4. Review the SQL Editor output for every migration. Do not treat a successful Next.js build as proof that SQL ran.
 5. In Supabase Auth, set the production Site URL and allowed redirect URLs to the final HTTPS domain and required auth callback paths.
@@ -38,7 +38,7 @@ Use provider sandbox credentials and sandbox endpoints for acceptance testing. C
 
 - Add verified products, descriptions, images, prices, currency, active variants and real available stock. The catalogue intentionally does not invent product data.
 - Configure actual delivery fees in **Admin → Delivery rates** for the states/cities the business can serve. No sample delivery rates are seeded. Checkout must remain unavailable for unconfigured locations.
-- Confirm business contact details and WhatsApp number, support process, delivery coverage, return/refund policy, warranty wording and privacy/terms pages before public launch.
+- Use **Admin → Platform settings** to configure the verified business name, tagline, phone, WhatsApp, email, address, support hours, storefront price visibility, customer registration and SEO metadata. Confirm delivery coverage, return/refund policy, warranty wording and privacy/terms pages before public launch.
 - Configure a real email sender if order emails are required. Without Resend credentials, orders and payments still work but email notifications are not sent.
 - Courier booking is not active. Staff must enter verified carrier and tracking details manually. GIG Logistics was intentionally left unintegrated; do not advertise automatic courier booking.
 
