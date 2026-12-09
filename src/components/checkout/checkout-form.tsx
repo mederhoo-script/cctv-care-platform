@@ -5,6 +5,7 @@ import { useCart } from "@/components/cart/cart-provider";
 import { placeOrder, type CheckoutState } from "@/app/checkout/actions";
 
 const initialState: CheckoutState = {};
+const states = ["Abia","Adamawa","Akwa Ibom","Anambra","Bauchi","Bayelsa","Benue","Borno","Cross River","Delta","Ebonyi","Edo","Ekiti","Enugu","Federal Capital Territory","Gombe","Imo","Jigawa","Kaduna","Kano","Katsina","Kebbi","Kogi","Kwara","Lagos","Nasarawa","Niger","Ogun","Ondo","Osun","Oyo","Plateau","Rivers","Sokoto","Taraba","Yobe","Zamfara"];
 
 export function CheckoutForm({ defaults }: { defaults: { name: string; email: string; phone: string } }) {
   const { items } = useCart();
@@ -19,13 +20,13 @@ export function CheckoutForm({ defaults }: { defaults: { name: string; email: st
         <label>Phone number<input name="customerPhone" type="tel" autoComplete="tel" defaultValue={defaults.phone} required minLength={7} maxLength={30} /></label>
         <label className="checkout-full">Delivery address<textarea name="deliveryAddress" autoComplete="street-address" required minLength={8} maxLength={500} rows={3} /></label>
         <label>City<input name="deliveryCity" autoComplete="address-level2" required minLength={2} maxLength={100} /></label>
-        <label>State<input name="deliveryState" autoComplete="address-level1" required minLength={2} maxLength={100} /></label>
+        <label>State<select name="deliveryState" autoComplete="address-level1" required defaultValue=""><option value="" disabled>Select state</option>{states.map((item) => <option value={item} key={item}>{item}</option>)}</select></label>
         <label>Postal code (optional)<input name="deliveryPostalCode" autoComplete="postal-code" maxLength={20} /></label>
         <label className="checkout-full">Delivery notes (optional)<textarea name="deliveryNotes" rows={2} maxLength={1000} placeholder="Landmark, preferred delivery time, or other instructions" /></label>
       </div>
       {state.error && <p className="form-error" role="alert">{state.error}</p>}
-      <p className="note">Submitting this form sends your order for review. CCTV Care will confirm delivery cost, availability and payment instructions before payment is collected.</p>
-      <button className="button" type="submit" disabled={pending || items.length === 0}>{pending ? "Placing order…" : "Place order request"}</button>
+      <p className="note">Your delivery fee is calculated automatically from the configured delivery zone. You will see the full order total before choosing a payment method.</p>
+      <button className="button" type="submit" disabled={pending || items.length === 0}>{pending ? "Calculating total…" : "Continue to payment"}</button>
     </form>
   );
 }
