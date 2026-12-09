@@ -63,7 +63,6 @@ export default async function AdminSettingsPage({searchParams}:{searchParams:Pro
         <form action={saveAdminSettings} className="admin-settings-form"><input type="hidden" name="settingsKey" value="storefront"/>
           <Toggle label="Show product prices when a price is available" name="show_prices" checked={bool(storefront.show_prices,true)}/>
           <Toggle label="Allow customers to create accounts" name="allow_customer_registration" checked={bool(storefront.allow_customer_registration,true)}/>
-          <Toggle label="Treat products without a price as quote-only" name="quote_only_without_price" checked={bool(storefront.quote_only_without_price,true)}/>
           <p className="note">Online checkout currently processes NGN orders only. Account registration also depends on Supabase Auth settings; this switch controls the storefront navigation only.</p>
           <button className="button" type="submit">Save storefront preferences</button>
         </form>
@@ -98,7 +97,7 @@ export default async function AdminSettingsPage({searchParams}:{searchParams:Pro
           <button className="button" type="submit" disabled={!providers.length}>Save payment preference</button>
         </form>
         <div className="admin-provider-list">
-          {(["paystack","flutterwave","monnify"] as const).map(provider => <div className="admin-provider-row" key={provider}><div><strong>{provider[0].toUpperCase()+provider.slice(1)}</strong><small>{provider===defaultProvider ? "Environment fallback" : "Available gateway"}</small></div><span className={providers.includes(provider)?"status-pill status-active":"status-pill"}>{providers.includes(provider)?"Credentials detected":"Not configured"}</span></div>)}
+          {(["paystack","flutterwave","monnify"] as const).map(provider => <div className="admin-provider-row" key={provider}><div><strong>{provider[0].toUpperCase()+provider.slice(1)}</strong><small>{provider===defaultProvider ? "Selected default provider" : "Available gateway"}</small></div><span className={providers.includes(provider)?"status-pill status-active":"status-pill"}>{providers.includes(provider)?"Credentials detected":"Not configured"}</span></div>)}
         </div>
         <p className="note">Only gateways with valid server credentials can be selected. Add or rotate API keys in your hosting environment and redeploy. Configure webhook URLs in each provider dashboard. Never paste secret keys here.</p>
       </article>
