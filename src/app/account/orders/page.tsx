@@ -112,7 +112,9 @@ export default async function MyOrdersPage({ searchParams }: { searchParams: Pro
                       {order.shipping_carrier && <p>Carrier: {order.shipping_carrier}</p>}
                       {(order.tracking_number || shipment?.waybill_number) && <p>Tracking / waybill: {order.tracking_number || shipment?.waybill_number}</p>}
                       {shipment && <p>Shipment status: {label(shipmentStatus)}</p>}
+                      {["exception", "failed", "cancelled", "returned"].includes(shipmentStatus) && <p className="note" role="status">{shipmentStatus === "exception" ? "The courier reported a delivery exception. CCTV Care is checking the shipment." : shipmentStatus === "failed" ? "The delivery attempt was marked as failed. Please contact CCTV Care for an update." : shipmentStatus === "cancelled" ? "The shipment booking was cancelled. CCTV Care will update you on the next step." : "The shipment is being returned. Please contact CCTV Care for assistance."}</p>}
                       {shipment?.estimated_delivery_at && <p>Estimated delivery: {new Date(shipment.estimated_delivery_at).toLocaleDateString("en-NG", { dateStyle: "medium" })}</p>}
+                      {shipment?.delivered_at && <p>Delivered on: {new Date(shipment.delivered_at).toLocaleDateString("en-NG", { dateStyle: "medium" })}</p>}
                       {order.fulfillment_notes && <p>{order.fulfillment_notes}</p>}
                       {(order.tracking_url || shipment?.tracking_url) && <a className="text-link" href={order.tracking_url || shipment?.tracking_url || "#"} target="_blank" rel="noreferrer">Track shipment</a>}
                       {!order.shipping_carrier && !order.tracking_number && !order.tracking_url && !shipment && <p>Your order is paid. Dispatch and tracking details will appear here when available.</p>}
