@@ -256,6 +256,30 @@ export async function verifyProviderPayment(
   };
 }
 
+export async function testPaymentGatewayConnection(provider: PaymentProvider): Promise<string> {
+  const config = await getGatewayConfig(provider);
+  if (!config.enabled) throw new Error("Enable the gateway and save complete credentials before testing.");
+  if (provider === "paystack") {
+    const response = await fetch("https://api.paystack.co/balance", {
+      headers: { Authorization: `Bearer ${config.secretKey}` }, cache: "no-store",
+    });
+    const result = await responseJson(response);
+    if (result.status !== true) throw new Error("Paystack did not accept these credentials.");
+    return "Paystack connection successful.";
+  }
+  if (provider === "flutterwave") {
+    const response = await fetch("https://api.flutterwave.com/v3/balances/NGN", {
+      headers: { Authorization: `Bearer ${config.secretKey}` }, cache: "no-store",
+    });
+    const result = await responseJson(response);
+    if (result.status !== "success") throw new Error("Flutterwave did not accept these credentials.");
+    return "Flutterwave connection successful.";
+  }
+  const { token } = await monnifyAccessToken();
+  if (!token) throw new Error("Monnify authentication failed.");
+  return "Monnify authentication successful.";
+}
+
 export function safeEqualHex(expected: string, received: string) {
   if (!/^[a-f0-9]+$/i.test(expected) || !/^[a-f0-9]+$/i.test(received)) return false;
   const a = Buffer.from(expected, "hex");
