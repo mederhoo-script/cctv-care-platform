@@ -1,7 +1,7 @@
 import "server-only";
 
 import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
-import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 export type PaymentProvider = "paystack" | "flutterwave" | "monnify";
 
@@ -49,7 +49,7 @@ export function defaultPaymentProvider(): PaymentProvider {
 export async function configuredDefaultPaymentProvider(): Promise<PaymentProvider> {
   const fallback = defaultPaymentProvider();
   try {
-    const db = await createClient();
+    const db = createAdminClient();
     if (!db) return fallback;
     const { data } = await db.from("site_settings").select("value").eq("key", "payments").maybeSingle();
     const value = data?.value as { default_provider?: unknown } | null;
