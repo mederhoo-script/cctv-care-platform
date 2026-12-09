@@ -48,7 +48,8 @@ export function AuthForm({ mode, notice }: { mode: Mode; notice?: string }) {
       } else {
         const { error } = await db.auth.updateUser({ password });
         if (error) throw error;
-        setMessage("Your password has been updated. You can now sign in.");
+        await db.auth.signOut();
+        router.push("/login?notice=Your%20password%20has%20been%20updated.%20Please%20sign%20in.");
         router.refresh();
       }
     } catch (error) {
