@@ -13,6 +13,7 @@ const editSchema = z.object({
   brand: z.string().trim().max(120),
   categoryId: z.string(),
   price: z.string(),
+  stock: z.string(),
   status: z.enum(["draft", "active", "archived"]),
 });
 
@@ -25,13 +26,18 @@ export async function updateProduct(formData: FormData): Promise<void> {
     brand: formData.get("brand") || "",
     categoryId: formData.get("categoryId") || "",
     price: formData.get("price") || "",
+    stock: formData.get("stock") || "0",
     status: formData.get("status"),
   });
 
   if (!parsed.success) redirect("/admin/products?notice=Please%20check%20the%20product%20details.");
   const price = parsed.data.price.trim() ? Number(parsed.data.price) : null;
+  const stock = Number(parsed.data.stock);
   if (price !== null && (!Number.isFinite(price) || price < 0)) {
-    redirect("/admin/products?notice=Enter%20a%20valid%20non-negative%20price.");
+    redirect(`/admin/products/${parsed.data.id}?notice=Enter%20a%20valid%20non-negative%20price.`);
+  }
+  if (!Number.isSafeInteger(stock) || stock < 0) {
+    redirect(`/admin/products/${parsed.data.id}?notice=Enter%20a%20valid%20whole-number%20stock%20quantity.`);
   }
 
   const { db } = await requireAdmin();
@@ -49,6 +55,21 @@ export async function updateProduct(formData: FormData): Promise<void> {
   if (error) {
     const notice = error.code === "23505" ? "That%20product%20slug%20is%20already%20in%20use." : "The%20product%20could%20not%20be%20updated.";
     redirect(`/admin/products/${parsed.data.id}?notice=${notice}`);
+  }
+
+  const { data: variants, error: variantsError } = await db
+    .from("product_variants")
+    .select("id")
+    .eq("product_id", parsed.data.id);
+  if (variantsError || (variants?.length ?? 0) > 1) {
+    redirect(`/admin/products/${parsed.data.id}?notice=Inventory%20could%20not%20be%20updated.%20This%20product%20has%20multiple%20variants.`);
+  }
+  if (variants?.[0]) {
+    const { error: stockError } = await db.from("product_variants").update({ stock_quantity: stock }).eq("id", variants[0].id);
+    if (stockError) redirect(`/admin/products/${parsed.data.id}?notice=Product%20saved%2C%20but%20inventory%20could%20not%20be%20updated.`);
+  } else {
+    const { error: stockError } = await db.from("product_variants").insert({ product_id: parsed.data.id, stock_quantity: stock, option_values: { label: "Standard" } });
+    if (stockError) redirect(`/admin/products/${parsed.data.id}?notice=Product%20saved%2C%20but%20inventory%20could%20not%20be%20created.`);
   }
 
   revalidatePath("/products");
