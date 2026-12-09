@@ -9,6 +9,7 @@ In a fresh Supabase project, open **SQL Editor** and run every file in `migratio
 3. `0003_public_role_helper.sql`
 4. `0004_profile_update_policy.sql`
 5. `0005_contact_requests.sql`
+6. `0006_product_commercial_fields.sql`
 
 Do not skip migrations or run them out of order.
 
