@@ -211,7 +211,7 @@ export async function verifyProviderPayment(
       cache: "no-store",
     });
     const result = await responseJson(response);
-    const tx = result.data;
+    const tx = asRecord(result.data);
     return {
       success: result.status === "success" && tx?.status === "successful" && tx?.tx_ref === reference,
       reference: String(tx?.tx_ref || ""),
