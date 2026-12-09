@@ -87,7 +87,7 @@ export default async function ProductsPage() {
                       <div className="product-card-body">
                         {product.is_featured && <span className="product-tag">Featured</span>}
                         {product.brand && <span className="note">{product.brand}</span>}
-                        <h3>{product.name}</h3>
+                        <h3><Link href={`/products/${product.slug}`}>{product.name}</Link></h3>
                         <p>{product.description}</p>
                         <div className="product-meta">
                           <strong>{product.price === null ? "Request a quote" : money(product.price, product.currency)}</strong>
