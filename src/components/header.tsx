@@ -7,8 +7,13 @@ export function Header() {
     <div className="topbar"><div className="container"><span>Professional surveillance. Dependable support.</span><a href={"tel:"+site.phone}>{site.phone}</a></div></div>
     <div className="container nav">
       <Link href="/" className="brand">CCTV<b>CARE</b></Link>
-      <nav className="navlinks">{nav.map(([label,href])=><Link key={href} href={href}>{label}</Link>)}</nav>
-      <div className="nav-actions"><CartIndicator/><a className="button" href={whatsapp("I would like a CCTV quote.")}>Get a quote</a></div>
+      <nav className="navlinks" aria-label="Main navigation">{nav.map(([label,href])=><Link key={href} href={href}>{label}</Link>)}</nav>
+      <div className="nav-actions">
+        <CartIndicator/>
+        <Link className="text-link account-link" href="/login">Log in</Link>
+        <Link className="button account-signup" href="/register">Sign up</Link>
+        <a className="button quote-button" href={whatsapp("I would like a CCTV quote.")}>Get a quote</a>
+      </div>
     </div>
   </header>;
 }
