@@ -13,6 +13,7 @@ In a fresh Supabase project, open **SQL Editor** and run every file in `migratio
 7. `0007_protect_inventory_quantities.sql`
 8. `0008_orders_and_secure_checkout.sql`
 9. `0009_payment_ledger.sql`
+10. `0010_multi_gateway_payments.sql`
 
 Do not skip migrations or run them out of order.
 
@@ -54,15 +55,33 @@ Run this only for an account you own. Do not make the app's public registration 
 
 ## Environment variables
 
-Set these in local development and the hosting provider:
+Configure these in local development and the hosting provider:
 
 - `NEXT_PUBLIC_SUPABASE_URL`
-- `NEXT_PUBLIC_SUPABASE_ANON_KEY` (or the project's publishable key)
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+- `NEXT_PUBLIC_SITE_URL`
+- `SUPABASE_SERVICE_ROLE_KEY` — server-only; never expose it in client code or a `NEXT_PUBLIC_*` variable.
 
-Add the local and deployed callback URLs to Supabase Authentication → URL Configuration → Redirect URLs (for example, `http://localhost:3000/auth/callback` and `https://YOUR-DOMAIN/auth/callback`). Password recovery uses this callback before opening `/reset-password`.
+Configure the gateway credentials you want to enable:
 
-The `0009_payment_ledger.sql` migration creates a private payment-attempt ledger. Payment attempts have no browser grants or public policies; payment initiation and provider callback verification must be implemented server-side after the gateway is selected.
+- Paystack (default): `PAYSTACK_SECRET_KEY`, `PAYSTACK_WEBHOOK_SECRET`
+- Flutterwave: `FLW_SECRET_KEY`, `FLW_SECRET_HASH`
+- Monnify: `MONNIFY_API_KEY`, `MONNIFY_SECRET_KEY`, `MONNIFY_CONTRACT_CODE`, and `MONNIFY_BASE_URL`
+
+Set `DEFAULT_PAYMENT_PROVIDER=paystack`. The checkout will show only gateways with the required credentials configured. Paystack remains the default when available; Flutterwave and Monnify are optional alternatives. Monnify defaults to its sandbox URL until you explicitly switch it to `https://api.monnify.com` with live credentials.
+
+Add the local and deployed callback URLs to Supabase Authentication → URL Configuration → Redirect URLs (for example, `http://localhost:3000/auth/callback` and `https://YOUR-DOMAIN/auth/callback`).
+
+## Payment callback URLs
+
+Configure these webhook URLs in each provider dashboard after deploying the app:
+
+- Paystack: `https://YOUR-DOMAIN/api/webhooks/paystack`
+- Flutterwave: `https://YOUR-DOMAIN/api/webhooks/flutterwave`
+- Monnify: `https://YOUR-DOMAIN/api/webhooks/monnify`
+
+Paystack requires a webhook signing secret (or its legacy secret-key signature during migration). Flutterwave requires the configured webhook secret hash. Monnify sends its signature header in production; unsigned webhook calls are rejected. All three webhook handlers independently verify the transaction with the provider before finalizing an order.
+
+The `payment_attempts` table has no browser grants or public policies. The service-role key is used only by server-side payment routes. The database finalization function is executable only by the Supabase `service_role`.
 
 The contact form stores enquiries in `public.contact_requests`; public visitors can submit but cannot read submissions. Staff and administrators can read and update requests.
-
-The Supabase service-role key is not needed by the current browser/server-client foundation. Never put it in a `NEXT_PUBLIC_*` variable or expose it to client-side code.
