@@ -14,6 +14,7 @@ In a fresh Supabase project, open **SQL Editor** and run every file in `migratio
 8. `0008_orders_and_secure_checkout.sql`
 9. `0009_payment_ledger.sql`
 10. `0010_multi_gateway_payments.sql`
+11. `0011_automatic_delivery_checkout.sql`
 
 Do not skip migrations or run them out of order.
 
