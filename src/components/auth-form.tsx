@@ -73,10 +73,10 @@ export function AuthForm({ mode, notice }: { mode: Mode; notice?: string }) {
         </div>
       )}
 
-      {mode === "reset" && (
+      {mode !== "update" && (
         <div className="field">
           <label htmlFor="email">Email address</label>
-          <input id="email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} required />
+          <input id="email" type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} required />
         </div>
       )}
 
