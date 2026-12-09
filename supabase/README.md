@@ -12,14 +12,15 @@ In a fresh Supabase project, open **SQL Editor** and run every file in `migratio
 6. `0006_product_commercial_fields.sql`
 7. `0007_protect_inventory_quantities.sql`
 8. `0008_orders_and_secure_checkout.sql`
-   - If the original 0008 fails or was only partially applied, run `0008_orders_and_secure_checkout_v2.sql` instead of editing or repeatedly rerunning the original.
+   - If the original 0008 fails or was only partially applied, stop and apply the manual repair script at `patches/0008_orders_and_secure_checkout_v2.sql` in SQL Editor. Do not run both versions.
 9. `0009_payment_ledger.sql`
 10. `0010_multi_gateway_payments.sql`
 11. `0011_automatic_delivery_checkout.sql`
 12. `0012_order_fulfilment_tracking.sql`
 13. `0013_order_email_notifications.sql`
+14. `0014_shipping_provider_foundation.sql`
 
-Do not skip migrations or run them out of order. If migration 0008 was already attempted or partially applied and failed, do not edit or repeatedly rerun it: apply `0008_orders_and_secure_checkout_v2.sql` to repair the order schema and checkout function, then continue with 0009 onwards. It safely ensures the order schema, policies and checkout function are present.
+Do not skip migrations or run them out of order. If migration 0008 fails, do not edit or repeatedly rerun it. Apply `patches/0008_orders_and_secure_checkout_v2.sql` manually after 0001–0007 and before 0009–0014. This patch is outside the migrations folder to avoid a duplicate migration version. If 0008 succeeds on a fresh database, do not run the patch.
 
 ## Disable email verification (password-only registration)
 
@@ -98,6 +99,10 @@ Optional email notifications use Resend. Set `RESEND_API_KEY` and `EMAIL_FROM` i
 
 ## Automatic delivery pricing
 After migration `0011_automatic_delivery_checkout.sql`, open the admin account and use **Delivery rates** (`/admin/shipping`) to configure actual NGN delivery fees. Add either a state-wide rate (leave city blank) or a city-specific rate. A city-specific rate takes priority. Do not invent or use placeholder rates: a location without an active matching rate cannot complete checkout. Admins configure these rates once; they do not approve individual orders or manually quote each delivery.
+
+The `payment_attempts` and `shipping_webhook_events` tables have no browser grants or public policies. Shipment records are readable only by the order owner and staff; writes are reserved for trusted server-side integrations.
+
+See [Shipping-provider integration](../docs/SHIPPING-INTEGRATION.md) for carrier selection and the integration contract.
 
 The `payment_attempts` table has no browser grants or public policies. The service-role key is used only by server-side payment routes. The database finalization function is executable only by the Supabase `service_role`.
 
