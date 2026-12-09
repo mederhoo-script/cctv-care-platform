@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { startOrderPayment } from "@/app/account/orders/payment-actions";
-import type { PaymentProvider } from "@/lib/payments/providers";
+type PaymentProvider = "paystack" | "flutterwave" | "monnify";
 
 const names: Record<PaymentProvider, string> = {
   paystack: "Paystack",
