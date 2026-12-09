@@ -16,7 +16,8 @@ type ProductRow = {
   created_at: string;
 };
 
-export default async function AdminProductsPage() {
+export default async function AdminProductsPage({ searchParams }: { searchParams: Promise<{ notice?: string }> }) {
+  const query = await searchParams;
   const { db } = await requireAdmin();
   const [{ data: categories }, { data: products }] = await Promise.all([
     db.from("categories").select("id,name").eq("is_active", true).order("display_order"),
@@ -35,6 +36,7 @@ export default async function AdminProductsPage() {
           <Link className="button outline" href="/products">View public catalogue</Link>
         </div>
 
+        {query.notice && <p className="note" role="status">{query.notice}</p>}
         <div className="admin-product-layout">
           <ProductAdminForm categories={categories ?? []} />
           <div className="admin-list">
@@ -46,7 +48,7 @@ export default async function AdminProductsPage() {
                 {(products as ProductRow[]).map((product) => (
                   <article className="admin-product-row" key={product.id}>
                     <div>
-                      <strong>{product.name}</strong>
+                      <strong><Link href={`/admin/products/${product.id}`}>{product.name}</Link></strong>
                       <p className="note">/{product.slug} · {product.price === null ? "Price on request" : new Intl.NumberFormat("en-NG", { style: "currency", currency: product.currency }).format(product.price)}</p>
                     </div>
                     <div className="admin-product-actions"><span className={product.status === "active" ? "status-pill status-active" : "status-pill"}>{product.status}</span><form action={updateProductStatus}><input type="hidden" name="productId" value={product.id} /><input type="hidden" name="nextStatus" value={product.status === "active" ? "draft" : "active"} /><button className="text-link admin-status-button" type="submit">{product.status === "active" ? "Unpublish" : "Publish"}</button></form><form action={updateProductStatus}><input type="hidden" name="productId" value={product.id} /><input type="hidden" name="nextStatus" value="archived" /><button className="text-link admin-status-button" type="submit">Archive</button></form></div>
