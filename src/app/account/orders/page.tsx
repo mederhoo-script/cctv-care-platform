@@ -22,6 +22,8 @@ const paymentMessages: Record<string, string> = {
   unmatched: "We could not match that payment to an order. Please contact CCTV Care.",
   failed: "Payment could not be started. Please try again.",
   unavailable: "That payment option is not configured yet.",
+  provider: "That payment provider is not supported. Please choose another option.",
+  unverified: "We did not receive a payment reference, so the payment could not be verified.",
   pending: "A payment attempt is already in progress for this order.",
   currency: "Online checkout is currently available for NGN orders only.",
   "not-ready": "This order is not ready for payment. Check that an active delivery rate was available when the order was placed.",
