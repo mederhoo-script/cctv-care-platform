@@ -9,7 +9,10 @@ Implemented:
 - Admin-only product creation, product editing, validated product image uploads, publishing/unpublishing and archiving.
 - Admin enquiry inbox with status tracking for new, in-progress, resolved and spam submissions.
 - Contact enquiry form with server-side validation, honeypot field and private enquiry storage.
-- Search-engine sitemap and crawler rules for private account routes.\n- Persistent browser cart with quantity controls and live catalogue pricing display.\n- Authenticated checkout that recalculates product prices in a secure database function and stores immutable order-item snapshots.\n- Customer order history and admin order-status management with row-level security.
+- Search-engine sitemap and crawler rules for private account routes.
+- Persistent browser cart with quantity controls and live catalogue pricing display.
+- Authenticated checkout that recalculates product prices in a secure database function and stores immutable order-item snapshots.
+- Customer order history and admin order-status management with row-level security.
 
 ## Setup
 1. Use Node.js 20.9+.
