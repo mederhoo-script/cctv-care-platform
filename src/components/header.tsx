@@ -1,4 +1,4 @@
-import {CartIndicator} from "@/components/cart/cart-controls";
+import Link from "next/link";
 import {HeaderNav} from "@/components/header-nav";
 import {site} from "@/lib/site";
 import {createClient} from "@/lib/supabase/server";
@@ -14,7 +14,7 @@ export async function Header() {
   return <header className="site-header">
     <div className="topbar"><div className="container"><span>Professional surveillance. Dependable support.</span><a href={"tel:"+site.phone}>{site.phone}</a></div></div>
     <div className="container nav">
-      <a href="/" className="brand" aria-label="CCTV Care home">CCTV<b>CARE</b></a>
+      <Link href="/" className="brand" aria-label="CCTV Care home">CCTV<b>CARE</b></Link>
       <HeaderNav isLoggedIn={isLoggedIn}/>
     </div>
   </header>;
