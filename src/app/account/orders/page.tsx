@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ClipboardList, Package } from "lucide-react";
 import { requireUser } from "@/lib/auth";
 import { availablePaymentProviders, defaultPaymentProvider } from "@/lib/payments/providers";
-import { PayOrderButton } from "@/components/checkout/pay-order-button";
+import { PayOrderButton } from "@/components/checkout/pay-order-button";\nimport { checkOrderPaymentStatus } from "./payment-actions";
 
 export const metadata = { title: "My orders | CCTV Care" };
 
@@ -17,7 +17,7 @@ function label(value: string) {
 
 const paymentMessages: Record<string, string> = {
   verified: "Payment verified. Your order payment has been recorded.",
-  "check-pending": "The payment provider did not return a clear response. Do not start another payment yet. Refresh your orders shortly; if the status remains pending, contact CCTV Care with your order reference.",
+  "check-pending": "The payment provider did not return a clear response. Do not start another payment yet. Refresh your orders shortly; if the status remains pending, contact CCTV Care with your order reference.",\n  "flutterwave-check-pending": "Flutterwave has not supplied a transaction ID for verification yet. Your payment remains pending; do not pay again. The provider callback will update this order when it arrives.",
   "not-confirmed": "The provider has not confirmed this payment yet. Your order has not been marked as paid.",
   unmatched: "We could not match that payment to an order. Please contact CCTV Care.",
   failed: "Payment could not be started. Please try again.",
@@ -78,7 +78,7 @@ export default async function MyOrdersPage({ searchParams }: { searchParams: Pro
                   {order.delivery_fee === null
                     ? <p className="note">Delivery pricing was not available for this older order. Please contact CCTV Care.</p>
                     : <div className="order-card-footer"><span>Delivery: {money(Number(order.delivery_fee), order.currency)}</span><strong>Total: {money(Number(order.total), order.currency)}</strong></div>}
-                  {order.payment_status === "paid" ? <div className="order-tracking"><strong>Delivery tracking</strong>{order.shipping_carrier && <p>Carrier: {order.shipping_carrier}</p>}{order.tracking_number && <p>Tracking number: {order.tracking_number}</p>}{order.fulfillment_notes && <p>{order.fulfillment_notes}</p>}{order.tracking_url && <a className="text-link" href={order.tracking_url} target="_blank" rel="noreferrer">Track shipment</a>}{!order.shipping_carrier && !order.tracking_number && !order.tracking_url && <p>Your order is paid. Tracking details will appear here when dispatched.</p>}</div>
+                  {order.payment_status === "pending" && <form action={checkOrderPaymentStatus} className="pay-order-form"><input type="hidden" name="orderId" value={order.id} /><button className="button button-secondary" type="submit">Check payment status</button><small>We will verify directly with your payment provider. This will not start a new charge.</small></form>}\n                  {order.payment_status === "paid" ? <div className="order-tracking"><strong>Delivery tracking</strong>{order.shipping_carrier && <p>Carrier: {order.shipping_carrier}</p>}{order.tracking_number && <p>Tracking number: {order.tracking_number}</p>}{order.fulfillment_notes && <p>{order.fulfillment_notes}</p>}{order.tracking_url && <a className="text-link" href={order.tracking_url} target="_blank" rel="noreferrer">Track shipment</a>}{!order.shipping_carrier && !order.tracking_number && !order.tracking_url && <p>Your order is paid. Tracking details will appear here when dispatched.</p>}</div>
                     : order.status === "confirmed" && order.delivery_fee !== null && order.total !== null
                       ? <PayOrderButton orderId={order.id} providers={providers} defaultProvider={defaultProvider} />
                       : null}
