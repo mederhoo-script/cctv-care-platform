@@ -110,3 +110,7 @@ button:disabled{cursor:not-allowed;opacity:.65}
   .cart-indicator{padding:8px}
   .mobile-menu-toggle{width:40px;height:40px}
 }
+
+.nav-actions form{margin:0}
+.mobile-signout-button{width:100%;padding:11px 12px;border:0;border-radius:8px;background:transparent;color:var(--ink);text-align:left;font:inherit;font-size:14px;font-weight:650;cursor:pointer}
+.mobile-signout-button:hover{background:#edf5ff;color:var(--blue)}
