@@ -81,3 +81,68 @@ export async function startOrderPayment(formData: FormData): Promise<void> {
 
   redirect(authorizationUrl);
 }
+
+export async function checkOrderPaymentStatus(formData: FormData): Promise<void> {
+  const orderId = String(formData.get("orderId") || "");
+  if (!/^[0-9a-f-]{36}$/i.test(orderId)) redirect("/account/orders?payment=invalid");
+
+  const { db, user } = await requireUser();
+  const { data: order } = await db.from("orders")
+    .select("id,payment_status")
+    .eq("id", orderId).eq("customer_id", user.id).maybeSingle();
+  if (!order) redirect("/account/orders?payment=unmatched");
+  if (order.payment_status === "paid") redirect("/account/orders?payment=verified");
+
+  const admin = createAdminClient();
+  const { data: attempt } = await admin.from("payment_attempts")
+    .select("provider,provider_reference,provider_transaction_id,amount,currency,status")
+    .eq("order_id", orderId).in("status", ["created", "pending"])
+    .maybeSingle();
+
+  if (!attempt) redirect("/account/orders?payment=not-confirmed");
+
+  // Flutterwave's verification endpoint requires its numeric transaction ID.
+  // If initialization timed out before a callback supplied it, leave the attempt
+  // pending rather than guessing a transaction or releasing the active slot.
+  if (attempt.provider === "flutterwave" && !attempt.provider_transaction_id) {
+    redirect("/account/orders?payment=flutterwave-check-pending");
+  }
+
+  try {
+    const verified = await verifyProviderPayment(
+      attempt.provider as PaymentProvider,
+      attempt.provider_reference,
+      attempt.provider_transaction_id || undefined,
+    );
+
+    if (!verified.success
+      || verified.reference !== attempt.provider_reference
+      || verified.currency !== attempt.currency
+      || !Number.isFinite(verified.amount)
+      || Math.abs(verified.amount - Number(attempt.amount)) > 0.001) {
+      redirect("/account/orders?payment=not-confirmed");
+    }
+
+    const { data: finalized, error } = await admin.rpc("finalize_payment_attempt", {
+      p_provider: attempt.provider,
+      p_provider_reference: attempt.provider_reference,
+      p_provider_transaction_id: verified.transactionId,
+      p_amount: verified.amount,
+      p_currency: verified.currency,
+    });
+
+    if (error) redirect("/account/orders?payment=check-pending");
+    if (finalized) {
+      try { await sendOrderEmail(orderId, "payment_received"); } catch { /* Payment remains successful if email delivery fails. */ }
+      redirect("/account/orders?payment=verified");
+    }
+
+    // Another webhook may have finalized the same payment concurrently.
+    const { data: refreshed } = await admin.from("orders")
+      .select("payment_status").eq("id", orderId).maybeSingle();
+    if (refreshed?.payment_status === "paid") redirect("/account/orders?payment=verified");
+    redirect("/account/orders?payment=not-confirmed");
+  } catch {
+    redirect("/account/orders?payment=check-pending");
+  }
+}
