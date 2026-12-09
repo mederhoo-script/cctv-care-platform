@@ -12,9 +12,9 @@ export async function Header() {
   }
 
   return <header className="site-header">
-    <div className="topbar"><div className="container"><span>Professional surveillance. Dependable support.</span><a href={"tel:"+business.phone}>{business.phone}</a></div></div>
+    <div className="topbar"><div className="container"><span>{business.tagline}</span><a href={"tel:"+business.phone}>{business.phone}</a></div></div>
     <div className="container nav">
-      <Link href="/" className="brand" aria-label={business.name+" home"}>CCTV<b>CARE</b></Link>
+      <Link href="/" className="brand" aria-label={business.name+" home"}>{business.name}</Link>
       <HeaderNav isLoggedIn={isLoggedIn} allowRegistration={storefront.allow_customer_registration} whatsappNumber={business.whatsapp}/>
     </div>
   </header>;
