@@ -1,5 +1,6 @@
 import { requireAdmin } from "@/lib/auth";
-import { updateOrderStatus, updateOrderTracking } from "./actions";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { retryOrderEmail, updateOrderStatus, updateOrderTracking } from "./actions";
 
 export const metadata = { title: "Orders | CCTV Care Admin" };
 const statuses = ["confirmed","processing","ready_for_dispatch","dispatched","delivered","cancelled"];
@@ -7,13 +8,26 @@ function money(value: number, currency: string) {
   try { return new Intl.NumberFormat("en-NG", { style: "currency", currency, maximumFractionDigits: 2 }).format(value); }
   catch { return `${currency} ${value.toLocaleString("en-NG")}`; }
 }
-function label(value: string) { return value.replaceAll("_", " ").replace(/\b\w/g, (letter) => letter.toUpperCase()); }
+function label(value: string) { return value.replaceAll("_", " ").replace(/\\b\\w/g, (letter) => letter.toUpperCase()); }
 
 export default async function AdminOrdersPage() {
   const { db } = await requireAdmin();
   const { data: orders, error } = await db.from("orders")
     .select("id,order_number,customer_name,customer_email,customer_phone,delivery_address,delivery_city,delivery_state,delivery_notes,status,payment_status,currency,subtotal,delivery_fee,total,shipping_carrier,tracking_number,tracking_url,fulfillment_notes,created_at,order_items(product_name,quantity,unit_price,line_total)")
     .order("created_at", { ascending: false }).limit(100);
+
+  const admin = createAdminClient();
+  const orderIds = (orders || []).map((order) => order.id);
+  const { data: notifications } = orderIds.length
+    ? await admin.from("order_email_notifications").select("order_id,event,status,error_message").in("order_id", orderIds)
+    : { data: [] };
+  const failedByOrder = new Map<string, { event: string; status: string; error_message: string | null }[]>();
+  for (const notification of notifications || []) {
+    if (notification.status !== "failed") continue;
+    const existing = failedByOrder.get(notification.order_id) || [];
+    existing.push(notification);
+    failedByOrder.set(notification.order_id, existing);
+  }
 
   return (
     <section className="section"><div className="container">
@@ -28,6 +42,7 @@ export default async function AdminOrdersPage() {
             <div className="order-card-footer"><span>Payment: {label(order.payment_status)}</span><strong>Subtotal: {money(Number(order.subtotal), order.currency)}</strong></div>
             <div className="order-card-footer"><span>Delivery: {money(Number(order.delivery_fee), order.currency)}</span><strong>Total: {money(Number(order.total), order.currency)}</strong></div>
             {order.payment_status === "paid" ? <p className="form-success">Payment verified automatically.</p> : <p className="note">Payment has not been completed. No manual approval or payment marking is available here.</p>}
+            {(failedByOrder.get(order.id) || []).map((notification) => <div className="note" key={notification.event}><p>Email notification failed: {label(notification.event)}. {notification.error_message || "No provider error was recorded."}</p><form action={retryOrderEmail}><input type="hidden" name="orderId" value={order.id} /><input type="hidden" name="event" value={notification.event} /><button className="button outline" type="submit">Retry email</button></form></div>)}
             {order.payment_status === "paid" && <form action={updateOrderTracking} className="admin-order-status-form shipping-rate-row"><input type="hidden" name="orderId" value={order.id} /><label>Carrier<input name="carrier" maxLength={100} defaultValue={order.shipping_carrier || ""} placeholder="Courier company" /></label><label>Tracking number<input name="trackingNumber" maxLength={120} defaultValue={order.tracking_number || ""} /></label><label>Tracking URL<input name="trackingUrl" type="url" maxLength={2048} defaultValue={order.tracking_url || ""} placeholder="https://" /></label><label>Fulfilment note<input name="fulfillmentNotes" maxLength={1000} defaultValue={order.fulfillment_notes || ""} /></label><button className="button outline" type="submit">Save tracking details</button></form>}
             {order.payment_status === "paid" && <form action={updateOrderStatus} className="admin-order-status-form"><input type="hidden" name="orderId" value={order.id} /><label>Fulfilment status<select name="status" defaultValue={order.status}>{statuses.map((status) => <option key={status} value={status}>{label(status)}</option>)}</select></label><button className="button" type="submit">Update fulfilment</button></form>}
           </article>
