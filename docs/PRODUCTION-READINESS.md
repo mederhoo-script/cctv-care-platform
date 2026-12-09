@@ -97,7 +97,7 @@ Run these with sandbox accounts and disposable test products before switching li
 
 ## 6. Operations and incident handling
 
-- Review unpaid pending orders and gateway transactions daily. A gateway timeout can leave a payment pending until provider verification/reconciliation is possible.
+- Enable and schedule the Supabase Cron job described in [Supabase setup](../supabase/README.md) to expire abandoned unpaid orders after 30 minutes. Review pending gateway transactions daily; a gateway timeout can leave a payment pending until provider verification/reconciliation is possible.
 - Review failed email notifications in Admin → Orders and retry after correcting sender configuration.
 - Reconcile paid orders against provider dashboards and settlement statements.
 - Back up the database and test restoration before material schema changes.
@@ -109,5 +109,5 @@ Run these with sandbox accounts and disposable test products before switching li
 
 - Automatic courier quotes, booking and tracking webhooks are not connected. The database and adapter contract are foundations only.
 - Refund initiation, chargeback automation, recurring billing and customer self-service refunds are not implemented.
-- Abandoned unpaid orders retain their stock reservation until staff cancellation. Add an operational review cadence; do not assume automatic expiry.
+- Abandoned unpaid orders are only expired automatically after the operator enables pg_cron and schedules the documented cleanup job. Until that job is configured, staff must cancel abandoned orders manually.
 - SQL migrations and live third-party integrations must be validated in the target accounts. GitHub CI checks TypeScript, lint and the production build; it does not execute Supabase migrations or transact with payment/email providers.
