@@ -5,6 +5,7 @@ import {createClient} from "@/lib/supabase/server";
 export type PublicBusinessSettings = {name:string;tagline:string;phone:string;whatsapp:string;email:string;address:string;support_hours:string};
 export type PublicStorefrontSettings = {show_prices:boolean;allow_customer_registration:boolean;quote_only_without_price:boolean};
 export type PublicSeoSettings = {title:string;description:string;keywords:string};
+export type PublicHomepageSettings = {eyebrow:string;title:string;description:string;primary_cta:string;secondary_cta:string};
 
 async function readSetting(key:string):Promise<unknown>{
   try {
@@ -22,6 +23,11 @@ export async function getPublicBusinessSettings():Promise<PublicBusinessSettings
 export async function getPublicStorefrontSettings():Promise<PublicStorefrontSettings>{
   const fallback:PublicStorefrontSettings={show_prices:true,allow_customer_registration:true,quote_only_without_price:true};
   const value=await readSetting("storefront") as Partial<PublicStorefrontSettings>|null;
+  return value?{...fallback,...value}:fallback;
+}
+export async function getPublicHomepageSettings():Promise<PublicHomepageSettings>{
+  const fallback:PublicHomepageSettings={eyebrow:"Surveillance technology & professional services",title:"Your Trusted Partner for Smarter Security Solutions",description:"From the right surveillance equipment to professional installation and ongoing support, CCTV Care helps homes and businesses make confident security decisions.",primary_cta:"Shop surveillance products",secondary_cta:"Request an assessment"};
+  const value=await readSetting("homepage") as Partial<PublicHomepageSettings>|null;
   return value?{...fallback,...value}:fallback;
 }
 export async function getPublicSeoSettings():Promise<PublicSeoSettings>{
