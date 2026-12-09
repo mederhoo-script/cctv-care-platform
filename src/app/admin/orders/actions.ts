@@ -12,7 +12,36 @@ export async function updateOrderStatus(formData: FormData): Promise<void> {
   const { db } = await requireAdmin();
   const { data: order } = await db.from("orders").select("payment_status").eq("id", id).maybeSingle();
   if (!order || order.payment_status !== "paid") return;
-  await db.from("orders").update({ status, updated_at: new Date().toISOString() }).eq("id", id);
+  const now = new Date().toISOString();
+  const timestamps = status === "dispatched" ? { dispatched_at: now } : status === "delivered" ? { delivered_at: now } : {};
+  await db.from("orders").update({ status, ...timestamps, updated_at: now }).eq("id", id);
+  revalidatePath("/admin/orders");
+  revalidatePath("/account/orders");
+}
+
+export async function updateOrderTracking(formData: FormData): Promise<void> {
+  const id = String(formData.get("orderId") || "");
+  const carrier = String(formData.get("carrier") || "").trim();
+  const trackingNumber = String(formData.get("trackingNumber") || "").trim();
+  const trackingUrl = String(formData.get("trackingUrl") || "").trim();
+  const notes = String(formData.get("fulfillmentNotes") || "").trim();
+  if (!/^[0-9a-f-]{36}$/i.test(id) || carrier.length > 100 || trackingNumber.length > 120 || notes.length > 1000) return;
+  if (trackingUrl) {
+    try {
+      const url = new URL(trackingUrl);
+      if (url.protocol !== "https:" && url.protocol !== "http:") return;
+    } catch { return; }
+  }
+  const { db } = await requireAdmin();
+  const { data: order } = await db.from("orders").select("payment_status").eq("id", id).maybeSingle();
+  if (!order || order.payment_status !== "paid") return;
+  await db.from("orders").update({
+    shipping_carrier: carrier || null,
+    tracking_number: trackingNumber || null,
+    tracking_url: trackingUrl || null,
+    fulfillment_notes: notes || null,
+    updated_at: new Date().toISOString(),
+  }).eq("id", id);
   revalidatePath("/admin/orders");
   revalidatePath("/account/orders");
 }
