@@ -65,3 +65,12 @@
 .checkout-total-summary { width: min(100%, 480px); margin: 1.25rem auto; padding: 1rem; border: 1px solid #dbe4ef; border-radius: 12px; text-align: left; }
 .checkout-total-summary > div { display: flex; justify-content: space-between; gap: 1rem; padding: .65rem 0; }
 .checkout-total-summary > div:last-child { border-top: 1px solid #dbe4ef; margin-top: .3rem; padding-top: 1rem; font-size: 1.08rem; }
+
+
+/* Public account navigation and browsable category cards */
+.account-link { white-space: nowrap; }
+.account-signup { white-space: nowrap; }
+.category-card-link { display: block; transition: border-color .18s ease, transform .18s ease, box-shadow .18s ease; }
+.category-card-link:hover { border-color: #9bc8ff; transform: translateY(-2px); box-shadow: 0 10px 24px #0b2b5010; }
+.category-card-link .text-link { display: inline-block; margin-top: 8px; }
+@media(max-width:700px){.nav-actions{gap:8px}.account-link{font-size:11px}.account-signup{padding:9px 11px;font-size:11px}.quote-button{display:none}}
