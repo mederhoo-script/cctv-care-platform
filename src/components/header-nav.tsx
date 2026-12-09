@@ -21,7 +21,7 @@ export function HeaderNav({isLoggedIn}:{isLoggedIn:boolean}) {
       <CartIndicator/>
       {isLoggedIn ? <>
         <Link className="account-entry" href="/account"><UserRound size={16}/> <span>My account</span></Link>
-        <Link className="button outline account-signup" href="/auth/signout"><LogOut size={15}/> Sign out</Link>
+        <form action="/auth/signout" method="post"><button className="button outline account-signup" type="submit"><LogOut size={15}/> Sign out</button></form>
       </> : <>
         <Link className="account-entry" href="/login">Log in</Link>
         <Link className="button account-signup" href="/register">Sign up</Link>
@@ -36,7 +36,7 @@ export function HeaderNav({isLoggedIn}:{isLoggedIn:boolean}) {
         {links.map(link=><Link key={link.href} href={link.href} className={isActive(link.href)?"mobile-nav-link active":"mobile-nav-link"} aria-current={isActive(link.href)?"page":undefined} onClick={()=>setMenuOpen(false)}>{link.label}</Link>)}
       </nav>
       <div className="mobile-navigation-account">
-        {isLoggedIn ? <><Link href="/account" onClick={()=>setMenuOpen(false)}>My account</Link><Link href="/auth/signout" onClick={()=>setMenuOpen(false)}>Sign out</Link></> : <><Link href="/login" onClick={()=>setMenuOpen(false)}>Log in</Link><Link href="/register" onClick={()=>setMenuOpen(false)}>Create an account</Link></>}
+        {isLoggedIn ? <><Link href="/account" onClick={()=>setMenuOpen(false)}>My account</Link><form action="/auth/signout" method="post"><button type="submit" className="mobile-signout-button">Sign out</button></form></> : <><Link href="/login" onClick={()=>setMenuOpen(false)}>Log in</Link><Link href="/register" onClick={()=>setMenuOpen(false)}>Create an account</Link></>}
         <a href={whatsapp("I would like a CCTV quote.")}>Request a quote on WhatsApp</a>
       </div>
     </div>}
