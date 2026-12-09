@@ -1,6 +1,6 @@
 import Link from "next/link";
 import {HeaderNav} from "@/components/header-nav";
-import {getPublicBusinessSettings,getPublicStorefrontSettings} from "@/lib/site";
+import {getPublicBusinessSettings,getPublicStorefrontSettings} from "@/lib/site-settings";
 import {createClient} from "@/lib/supabase/server";
 
 export async function Header() {
