@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { availablePaymentProviders, type PaymentProvider } from "@/lib/payments/providers";
 
 function textValue(form: FormData, key: string, max: number) {
   const value = String(form.get(key) || "").trim();
@@ -40,6 +41,12 @@ export async function saveAdminSettings(form: FormData): Promise<void> {
       allow_customer_registration: form.get("allow_customer_registration") === "on",
       quote_only_without_price: form.get("quote_only_without_price") === "on",
     };
+  } else if (key === "payments") {
+    const provider = textValue(form, "default_provider", 20);
+    if (!(["paystack", "flutterwave", "monnify"] as string[]).includes(provider) || !availablePaymentProviders().includes(provider as PaymentProvider)) {
+      throw new Error("Choose a payment gateway with valid server credentials configured.");
+    }
+    value = { default_provider: provider };
   } else if (key === "homepage") {
     value = {
       eyebrow: textValue(form, "eyebrow", 100),
