@@ -9,7 +9,7 @@ const record = (value: unknown): Settings => value && typeof value === "object" 
 const str = (value: unknown, fallback = "") => typeof value === "string" ? value : fallback;
 const bool = (value: unknown, fallback = false) => typeof value === "boolean" ? value : fallback;
 
-function Field({ label, name, value, type = "text", placeholder = "" }: {label:string;name:string;value:string;type?:string;placeholder?:string}) {
+function Field({ label, name, value, type = "text", placeholder = "" }: {label:string;name:string;value:string;type?:React.HTMLInputTypeAttribute;placeholder?:string}) {
   return <label className="admin-setting-field">{label}<input name={name} type={type} defaultValue={value} placeholder={placeholder} /></label>;
 }
 function Toggle({label,name,checked}:{label:string;name:string;checked:boolean}) {
