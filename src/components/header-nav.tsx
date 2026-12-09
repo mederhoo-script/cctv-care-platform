@@ -7,7 +7,14 @@ import {Menu, X, UserRound, LogOut, ShieldCheck} from "lucide-react";
 import {CartIndicator} from "@/components/cart/cart-controls";
 import {nav,whatsapp} from "@/lib/site";
 
-export function HeaderNav({isLoggedIn,isAdmin=false,allowRegistration=true,whatsappNumber}:{isLoggedIn:boolean;isAdmin?:boolean;allowRegistration?:boolean;whatsappNumber?:string}) {
+type HeaderNavProps = {
+  isLoggedIn: boolean;
+  isAdmin?: boolean;
+  allowRegistration?: boolean;
+  whatsappNumber?: string;
+};
+
+export function HeaderNav({isLoggedIn,isAdmin=false,allowRegistration=true,whatsappNumber}: HeaderNavProps) {
   const pathname = usePathname();
   const [menuOpen,setMenuOpen] = useState(false);
   const links = nav.map(([label,href]) => ({label,href}));
