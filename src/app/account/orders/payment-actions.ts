@@ -139,7 +139,13 @@ export async function checkOrderPaymentStatus(formData: FormData): Promise<void>
         p_provider: attempt.provider,
         p_provider_reference: attempt.provider_reference,
       });
-      outcome = failed ? "failed" : "not-confirmed";
+      if (failed) {
+        outcome = "failed";
+      } else {
+        const { data: refreshed } = await admin.from("orders")
+          .select("payment_status").eq("id", orderId).maybeSingle();
+        outcome = refreshed?.payment_status === "paid" ? "verified" : "not-confirmed";
+      }
     } else {
       outcome = "not-confirmed";
     }
