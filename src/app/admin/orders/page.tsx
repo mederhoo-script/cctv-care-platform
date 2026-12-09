@@ -21,6 +21,12 @@ export default async function AdminOrdersPage() {
   const { data: notifications } = orderIds.length
     ? await admin.from("order_email_notifications").select("order_id,event,status,error_message").in("order_id", orderIds)
     : { data: [] };
+  const { data: shipments } = orderIds.length
+    ? await admin.from("shipping_shipments")
+        .select("order_id,status,estimated_delivery_at,waybill_number,tracking_url")
+        .in("order_id", orderIds)
+    : { data: [] };
+  const shipmentByOrder = new Map((shipments || []).map((shipment) => [shipment.order_id, shipment]));
   const failedByOrder = new Map<string, { event: string; status: string; error_message: string | null }[]>();
   for (const notification of notifications || []) {
     if (notification.status !== "failed") continue;
@@ -43,7 +49,20 @@ export default async function AdminOrdersPage() {
             <div className="order-card-footer"><span>Delivery: {money(Number(order.delivery_fee), order.currency)}</span><strong>Total: {money(Number(order.total), order.currency)}</strong></div>
             {order.payment_status === "paid" ? <p className="form-success">Payment verified automatically.</p> : <p className="note">Payment has not been completed. No manual approval or payment marking is available here.</p>}
             {(failedByOrder.get(order.id) || []).map((notification) => <div className="note" key={notification.event}><p>Email notification failed: {label(notification.event)}. {notification.error_message || "No provider error was recorded."}</p><form action={retryOrderEmail}><input type="hidden" name="orderId" value={order.id} /><input type="hidden" name="event" value={notification.event} /><button className="button outline" type="submit">Retry email</button></form></div>)}
-            {order.payment_status === "paid" && <form action={updateOrderTracking} className="admin-order-status-form shipping-rate-row"><input type="hidden" name="orderId" value={order.id} /><label>Carrier<input name="carrier" maxLength={100} defaultValue={order.shipping_carrier || ""} placeholder="Courier company" /></label><label>Tracking number<input name="trackingNumber" maxLength={120} defaultValue={order.tracking_number || ""} /></label><label>Tracking URL<input name="trackingUrl" type="url" maxLength={2048} defaultValue={order.tracking_url || ""} placeholder="https://" /></label><label>Fulfilment note<input name="fulfillmentNotes" maxLength={1000} defaultValue={order.fulfillment_notes || ""} /></label><button className="button outline" type="submit">Save tracking details</button></form>}
+            {order.payment_status === "paid" && (() => {
+              const shipment = shipmentByOrder.get(order.id);
+              const shipmentStatuses = ["pending","booked","picked_up","in_transit","out_for_delivery","delivered","exception","failed","cancelled","returned"];
+              return <form action={updateOrderTracking} className="admin-order-status-form shipping-rate-row">
+                <input type="hidden" name="orderId" value={order.id} />
+                <label>Carrier<input name="carrier" maxLength={100} defaultValue={order.shipping_carrier || ""} placeholder="Courier company" /></label>
+                <label>Tracking / waybill number<input name="trackingNumber" maxLength={120} defaultValue={order.tracking_number || shipment?.waybill_number || ""} /></label>
+                <label>Tracking URL<input name="trackingUrl" type="url" maxLength={2048} defaultValue={order.tracking_url || shipment?.tracking_url || ""} placeholder="https://" /></label>
+                <label>Shipment stage<select name="shipmentStatus" defaultValue={shipment?.status || "pending"}>{shipmentStatuses.map((value) => <option key={value} value={value}>{label(value)}</option>)}</select></label>
+                <label>Estimated delivery<input name="estimatedDeliveryAt" type="date" defaultValue={shipment?.estimated_delivery_at ? new Date(shipment.estimated_delivery_at).toISOString().slice(0, 10) : ""} /></label>
+                <label>Fulfilment note<input name="fulfillmentNotes" maxLength={1000} defaultValue={order.fulfillment_notes || ""} /></label>
+                <button className="button outline" type="submit">Save shipment update</button>
+              </form>;
+            })()}
             {order.payment_status === "paid" && <form action={updateOrderStatus} className="admin-order-status-form"><input type="hidden" name="orderId" value={order.id} /><label>Fulfilment status<select name="status" defaultValue={order.status}>{statuses.map((status) => <option key={status} value={status}>{label(status)}</option>)}</select></label><button className="button" type="submit">Update fulfilment</button></form>}
           </article>
         ))}</div>}
