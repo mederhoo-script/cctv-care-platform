@@ -33,9 +33,9 @@ function money(value: number, currency: string) {
   }
 }
 
-export function ProductsCatalogue({ products, categories }: { products: Product[]; categories: Category[] }) {
+export function ProductsCatalogue({ products, categories, initialCategoryId = "all" }: { products: Product[]; categories: Category[]; initialCategoryId?: string }) {
   const [search, setSearch] = useState("");
-  const [category, setCategory] = useState("all");
+  const [category, setCategory] = useState(initialCategoryId);
   const [sort, setSort] = useState("featured");
 
   const filtered = useMemo(() => {
