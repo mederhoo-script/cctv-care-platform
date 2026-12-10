@@ -162,6 +162,7 @@ export async function saveVisualSettings(form:FormData):Promise<void>{
   const {data:homepageRow}=await admin.from("site_settings").select("value").eq("key","homepage").maybeSingle();
   const homepage={...(homepageRow?.value&&typeof homepageRow.value==="object"?homepageRow.value as Record<string,unknown>:{})};
   const heroFile=form.get("hero_image");
+  const foregroundFile=form.get("hero_foreground_image");
   if(heroFile instanceof File&&heroFile.size>0){
     if(!["image/jpeg","image/png","image/webp"].includes(heroFile.type)||heroFile.size>8*1024*1024)throw new Error("Hero image must be JPG, PNG or WebP and no larger than 8 MB.");
     const ext=heroFile.type==="image/jpeg"?"jpg":heroFile.type==="image/png"?"png":"webp";
@@ -169,6 +170,14 @@ export async function saveVisualSettings(form:FormData):Promise<void>{
     const {error}=await admin.storage.from("product-media").upload(path,heroFile,{contentType:heroFile.type,cacheControl:"3600",upsert:false});
     if(error)throw new Error("Hero image upload failed.");
     homepage.hero_background_image=path;
+  }
+  if(foregroundFile instanceof File&&foregroundFile.size>0){
+    if(!["image/jpeg","image/png","image/webp"].includes(foregroundFile.type)||foregroundFile.size>8*1024*1024)throw new Error("Hero feature image must be JPG, PNG or WebP and no larger than 8 MB.");
+    const ext=foregroundFile.type==="image/jpeg"?"jpg":foregroundFile.type==="image/png"?"png":"webp";
+    const path="site/hero-feature/"+crypto.randomUUID()+"."+ext;
+    const {error}=await admin.storage.from("product-media").upload(path,foregroundFile,{contentType:foregroundFile.type,cacheControl:"3600",upsert:false});
+    if(error)throw new Error("Hero feature image upload failed.");
+    homepage.hero_foreground_image=path;
   }
   const {error:heroError}=await admin.from("site_settings").upsert({key:"homepage",value:homepage,updated_at:new Date().toISOString(),updated_by:user.id},{onConflict:"key"});
   if(heroError)throw new Error("Homepage image settings could not be saved.");
