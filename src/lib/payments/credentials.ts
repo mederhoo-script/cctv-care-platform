@@ -109,13 +109,17 @@ export async function saveGatewayConfig(provider: PaymentProvider, config: Gatew
 
 export async function paymentGatewayStatus() {
   const entries = await Promise.all(providers.map(async provider => {
-    const config = await getGatewayConfig(provider);
-    const complete = provider === "monnify"
-      ? Boolean(config.apiKey && config.secretKey && config.contractCode)
-      : provider === "paystack"
-        ? Boolean(config.secretKey)
-        : Boolean(config.secretKey && config.webhookSecret);
-    return { provider, enabled: config.enabled && complete, configured: complete, mode: config.mode };
+    try {
+      const config = await getGatewayConfig(provider);
+      const complete = provider === "monnify"
+        ? Boolean(config.apiKey && config.secretKey && config.contractCode)
+        : provider === "paystack"
+          ? Boolean(config.secretKey)
+          : Boolean(config.secretKey && config.webhookSecret);
+      return { provider, enabled: config.enabled && complete, configured: complete, mode: config.mode, error: null };
+    } catch {
+      return { provider, enabled: false, configured: false, mode: "test" as const, error: "Saved credentials cannot be decrypted. Check PAYMENT_CREDENTIALS_ENCRYPTION_KEY." };
+    }
   }));
   return entries;
 }
