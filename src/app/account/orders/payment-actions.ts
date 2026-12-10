@@ -168,8 +168,30 @@ export async function checkOrderPaymentStatus(formData: FormData): Promise<void>
     } else {
       outcome = "not-confirmed";
     }
-  } catch {
-    outcome = "check-pending";
+  } catch (error) {
+    // A Paystack 404 from the verify endpoint means this reference was not
+    // created there, so the customer can safely start a fresh attempt. Other
+    // errors remain pending because the provider may still have processed it.
+    if (attempt.provider === "paystack" && error instanceof PaymentProviderError && error.statusCode === 404) {
+      const { data: failed } = await admin.rpc("fail_payment_attempt", {
+        p_provider: attempt.provider,
+        p_provider_reference: attempt.provider_reference,
+      });
+      if (failed) outcome = "failed";
+      else {
+        const { data: refreshed } = await admin.from("orders")
+          .select("payment_status").eq("id", orderId).maybeSingle();
+        outcome = refreshed?.payment_status === "paid" ? "verified" : "not-confirmed";
+      }
+    } else {
+      console.error("[payment-verify] provider verification failed", {
+        provider: attempt.provider,
+        reference: attempt.provider_reference,
+        errorName: error instanceof Error ? error.name : "UnknownError",
+        message: error instanceof Error ? error.message.slice(0, 220) : "Unknown verification error",
+      });
+      outcome = "check-pending";
+    }
   }
 
   redirect(`/account/orders?payment=${outcome}`);
