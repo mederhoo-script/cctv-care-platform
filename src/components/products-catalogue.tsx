@@ -11,7 +11,7 @@ type Product = {
   slug: string;
   description: string;
   brand: string | null;
-  price: number | null;
+  price: number | null;\n  compare_at_price:number|null;
   currency: string;
   imageUrl: string | null;
   is_featured: boolean;
@@ -90,12 +90,12 @@ export function ProductsCatalogue({ products, categories, initialCategoryId = "a
                 <div className="product-image product-image-placeholder"><Camera size={38} /></div>
               )}
               <div className="product-card-body">
-                {product.is_featured && <span className="product-tag">Featured</span>}
+                {product.is_featured && <span className="product-tag">Featured</span>}{product.price!==null&&product.compare_at_price!==null&&product.compare_at_price>product.price&&<span className="sale-tag">Special price</span>}
                 {product.brand && <span className="note">{product.brand}</span>}
                 <h3><Link href={`/products/${product.slug}`}>{product.name}</Link></h3>
                 <p>{product.description}</p>
                 <div className="product-meta">
-                  <strong>{!showPrices ? "Contact us for pricing" : product.price === null ? "Request a quote" : money(product.price, product.currency)}</strong>
+                  <strong>{!showPrices ? "Contact us for pricing" : product.price === null ? "Request a quote" : <>{money(product.price, product.currency)}{product.compare_at_price!==null&&product.compare_at_price>product.price&&<del className="product-old-price">{money(product.compare_at_price,product.currency)}</del>}</>}</strong>
                   <span className="note">Check availability</span>
                 </div>
                 <div className="product-card-actions"><AddToCartButton compact product={{ id: product.id, slug: product.slug, name: product.name, price: product.price, currency: product.currency, imageUrl: product.imageUrl }} /><Link className="text-link" href={`/contact?product=${encodeURIComponent(product.name)}`}>Enquire ↗</Link></div>
