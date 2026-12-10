@@ -17,7 +17,7 @@ export async function startOrderPayment(formData: FormData): Promise<void> {
   const provider = String(formData.get("provider") || "") as PaymentProvider;
   if (!/^[0-9a-f-]{36}$/i.test(orderId)) redirect("/account/orders?payment=invalid");
   if (!["paystack", "flutterwave", "monnify"].includes(provider)) redirect("/account/orders?payment=provider");
-  if (!(await availablePaymentProviders()).includes(provider) redirect("/account/orders?payment=unavailable");
+  if (!(await availablePaymentProviders()).includes(provider)) redirect("/account/orders?payment=unavailable");
 
   const { db, user } = await requireUser();
   const { data: order } = await db.from("orders")
