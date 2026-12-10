@@ -110,15 +110,37 @@ export async function saveGatewayConfig(provider: PaymentProvider, config: Gatew
 export async function paymentGatewayStatus() {
   const entries = await Promise.all(providers.map(async provider => {
     try {
-      const config = await getGatewayConfig(provider);
+      const db = createAdminClient();
+      const { data, error } = await db.from("payment_gateway_credentials")
+        .select("encrypted_config,updated_at").eq("provider", provider).maybeSingle();
+      if (error) throw new Error("Could not read saved credentials from Supabase. Check migration 0020 and service-role access.");
+      const stored = data ? decrypt(data.encrypted_config) : null;
+      if (data && !stored) throw new Error("A saved credential record exists but cannot be decrypted. Check PAYMENT_CREDENTIALS_ENCRYPTION_KEY.");
+      const config = stored || envConfig(provider);
       const complete = provider === "monnify"
         ? Boolean(config.apiKey && config.secretKey && config.contractCode)
         : provider === "paystack"
           ? Boolean(config.secretKey)
           : Boolean(config.secretKey && config.webhookSecret);
-      return { provider, enabled: config.enabled && complete, configured: complete, mode: config.mode, error: null };
-    } catch {
-      return { provider, enabled: false, configured: false, mode: "test" as const, error: "Saved credentials cannot be decrypted. Check PAYMENT_CREDENTIALS_ENCRYPTION_KEY." };
+      return {
+        provider,
+        enabled: config.enabled && complete,
+        configured: complete,
+        mode: config.mode,
+        storage: stored ? "database" as const : complete ? "environment" as const : "missing" as const,
+        updatedAt: data?.updated_at || null,
+        error: null,
+      };
+    } catch (error) {
+      return {
+        provider,
+        enabled: false,
+        configured: false,
+        mode: "test" as const,
+        storage: "error" as const,
+        updatedAt: null,
+        error: error instanceof Error ? error.message : "Could not inspect saved gateway credentials.",
+      };
     }
   }));
   return entries;
