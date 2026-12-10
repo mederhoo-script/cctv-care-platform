@@ -17,7 +17,7 @@ export async function saveCategory(formData: FormData): Promise<void> {
   const is_active = formData.get("is_active") === "on";
   const image=formData.get("image");
   const imageFile=image instanceof File&&image.size>0?image:null;
-  if(imageFile&&(!["image/jpeg","image/png","image/webp"].includes(imageFile.type)||imageFile.size>8*1024*1024))throw new Error("Category images must be JPG, PNG or WebP and no larger than 8 MB.");
+  if(imageFile&&(!["image/jpeg","image/png","image/webp"].includes(imageFile.type)||imageFile.size>3*1024*1024))throw new Error("Category images must be JPG, PNG or WebP and no larger than 3 MB.");
 
   if (name.length < 2 || name.length > 100) throw new Error("Category name must be between 2 and 100 characters.");
   if (!slugPattern.test(slug) || slug.length > 120) throw new Error("Use a lowercase URL slug with letters, numbers and hyphens.");
