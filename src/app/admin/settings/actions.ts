@@ -102,11 +102,12 @@ export async function savePaymentGateway(form: FormData): Promise<void> {
   const mode = supplied("mode");
   if (mode !== "test" && mode !== "live") throw new Error("Choose test or live mode.");
 
-  if (provider === "paystack") {
+  const enabled = form.get("enabled") === "on";
+  if (enabled && provider === "paystack") {
     const expectedPrefix = mode === "test" ? "sk_test_" : "sk_live_";
     if (!secretKey.startsWith(expectedPrefix)) throw new Error(`The Paystack secret key does not match the selected ${mode} environment.`);
   }
-  if (provider === "flutterwave") {
+  if (enabled && provider === "flutterwave") {
     const matchesMode = mode === "test"
       ? secretKey.startsWith("FLWSECK_TEST-")
       : secretKey.startsWith("FLWSECK-") && !secretKey.startsWith("FLWSECK_TEST-");
@@ -118,15 +119,20 @@ export async function savePaymentGateway(form: FormData): Promise<void> {
     baseUrl = mode === "test" ? "https://sandbox.monnify.com" : "https://api.monnify.com";
   }
 
-  await saveGatewayConfig(provider, {
-    enabled: form.get("enabled") === "on",
+  try {
+    await saveGatewayConfig(provider, {
+    enabled,
     mode,
     secretKey,
     webhookSecret: provider === "monnify" ? secretKey : provider === "paystack" ? (webhookSecret || secretKey) : webhookSecret,
     apiKey,
     contractCode,
     baseUrl,
-  }, user.id);
+    }, user.id);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Gateway settings could not be saved.";
+    redirect("/admin/settings?gatewaySave=failed&gatewayMessage=" + encodeURIComponent(message));
+  }
 
   revalidatePath("/admin/settings");
   redirect("/admin/settings?saved=gateway-" + provider);
