@@ -93,7 +93,9 @@ export async function saveGatewayConfig(provider: PaymentProvider, config: Gatew
   if (!providers.includes(provider)) throw new Error("Unsupported payment gateway.");
   const required = provider === "monnify"
     ? Boolean(config.apiKey && config.secretKey && config.contractCode)
-    : Boolean(config.secretKey && config.webhookSecret);
+    : provider === "paystack"
+      ? Boolean(config.secretKey)
+      : Boolean(config.secretKey && config.webhookSecret);
   if (config.enabled && !required) throw new Error("Enter all required credentials before enabling this gateway.");
   const db = createAdminClient();
   const { error } = await db.from("payment_gateway_credentials").upsert({
@@ -110,7 +112,9 @@ export async function paymentGatewayStatus() {
     const config = await getGatewayConfig(provider);
     const complete = provider === "monnify"
       ? Boolean(config.apiKey && config.secretKey && config.contractCode)
-      : Boolean(config.secretKey && config.webhookSecret);
+      : provider === "paystack"
+        ? Boolean(config.secretKey)
+        : Boolean(config.secretKey && config.webhookSecret);
     return { provider, enabled: config.enabled && complete, configured: complete, mode: config.mode };
   }));
   return entries;
