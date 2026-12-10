@@ -20,6 +20,15 @@ export type PayableOrder = {
   total: number;
 };
 
+export class PaymentProviderError extends Error {
+  readonly definitive: boolean;
+  constructor(message: string, definitive = false) {
+    super(message);
+    this.name = "PaymentProviderError";
+    this.definitive = definitive;
+  }
+}
+
 export type VerifiedPayment = {
   success: boolean;
   reference: string;
@@ -71,7 +80,7 @@ async function responseJson(response: Response) {
     const providerMessage = [record.message, record.error, asRecord(record.data).message]
       .find((value): value is string => typeof value === "string" && value.trim().length > 0);
     const suffix = providerMessage ? `: ${providerMessage.slice(0, 240)}` : ` (HTTP ${response.status})`;
-    throw new Error(`Payment provider request failed${suffix}`);
+    throw new PaymentProviderError(`Payment provider request failed${suffix}`, response.status >= 400 && response.status < 500 && response.status !== 408 && response.status !== 429);
   }
   return record;
 }
@@ -112,7 +121,7 @@ export async function initializeProviderPayment(
     const authorizationUrl = asRecord(data.data).authorization_url;
     if (data.status !== true || typeof authorizationUrl !== "string" || !/^https:\/\//i.test(authorizationUrl)) {
       const message = typeof data.message === "string" ? data.message : "Paystack did not return a valid checkout link.";
-      throw new Error(message.slice(0, 240));
+      throw new PaymentProviderError(message.slice(0, 240), true);
     }
     return { authorizationUrl };
   }
