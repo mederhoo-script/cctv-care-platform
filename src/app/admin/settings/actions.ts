@@ -210,3 +210,19 @@ export async function saveVisualSettings(form:FormData):Promise<void>{
   revalidatePath("/","layout");revalidatePath("/admin/settings");
   redirect("/admin/settings?saved=visuals");
 }
+
+
+export async function removePromotion():Promise<void>{
+  const {user}=await requireAdmin();
+  const admin=createAdminClient();
+  const {data:row,error:readError}=await admin.from("site_settings").select("value").eq("key","promotion").maybeSingle();
+  if(readError)throw new Error("The saved promotion could not be loaded.");
+  const previous=row?.value&&typeof row.value==="object"?row.value as Record<string,unknown>:{};
+  const imagePath=typeof previous.image_path==="string"?previous.image_path:"";
+  const {error}=await admin.from("site_settings").upsert({key:"promotion",value:{enabled:false,title:"",message:"",cta_label:"",cta_url:"/products",starts_at:"",ends_at:"",image_path:""},updated_at:new Date().toISOString(),updated_by:user.id},{onConflict:"key"});
+  if(error)throw new Error("The promotion could not be removed.");
+  if(imagePath){const {error:storageError}=await admin.storage.from("product-media").remove([imagePath]);if(storageError)console.error("Promotion image cleanup failed",storageError.message);}
+  revalidatePath("/","layout");
+  revalidatePath("/admin/settings");
+  redirect("/admin/settings?saved=promotion-removed");
+}

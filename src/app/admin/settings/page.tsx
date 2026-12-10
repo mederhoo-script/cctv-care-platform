@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { requireAdmin } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { saveAdminSettings, savePaymentGateway, testPaymentGateway, saveVisualSettings } from "./actions";
+import { saveAdminSettings, savePaymentGateway, testPaymentGateway, saveVisualSettings, removePromotion } from "./actions";
 import { paymentGatewayStatus } from "@/lib/payments/credentials";
 
 export const metadata: Metadata = { title: "Settings | CCTV Care Admin" };
@@ -52,8 +52,8 @@ export default async function AdminSettingsPage({searchParams}:{searchParams:Pro
 <label className="admin-setting-field">Promotion image<input type="file" name="promo_image" accept="image/jpeg,image/png,image/webp"/><small className="note">JPG, PNG or WebP · max 3 MB · recommended 1200 × 600 px (2:1). Keep text out of the image.</small></label>
 <div className="admin-settings-two"><Field label="Button label" name="promo_cta_label" value={str(promotion.cta_label,"Explore offers")}/><Field label="Button destination" name="promo_cta_url" value={str(promotion.cta_url,"/products")}/></div>
 <div className="admin-settings-two"><Field label="Starts at (optional)" name="promo_starts_at" type="datetime-local" value={str(promotion.starts_at)}/><Field label="Ends at (optional)" name="promo_ends_at" type="datetime-local" value={str(promotion.ends_at)}/></div>
-<p className="note">Visitors can close the advert. It appears only while enabled and within the optional schedule.</p><button className="button" type="submit">Save images & promotions</button>
-</form></article>
+<p className="note">Visitors can close the advert. It appears only while enabled and within the optional schedule. The saved preview and remove control are shown below the save button.</p><button className="button" type="submit">Save images & promotions</button>
+</form>{(() => { const imagePath=str(promotion.image_path); const imageUrl=imagePath?admin.storage.from("product-media").getPublicUrl(imagePath).data.publicUrl:""; return <div className="admin-promo-preview"><h4>Saved promotion preview</h4>{promotion.title||promotion.message||imageUrl?<div className="admin-promo-preview-card">{imageUrl&&<img src={imageUrl} alt="" /> }<div><strong>{str(promotion.title,"Untitled promotion")}</strong><p>{str(promotion.message,"No promotion message saved.")}</p><span className="note">{bool(promotion.enabled,false)?"Enabled":"Disabled"} · {str(promotion.starts_at,"No start date")} → {str(promotion.ends_at,"No end date")}</span><p><a className="text-link" href={str(promotion.cta_url,"/products")} target="_blank" rel="noreferrer">{str(promotion.cta_label,"Explore offers")} ↗</a></p></div></div>:<p className="note">No promotion has been saved yet. Save one above to see its preview here.</p>}<form action={removePromotion}><button className="button danger" type="submit" disabled={!promotion.title&&!promotion.message&&!promotion.image_path}>Remove saved promotion</button></form><p className="note">Removing disables the pop-up and clears its saved text, dates, link and image.</p></div>; })()}</article>
       <article className="card admin-settings-card">
         <div className="admin-settings-card-heading"><span className="settings-icon">01</span><div><h2>Business profile</h2><p>Business identity and the contact details customers see.</p></div></div>
         <form action={saveAdminSettings} className="admin-settings-form"><input type="hidden" name="settingsKey" value="business"/>
