@@ -73,6 +73,7 @@ export async function createProduct(
       brand: parsed.data.brand || null,
       category_id: parsed.data.categoryId || null,
       price,
+      compare_at_price: compareAtPrice,
       specifications,
       features,
       compatibility_notes: parsed.data.compatibility_notes.trim()||null,

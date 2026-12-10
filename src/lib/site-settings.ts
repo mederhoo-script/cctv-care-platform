@@ -6,7 +6,7 @@ export type PublicBusinessSettings = {name:string;tagline:string;phone:string;wh
 export type PublicStorefrontSettings = {show_prices:boolean;allow_customer_registration:boolean};
 export type PublicSeoSettings = {title:string;description:string;keywords:string};
 export type PublicBrandSettings = {primary:string;secondary:string;background:string};
-export type PublicHomepageSettings = {eyebrow:string;title:string;description:string;primary_cta:string;secondary_cta:string;hero_background_url:string|null;hero_foreground_url:string|null;hero_background_image?:string;hero_foreground_image?:string;service_installation_url?:string|null;service_assessment_url?:string|null;service_support_url?:string|null};
+export type PublicHomepageSettings = {eyebrow:string;title:string;description:string;primary_cta:string;secondary_cta:string;hero_background_url:string|null;hero_foreground_url:string|null;hero_background_image?:string;hero_foreground_image?:string;service_installation_image?:string;service_assessment_image?:string;service_support_image?:string;service_installation_url?:string|null;service_assessment_url?:string|null;service_support_url?:string|null};
 export type PublicPromotionSettings = {enabled:boolean;title:string;message:string;image_url:string|null;cta_label:string;cta_url:string;starts_at:string;ends_at:string};
 
 async function readSetting(key:string):Promise<unknown>{

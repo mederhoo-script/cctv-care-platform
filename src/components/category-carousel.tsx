@@ -7,7 +7,7 @@ export function CategoryCarousel({categories}:{categories:Category[]}){
   const pauseUntil=useRef(0);
   useEffect(()=>{
     const node=viewport.current;
-    if(!node||categories.length<2)return;
+    if(!node||categories.length<2||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
     let frame=0;
     const tick=(time:number)=>{
       if(time>pauseUntil.current){
