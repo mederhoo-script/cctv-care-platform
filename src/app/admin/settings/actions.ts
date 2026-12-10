@@ -93,48 +93,50 @@ export async function savePaymentGateway(form: FormData): Promise<void> {
   const provider = textValue(form, "provider", 20) as PaymentProvider;
   if (!["paystack", "flutterwave", "monnify"].includes(provider)) throw new Error("Unsupported payment gateway.");
 
-  const current = await getGatewayConfig(provider);
-  const supplied = (key: string) => textValue(form, key, 500);
-  const secretKey = supplied("secret_key") || current.secretKey || "";
-  const webhookSecret = supplied("webhook_secret") || current.webhookSecret || "";
-  const apiKey = supplied("api_key") || current.apiKey || "";
-  const contractCode = supplied("contract_code") || current.contractCode || "";
-  const mode = supplied("mode");
-  if (mode !== "test" && mode !== "live") throw new Error("Choose test or live mode.");
-
-  const enabled = form.get("enabled") === "on";
-  if (enabled && provider === "paystack") {
-    const expectedPrefix = mode === "test" ? "sk_test_" : "sk_live_";
-    if (!secretKey.startsWith(expectedPrefix)) throw new Error(`The Paystack secret key does not match the selected ${mode} environment.`);
-  }
-  if (enabled && provider === "flutterwave") {
-    const matchesMode = mode === "test"
-      ? secretKey.startsWith("FLWSECK_TEST-")
-      : secretKey.startsWith("FLWSECK-") && !secretKey.startsWith("FLWSECK_TEST-");
-    if (!matchesMode) throw new Error(`The Flutterwave secret key does not match the selected ${mode} environment.`);
-  }
-
-  let baseUrl = current.baseUrl;
-  if (provider === "monnify") {
-    baseUrl = mode === "test" ? "https://sandbox.monnify.com" : "https://api.monnify.com";
-  }
-
+  let failure = "";
   try {
+    const current = await getGatewayConfig(provider);
+    const supplied = (key: string) => textValue(form, key, 500);
+    const secretKey = supplied("secret_key") || current.secretKey || "";
+    const webhookSecret = supplied("webhook_secret") || current.webhookSecret || "";
+    const apiKey = supplied("api_key") || current.apiKey || "";
+    const contractCode = supplied("contract_code") || current.contractCode || "";
+    const mode = supplied("mode");
+    if (mode !== "test" && mode !== "live") throw new Error("Choose test or live mode.");
+
+    const enabled = form.get("enabled") === "on";
+    if (enabled && provider === "paystack") {
+      const expectedPrefix = mode === "test" ? "sk_test_" : "sk_live_";
+      if (!secretKey.startsWith(expectedPrefix)) throw new Error(`The Paystack secret key does not match the selected ${mode} environment.`);
+    }
+    if (enabled && provider === "flutterwave") {
+      const matchesMode = mode === "test"
+        ? secretKey.startsWith("FLWSECK_TEST-")
+        : secretKey.startsWith("FLWSECK-") && !secretKey.startsWith("FLWSECK_TEST-");
+      if (!matchesMode) throw new Error(`The Flutterwave secret key does not match the selected ${mode} environment.`);
+    }
+
+    const baseUrl = provider === "monnify"
+      ? mode === "test" ? "https://sandbox.monnify.com" : "https://api.monnify.com"
+      : current.baseUrl;
+
     await saveGatewayConfig(provider, {
-    enabled,
-    mode,
-    secretKey,
-    webhookSecret: provider === "monnify" ? secretKey : provider === "paystack" ? (webhookSecret || secretKey) : webhookSecret,
-    apiKey,
-    contractCode,
-    baseUrl,
+      enabled,
+      mode,
+      secretKey,
+      webhookSecret: provider === "monnify" ? secretKey : provider === "paystack" ? (webhookSecret || secretKey) : webhookSecret,
+      apiKey,
+      contractCode,
+      baseUrl,
     }, user.id);
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Gateway settings could not be saved.";
-    redirect("/admin/settings?gatewaySave=failed&gatewayMessage=" + encodeURIComponent(message));
+    failure = error instanceof Error ? error.message : "Gateway settings could not be saved.";
   }
 
+  if (failure) redirect("/admin/settings?gatewaySave=failed&gatewayMessage=" + encodeURIComponent(failure));
   revalidatePath("/admin/settings");
+  revalidatePath("/checkout/complete");
+  revalidatePath("/account/orders");
   redirect("/admin/settings?saved=gateway-" + provider);
 }
 
