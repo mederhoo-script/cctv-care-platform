@@ -12,7 +12,7 @@ type ProductDetail = {
   slug: string;
   description: string;
   brand: string | null;
-  price: number | null;
+  price: number | null;\n  compare_at_price:number|null;
   currency: string;
   image_path: string | null;
   specifications: Record<string, string>;
@@ -26,7 +26,7 @@ async function getProduct(slug: string) {
   if (!db) return null;
   const { data } = await db
     .from("products")
-    .select("id,name,slug,description,brand,price,currency,image_path,specifications,features,compatibility_notes,warranty_text")
+    .select("id,name,slug,description,brand,price,compare_at_price,currency,image_path,specifications,features,compatibility_notes,warranty_text")
     .eq("slug", slug)
     .eq("status", "active")
     .maybeSingle();
@@ -72,7 +72,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
             <span className="eyebrow">{product.brand || "CCTV Care product"}</span>
             <h1>{product.name}</h1>
             <p>{product.description}</p>
-            <h2 className="product-detail-price">{!storefront.show_prices ? "Contact us for pricing" : product.price === null ? "Request a quote" : money(product.price, product.currency)}</h2>
+            <h2 className="product-detail-price">{!storefront.show_prices ? "Contact us for pricing" : product.price === null ? "Request a quote" : <>{money(product.price, product.currency)}{product.compare_at_price!==null&&product.compare_at_price>product.price&&<del className="product-old-price">{money(product.compare_at_price,product.currency)}</del>}</>}</h2>
             <p className="note">Please confirm current availability, compatibility and delivery with our team.</p>
             <div className="product-detail-actions"><AddToCartButton product={{ id: product.id, slug: product.slug, name: product.name, price: product.price, currency: product.currency, imageUrl }} /><Link className="button outline" href={`/contact?product=${encodeURIComponent(product.name)}`}>Enquire about this product</Link></div>
           </div>
