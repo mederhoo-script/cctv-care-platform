@@ -585,7 +585,7 @@ main {
 
 /* Image-led storefront category rail */
 .category-marquee{overflow:hidden;min-width:0;position:relative;padding:5px 0 14px}
-.category-marquee-track{display:flex;gap:16px;width:max-content;animation:category-drift 58s linear infinite}
+.category-marquee-track{display:flex;gap:0;width:max-content;animation:category-drift 58s linear infinite}.category-marquee-group{display:flex;gap:16px;flex:0 0 auto}
 .category-marquee:hover .category-marquee-track{animation-play-state:paused}
 .category-photo-card{position:relative;display:block;flex:0 0 265px;height:315px;overflow:hidden;border-radius:17px;background:#0b2b4c;box-shadow:0 12px 30px rgba(7,27,53,.12)}
 .category-photo-card img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .7s ease}
