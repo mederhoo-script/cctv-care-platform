@@ -18,7 +18,7 @@ const fallbackCategories = [
   ["Security accessories", "Mounting and supporting equipment.", "security-accessories", Shield],
 ] as const;
 
-type Category = { id: string; name: string; slug: string; description?: string | null };
+type Category = { id: string; name: string; slug: string; description?: string | null; image_path?:string|null };
 type ProductRow = {
   id: string; name: string; slug: string; description: string; brand: string | null;
   price: number | null; compare_at_price:number|null; currency: string; image_path: string | null;
@@ -41,7 +41,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
     const [productResult, categoryResult] = await Promise.all([
       db.from("products").select("id,name,slug,description,brand,price,compare_at_price,currency,image_path,is_featured,category_id")
         .eq("status", "active").order("is_featured", { ascending: false }).order("created_at", { ascending: false }),
-      db.from("categories").select("id,name,slug,description").eq("is_active", true).order("display_order", { ascending: true }),
+      db.from("categories").select("id,name,slug,description,image_path").eq("is_active", true).order("display_order", { ascending: true }),
     ]);
     products = (productResult.data ?? []) as ProductRow[];
     categories = (categoryResult.data ?? []) as Category[];
@@ -78,7 +78,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
               {categories.length > 0 ? categories.map((category, index) => {
                 const Icon = fallbackCategories[index % fallbackCategories.length][3];
                 return <Link className="card category-card-link" href={`/products?category=${encodeURIComponent(category.slug)}`} key={category.id}>
-                  <div className="ico"><Icon /></div><h3>{category.name}</h3>
+                  {category.image_path&&db?<img className="catalogue-category-image" src={db.storage.from("product-media").getPublicUrl(category.image_path).data.publicUrl} alt="" loading="lazy"/>:<div className="ico"><Icon /></div>}<h3>{category.name}</h3>
                   <p>{category.description || "Explore products in this category."}</p><span className="text-link">Browse category →</span>
                 </Link>;
               }) : fallbackCategories.map(([title, description, slug, Icon]) => (
