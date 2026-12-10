@@ -1,5 +1,5 @@
 # CCTV Care Platform
-
+ 
 A phase-structured Next.js + Supabase platform for CCTV Care, a Nigerian surveillance technology and distribution business.
 
 ## Project status
