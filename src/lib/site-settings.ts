@@ -6,7 +6,7 @@ export type PublicBusinessSettings = {name:string;tagline:string;phone:string;wh
 export type PublicStorefrontSettings = {show_prices:boolean;allow_customer_registration:boolean};
 export type PublicSeoSettings = {title:string;description:string;keywords:string};
 export type PublicBrandSettings = {primary:string;secondary:string;background:string};
-export type PublicHomepageSettings = {eyebrow:string;title:string;description:string;primary_cta:string;secondary_cta:string;hero_background_url:string|null;hero_foreground_url:string|null};
+export type PublicHomepageSettings = {eyebrow:string;title:string;description:string;primary_cta:string;secondary_cta:string;hero_background_url:string|null;hero_foreground_url:string|null;hero_background_image?:string;hero_foreground_image?:string};
 export type PublicPromotionSettings = {enabled:boolean;title:string;message:string;image_url:string|null;cta_label:string;cta_url:string;starts_at:string;ends_at:string};
 
 async function readSetting(key:string):Promise<unknown>{
@@ -34,7 +34,7 @@ export async function getPublicStorefrontSettings():Promise<PublicStorefrontSett
   return value?{...fallback,...value}:fallback;
 }
 export async function getPublicHomepageSettings():Promise<PublicHomepageSettings>{
-  const fallback:PublicHomepageSettings={eyebrow:"Surveillance technology & professional services",title:"Your Trusted Partner for Smarter Security Solutions",description:"From the right surveillance equipment to professional installation and ongoing support, CCTV Care helps homes and businesses make confident security decisions.",primary_cta:"Shop surveillance products",secondary_cta:"Request an assessment",hero_background_url:null};
+  const fallback:PublicHomepageSettings={eyebrow:"Surveillance technology & professional services",title:"Your Trusted Partner for Smarter Security Solutions",description:"From the right surveillance equipment to professional installation and ongoing support, CCTV Care helps homes and businesses make confident security decisions.",primary_cta:"Shop surveillance products",secondary_cta:"Request an assessment",hero_background_url:null,hero_foreground_url:null};
   const value=await readSetting("homepage") as Partial<PublicHomepageSettings>|null;
   const imagePath=typeof value?.hero_background_image==="string"?value.hero_background_image:"";
   const foregroundPath=typeof value?.hero_foreground_image==="string"?value.hero_foreground_image:"";
