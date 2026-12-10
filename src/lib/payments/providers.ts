@@ -66,10 +66,14 @@ function siteUrl() {
 
 async function responseJson(response: Response) {
   const data: unknown = await response.json().catch(() => null);
+  const record = asRecord(data);
   if (!response.ok || !data || typeof data !== "object") {
-    throw new Error("The payment provider could not process the request.");
+    const providerMessage = [record.message, record.error, asRecord(record.data).message]
+      .find((value): value is string => typeof value === "string" && value.trim().length > 0);
+    const suffix = providerMessage ? `: ${providerMessage.slice(0, 240)}` : ` (HTTP ${response.status})`;
+    throw new Error(`Payment provider request failed${suffix}`);
   }
-  return data as Record<string, unknown>;
+  return record;
 }
 
 export async function initializeProviderPayment(
@@ -106,8 +110,9 @@ export async function initializeProviderPayment(
     });
     const data = await responseJson(response);
     const authorizationUrl = asRecord(data.data).authorization_url;
-    if (data.status !== true || typeof authorizationUrl !== "string") {
-      throw new Error("Paystack did not return a checkout link.");
+    if (data.status !== true || typeof authorizationUrl !== "string" || !/^https:\/\//i.test(authorizationUrl)) {
+      const message = typeof data.message === "string" ? data.message : "Paystack did not return a valid checkout link.";
+      throw new Error(message.slice(0, 240));
     }
     return { authorizationUrl };
   }
@@ -136,8 +141,9 @@ export async function initializeProviderPayment(
     });
     const data = await responseJson(response);
     const authorizationUrl = asRecord(data.data).link;
-    if (data.status !== "success" || typeof authorizationUrl !== "string") {
-      throw new Error("Flutterwave did not return a checkout link.");
+    if (data.status !== "success" || typeof authorizationUrl !== "string" || !/^https:\/\//i.test(authorizationUrl)) {
+      const message = typeof data.message === "string" ? data.message : "Flutterwave did not return a valid checkout link.";
+      throw new Error(message.slice(0, 240));
     }
     return { authorizationUrl };
   }
@@ -174,8 +180,9 @@ export async function initializeProviderPayment(
   });
   const initialized = await responseJson(initResponse);
   const authorizationUrl = asRecord(initialized.responseBody).checkoutUrl;
-  if (initialized.requestSuccessful !== true || typeof authorizationUrl !== "string") {
-    throw new Error("Monnify did not return a checkout link.");
+  if (initialized.requestSuccessful !== true || typeof authorizationUrl !== "string" || !/^https:\/\//i.test(authorizationUrl)) {
+    const message = typeof initialized.responseMessage === "string" ? initialized.responseMessage : "Monnify did not return a valid checkout link.";
+    throw new Error(message.slice(0, 240));
   }
   return { authorizationUrl };
 }
