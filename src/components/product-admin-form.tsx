@@ -44,8 +44,12 @@ export function ProductAdminForm({ categories }: { categories: CategoryOption[] 
       </div>
       <div className="admin-form-row">
         <div className="field">
-          <label htmlFor="product-price">Price (NGN)</label>
+          <label htmlFor="product-price">Selling price (NGN)</label>
           <input id="product-price" name="price" type="number" min="0" step="0.01" placeholder="Leave blank for quote" />
+        </div>
+        <div className="field">
+          <label htmlFor="product-compare-price">Old price / crossed-out price (optional)</label>
+          <input id="product-compare-price" name="compare_at_price" type="number" min="0" step="0.01" placeholder="Must be higher than selling price" />
         </div>
         <div className="field">
           <label htmlFor="product-stock">Opening stock</label>
