@@ -162,7 +162,8 @@ export async function saveVisualSettings(form:FormData):Promise<void>{
   const {data:homepageRow}=await admin.from("site_settings").select("value").eq("key","homepage").maybeSingle();
   const homepage={...(homepageRow?.value&&typeof homepageRow.value==="object"?homepageRow.value as Record<string,unknown>:{})};
   const heroFile=form.get("hero_image");
-  const totalUploadSize=[heroFile,form.get("hero_foreground_image"),form.get("promo_image")].reduce((total,file)=>total+(file instanceof File?file.size:0),0);
+  const serviceFiles=[["service_installation_image","site/services/installation/"],["service_assessment_image","site/services/assessment/"],["service_support_image","site/services/support/"]] as const;
+  const totalUploadSize=[heroFile,form.get("hero_foreground_image"),form.get("promo_image"),...serviceFiles.map(([field])=>form.get(field))].reduce((total,file)=>total+(file instanceof File?file.size:0),0);
   if(totalUploadSize>3*1024*1024)throw new Error("Keep the combined image upload size below 3 MB per save. Compress images before uploading.");
   const foregroundFile=form.get("hero_foreground_image");
   if(heroFile instanceof File&&heroFile.size>0){
@@ -181,6 +182,7 @@ export async function saveVisualSettings(form:FormData):Promise<void>{
     if(error)throw new Error("Hero feature image upload failed.");
     homepage.hero_foreground_image=path;
   }
+  for(const [field,prefix] of serviceFiles){const file=form.get(field);if(file instanceof File&&file.size>0){if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>3*1024*1024)throw new Error("Service images must be JPG, PNG or WebP and no larger than 3 MB each.");const ext=file.type==="image/jpeg"?"jpg":file.type==="image/png"?"png":"webp";const path=prefix+crypto.randomUUID()+"."+ext;const {error}=await admin.storage.from("product-media").upload(path,file,{contentType:file.type,cacheControl:"3600",upsert:false});if(error)throw new Error("A service category image could not be uploaded.");homepage[field.replace("_image","")]=path;}}
   const {error:heroError}=await admin.from("site_settings").upsert({key:"homepage",value:homepage,updated_at:new Date().toISOString(),updated_by:user.id},{onConflict:"key"});
   if(heroError)throw new Error("Homepage image settings could not be saved.");
   const {data:promoRow}=await admin.from("site_settings").select("value").eq("key","promotion").maybeSingle();

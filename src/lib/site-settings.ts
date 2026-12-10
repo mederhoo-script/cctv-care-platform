@@ -6,7 +6,7 @@ export type PublicBusinessSettings = {name:string;tagline:string;phone:string;wh
 export type PublicStorefrontSettings = {show_prices:boolean;allow_customer_registration:boolean};
 export type PublicSeoSettings = {title:string;description:string;keywords:string};
 export type PublicBrandSettings = {primary:string;secondary:string;background:string};
-export type PublicHomepageSettings = {eyebrow:string;title:string;description:string;primary_cta:string;secondary_cta:string;hero_background_url:string|null;hero_foreground_url:string|null;hero_background_image?:string;hero_foreground_image?:string};
+export type PublicHomepageSettings = {eyebrow:string;title:string;description:string;primary_cta:string;secondary_cta:string;hero_background_url:string|null;hero_foreground_url:string|null;hero_background_image?:string;hero_foreground_image?:string;service_installation_url?:string|null;service_assessment_url?:string|null;service_support_url?:string|null};
 export type PublicPromotionSettings = {enabled:boolean;title:string;message:string;image_url:string|null;cta_label:string;cta_url:string;starts_at:string;ends_at:string};
 
 async function readSetting(key:string):Promise<unknown>{
@@ -38,10 +38,12 @@ export async function getPublicHomepageSettings():Promise<PublicHomepageSettings
   const value=await readSetting("homepage") as Partial<PublicHomepageSettings>|null;
   const imagePath=typeof value?.hero_background_image==="string"?value.hero_background_image:"";
   const foregroundPath=typeof value?.hero_foreground_image==="string"?value.hero_foreground_image:"";
+  const servicePaths={service_installation_url:typeof value?.service_installation_image==="string"?value.service_installation_image:"",service_assessment_url:typeof value?.service_assessment_image==="string"?value.service_assessment_image:"",service_support_url:typeof value?.service_support_image==="string"?value.service_support_image:""};
   const db=await createClient();
   const imageUrl=imagePath&&db?db.storage.from("product-media").getPublicUrl(imagePath).data.publicUrl:null;
   const foregroundUrl=foregroundPath&&db?db.storage.from("product-media").getPublicUrl(foregroundPath).data.publicUrl:null;
-  return {...fallback,...value,hero_background_url:imageUrl,hero_foreground_url:foregroundUrl};
+  const serviceUrls=Object.fromEntries(Object.entries(servicePaths).map(([key,path])=>[key,path&&db?db.storage.from("product-media").getPublicUrl(path).data.publicUrl:null]));
+  return {...fallback,...value,...serviceUrls,hero_background_url:imageUrl,hero_foreground_url:foregroundUrl};
 }
 export async function getPublicPromotionSettings():Promise<PublicPromotionSettings|null>{
   const value=await readSetting("promotion") as (Partial<PublicPromotionSettings>&{image_path?:string})|null;
