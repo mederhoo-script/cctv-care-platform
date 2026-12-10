@@ -74,6 +74,6 @@ export async function placeOrder(_previous: CheckoutState, formData: FormData): 
           : "We could not place your order. Please review your cart and try again." };
   }
 
-  await sendOrderEmail(data[0].order_id, "order_confirmed");
+  try { await sendOrderEmail(data[0].order_id, "order_confirmed"); } catch { /* Email delivery must not block order checkout. */ }
   redirect(`/checkout/complete?order=${encodeURIComponent(data[0].order_number)}`);
 }
