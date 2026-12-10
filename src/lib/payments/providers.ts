@@ -108,7 +108,13 @@ export async function initializeProviderPayment(
   const callback = `${siteUrl()}/payments/${provider}/callback`;
   const amount = Number(order.total);
   if (!Number.isFinite(amount) || amount <= 0) throw new PaymentProviderError("Invalid order total.", true);
-  const config = await getGatewayConfig(provider);
+  let config;
+  try {
+    config = await getGatewayConfig(provider);
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : "Saved gateway credentials could not be read.";
+    throw new PaymentProviderError(detail.slice(0, 220), true);
+  }
   if (!config.enabled) throw new PaymentProviderError("This payment gateway is not enabled or is missing credentials.", true);
 
   if (provider === "paystack") {
