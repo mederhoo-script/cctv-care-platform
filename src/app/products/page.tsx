@@ -21,7 +21,7 @@ const fallbackCategories = [
 type Category = { id: string; name: string; slug: string; description?: string | null };
 type ProductRow = {
   id: string; name: string; slug: string; description: string; brand: string | null;
-  price: number | null; currency: string; image_path: string | null;
+  price: number | null; compare_at_price:number|null; currency: string; image_path: string | null;
   is_featured: boolean; category_id: string | null;
 };
 
@@ -39,7 +39,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
       canManageProducts = profile?.role === "admin" || profile?.role === "staff";
     }
     const [productResult, categoryResult] = await Promise.all([
-      db.from("products").select("id,name,slug,description,brand,price,currency,image_path,is_featured,category_id")
+      db.from("products").select("id,name,slug,description,brand,price,compare_at_price,currency,image_path,is_featured,category_id")
         .eq("status", "active").order("is_featured", { ascending: false }).order("created_at", { ascending: false }),
       db.from("categories").select("id,name,slug,description").eq("is_active", true).order("display_order", { ascending: true }),
     ]);
