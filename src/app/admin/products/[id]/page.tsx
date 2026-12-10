@@ -63,6 +63,10 @@ export default async function EditProductPage({
             <input id="edit-price" name="price" type="number" min="0" step="0.01" defaultValue={product.price ?? ""} placeholder="Leave blank for quote" />
           </div>
           <div className="field">
+            <label htmlFor="edit-compare-price">Old price / crossed-out price (optional)</label>
+            <input id="edit-compare-price" name="compare_at_price" type="number" min="0" step="0.01" defaultValue={product.compare_at_price ?? ""} placeholder="Must be higher than selling price" />
+          </div>
+          <div className="field">
             <label htmlFor="edit-stock">Available stock</label>
             <input id="edit-stock" name="stock" type="number" min="0" step="1" defaultValue={stockQuantity} required />
             <p className="note">This quantity is managed privately and is not shown to public visitors.</p>
