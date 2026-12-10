@@ -122,7 +122,7 @@ export async function savePaymentGateway(form: FormData): Promise<void> {
     enabled: form.get("enabled") === "on",
     mode,
     secretKey,
-    webhookSecret: provider === "monnify" || provider === "paystack" ? secretKey === (supplied("secret_key") || "") ? secretKey : (webhookSecret || secretKey) : webhookSecret,
+    webhookSecret: provider === "monnify" ? secretKey : provider === "paystack" ? (webhookSecret || secretKey) : webhookSecret,
     apiKey,
     contractCode,
     baseUrl,
