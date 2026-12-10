@@ -3,7 +3,7 @@ import {useEffect,useState} from "react";
 import Link from "next/link";
 import {ShoppingCart,X} from "lucide-react";
 import {useCart} from "@/components/cart/cart-provider";
-import type {PublicPromotionSettings} from "@/lib/site-settings";
+type PublicPromotionSettings={enabled:boolean;title:string;message:string;image_url:string|null;cta_label:string;cta_url:string;starts_at:string;ends_at:string};
 export function StorefrontOverlays({promotion}:{promotion:PublicPromotionSettings|null}){
   const {itemCount}=useCart();
   const [showPromo,setShowPromo]=useState(false);
