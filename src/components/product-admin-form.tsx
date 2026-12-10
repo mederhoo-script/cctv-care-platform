@@ -35,7 +35,7 @@ export function ProductAdminForm({ categories }: { categories: CategoryOption[] 
         </select>
       </div>
       <div className="field">
-        <label htmlFor="product-image">Product image <span className="note">JPG, PNG or WebP; max 10 MB · recommended 1000 × 1000 px square</span></label>
+        <label htmlFor="product-image">Product image <span className="note">JPG, PNG or WebP; max 3 MB · recommended 1000 × 1000 px square</span></label>
         <input id="product-image" name="image" type="file" accept="image/jpeg,image/png,image/webp" />
       </div>
       <div className="field">
