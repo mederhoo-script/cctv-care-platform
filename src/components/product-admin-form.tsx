@@ -42,7 +42,7 @@ export function ProductAdminForm({ categories }: { categories: CategoryOption[] 
         <label htmlFor="product-description">Description</label>
         <textarea id="product-description" name="description" rows={4} maxLength={5000} />
       </div>
-      <div className="field"><label htmlFor="product-specifications">Technical specifications (JSON)</label><textarea id="product-specifications" name="specifications" rows={5} placeholder={'{"Resolution":"4MP","Lens":"2.8mm","Night vision":"30m"}'}/><small className="note">Enter key/value pairs as valid JSON, for example {"{\\"Resolution\\":\\"4MP\\",\\"Lens\\":\\"2.8mm\\"}"}.</small></div>
+      <div className="field"><label htmlFor="product-specifications">Technical specifications (JSON)</label><textarea id="product-specifications" name="specifications" rows={5} placeholder={'{"Resolution":"4MP","Lens":"2.8mm","Night vision":"30m"}'}/><small className="note">Enter key/value pairs as valid JSON, for example <code>{"{\\"Resolution\\":\\"4MP\\",\\"Lens\\":\\"2.8mm\\"}"}</code>.</small></div>
       <div className="field"><label htmlFor="product-features">Key features (one per line)</label><textarea id="product-features" name="features" rows={4} placeholder={"Colour night vision\nMotion detection\nMobile app viewing"}/></div>
       <div className="field"><label htmlFor="product-compatibility">Compatibility notes</label><textarea id="product-compatibility" name="compatibility_notes" rows={2}/></div>
       <div className="field"><label htmlFor="product-warranty">Warranty information</label><input id="product-warranty" name="warranty_text" maxLength={500}/></div>
