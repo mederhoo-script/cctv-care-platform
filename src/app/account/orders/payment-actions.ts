@@ -172,7 +172,10 @@ export async function checkOrderPaymentStatus(formData: FormData): Promise<void>
     // A Paystack 404 from the verify endpoint means this reference was not
     // created there, so the customer can safely start a fresh attempt. Other
     // errors remain pending because the provider may still have processed it.
-    if (attempt.provider === "paystack" && error instanceof PaymentProviderError && error.statusCode === 404) {
+    const paystackReferenceMissing = attempt.provider === "paystack"
+      && error instanceof PaymentProviderError
+      && (error.statusCode === 404 || /transaction reference not found|reference not found/i.test(error.message));
+    if (paystackReferenceMissing) {
       const { data: failed } = await admin.rpc("fail_payment_attempt", {
         p_provider: attempt.provider,
         p_provider_reference: attempt.provider_reference,
