@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { requireAdmin } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { saveAdminSettings, savePaymentGateway, testPaymentGateway } from "./actions";
+import { saveAdminSettings, savePaymentGateway, testPaymentGateway, saveVisualSettings } from "./actions";
 import { paymentGatewayStatus } from "@/lib/payments/credentials";
 
 export const metadata: Metadata = { title: "Settings | CCTV Care Admin" };
@@ -21,13 +21,14 @@ export default async function AdminSettingsPage({searchParams}:{searchParams:Pro
   await requireAdmin();
   const query = await searchParams;
   const admin = createAdminClient();
-  const {data, error} = await admin.from("site_settings").select("key,value").in("key", ["business","brand","storefront","seo","homepage","payments"]);
+  const {data, error} = await admin.from("site_settings").select("key,value").in("key", ["business","brand","storefront","seo","homepage","payments","promotion"]);
   const settings = Object.fromEntries((data || []).map(row => [row.key, record(row.value)]));
   const business = settings.business || {};
   const brand = settings.brand || {};
   const storefront = settings.storefront || {};
   const homepage = settings.homepage || {};
   const seo = settings.seo || {};
+  const promotion = settings.promotion || {};
   const {availablePaymentProviders, configuredDefaultPaymentProvider} = await import("@/lib/payments/providers");
   const providers = await availablePaymentProviders();
   const gatewayStatuses = await paymentGatewayStatus();
@@ -40,7 +41,19 @@ export default async function AdminSettingsPage({searchParams}:{searchParams:Pro
     {query.gatewayTest?.startsWith("success-") && <p className="form-success" role="status">{query.gatewayTest.replace("success-","")} connection test passed.</p>}
     {query.gatewayTest?.startsWith("failed-") && <p className="form-error" role="alert">{query.gatewayTest.replace("failed-","")} connection test failed: {query.gatewayTestMessage || "Check the saved credentials and selected environment."}</p>}
     {error && <p className="form-error">Settings could not be loaded. Apply migrations 0018–0020 and refresh.</p>}
-    <div className="admin-settings-grid">
+    <div className="admin-settings-grid"><article className="card admin-settings-card admin-visual-settings">
+<div className="admin-settings-card-heading"><span className="settings-icon">09</span><div><h2>Storefront images & festival promotions</h2><p>Manage the homepage background and seasonal campaign pop-up.</p></div></div>
+<form action={saveVisualSettings} className="admin-settings-form" encType="multipart/form-data">
+<h3>Hero background image</h3><label className="admin-setting-field">Upload hero background<input type="file" name="hero_image" accept="image/jpeg,image/png,image/webp"/><small className="note">JPG, PNG or WebP · max 8 MB · recommended 1920 × 900 px (wide landscape). Choose a sharp property/security installation photo with open space behind the text.</small></label>
+<div className="admin-settings-divider"/><h3>Festival / seasonal promotion pop-up</h3>
+<label className="admin-setting-toggle"><input type="checkbox" name="promo_enabled" defaultChecked={bool(promotion.enabled,false)}/><span>Enable promotional pop-up</span></label>
+<Field label="Promotion title" name="promo_title" value={str(promotion.title)} placeholder="Good Friday Security Offer"/>
+<label className="admin-setting-field">Promotion message<textarea name="promo_message" rows={3} defaultValue={str(promotion.message)} placeholder="A short seasonal message"/></label>
+<label className="admin-setting-field">Promotion image<input type="file" name="promo_image" accept="image/jpeg,image/png,image/webp"/><small className="note">JPG, PNG or WebP · max 8 MB · recommended 1200 × 600 px (2:1). Keep text out of the image.</small></label>
+<div className="admin-settings-two"><Field label="Button label" name="promo_cta_label" value={str(promotion.cta_label,"Explore offers")}/><Field label="Button destination" name="promo_cta_url" value={str(promotion.cta_url,"/products")}/></div>
+<div className="admin-settings-two"><Field label="Starts at (optional)" name="promo_starts_at" type="datetime-local" value={str(promotion.starts_at)}/><Field label="Ends at (optional)" name="promo_ends_at" type="datetime-local" value={str(promotion.ends_at)}/></div>
+<p className="note">Visitors can close the advert. It appears only while enabled and within the optional schedule.</p><button className="button" type="submit">Save images & promotions</button>
+</form></article>
       <article className="card admin-settings-card">
         <div className="admin-settings-card-heading"><span className="settings-icon">01</span><div><h2>Business profile</h2><p>Business identity and the contact details customers see.</p></div></div>
         <form action={saveAdminSettings} className="admin-settings-form"><input type="hidden" name="settingsKey" value="business"/>
