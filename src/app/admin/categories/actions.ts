@@ -15,6 +15,9 @@ export async function saveCategory(formData: FormData): Promise<void> {
   const rawOrder = String(formData.get("display_order") || "0").trim();
   const display_order = Number(rawOrder);
   const is_active = formData.get("is_active") === "on";
+  const image=formData.get("image");
+  const imageFile=image instanceof File&&image.size>0?image:null;
+  if(imageFile&&(!["image/jpeg","image/png","image/webp"].includes(imageFile.type)||imageFile.size>8*1024*1024))throw new Error("Category images must be JPG, PNG or WebP and no larger than 8 MB.");
 
   if (name.length < 2 || name.length > 100) throw new Error("Category name must be between 2 and 100 characters.");
   if (!slugPattern.test(slug) || slug.length > 120) throw new Error("Use a lowercase URL slug with letters, numbers and hyphens.");
@@ -23,13 +26,21 @@ export async function saveCategory(formData: FormData): Promise<void> {
   }
 
   const admin = createAdminClient();
-  const values = { name, slug, description, display_order, is_active };
+  let image_path: string | undefined;
+  if(imageFile){
+    const ext=imageFile.type==="image/jpeg"?"jpg":imageFile.type==="image/png"?"png":"webp";
+    image_path="categories/"+(id||crypto.randomUUID())+"/"+crypto.randomUUID()+"."+ext;
+    const {error:uploadError}=await admin.storage.from("product-media").upload(image_path,imageFile,{contentType:imageFile.type,cacheControl:"3600",upsert:false});
+    if(uploadError)throw new Error("Category image upload failed. Check product-media storage policies.");
+  }
+  const values = { name, slug, description, display_order, is_active,...(image_path?{image_path}:{}) };
   const result = id
     ? await admin.from("categories").update(values).eq("id", id)
     : await admin.from("categories").insert(values);
   if (result.error) throw new Error(result.error.code === "23505" ? "That category slug is already in use." : "The category could not be saved.");
   revalidatePath("/admin/categories");
   revalidatePath("/products");
+  revalidatePath("/");
 }
 
 export async function deleteCategory(formData: FormData): Promise<void> {
