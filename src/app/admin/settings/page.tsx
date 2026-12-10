@@ -17,7 +17,7 @@ function Toggle({label,name,checked}:{label:string;name:string;checked:boolean})
   return <label className="admin-setting-toggle"><input type="checkbox" name={name} defaultChecked={checked}/><span>{label}</span></label>;
 }
 
-export default async function AdminSettingsPage({searchParams}:{searchParams:Promise<{saved?:string;gatewayTest?:string}>}) {
+export default async function AdminSettingsPage({searchParams}:{searchParams:Promise<{saved?:string;gatewayTest?:string;gatewaySave?:string;gatewayMessage?:string}>}) {
   await requireAdmin();
   const query = await searchParams;
   const admin = createAdminClient();
@@ -36,6 +36,7 @@ export default async function AdminSettingsPage({searchParams}:{searchParams:Pro
   return <section className="section admin-settings-page"><div className="container">
     <div className="admin-heading"><div><span className="eyebrow">CCTV Care control centre</span><h1>Platform settings</h1><p className="note">Manage the public business details and storefront preferences from one place. Changes are saved to the platform settings store.</p></div><a className="button outline" href="/" target="_blank" rel="noreferrer">Preview website ↗</a></div>
     {query.saved && <p className="form-success" role="status">Your {query.saved} settings have been saved.</p>}
+    {query.gatewaySave === "failed" && <p className="form-error" role="alert">{query.gatewayMessage || "Gateway settings could not be saved. Check the encryption key and apply migration 0020."}</p>}
     {query.gatewayTest?.startsWith("success-") && <p className="form-success" role="status">{query.gatewayTest.replace("success-","")} connection test passed.</p>}
     {query.gatewayTest?.startsWith("failed-") && <p className="form-error" role="status">{query.gatewayTest.replace("failed-","")} connection test failed. Check the saved credentials and environment.</p>}
     {error && <p className="form-error">Settings could not be loaded. Apply migration 0018 and refresh.</p>}
@@ -102,6 +103,14 @@ export default async function AdminSettingsPage({searchParams}:{searchParams:Pro
         </form>
         <div className="admin-provider-list">
           {gatewayStatuses.map(status => <div className="admin-provider-row" key={status.provider}><div><strong>{status.provider[0].toUpperCase()+status.provider.slice(1)}</strong><small>{status.configured ? `Credentials saved · ${status.mode.toUpperCase()} mode` : "Credentials incomplete"}</small></div><span className={status.enabled?"status-pill status-active":"status-pill"}>{status.enabled?"Enabled":"Disabled"}</span></div>)}
+        </div>
+        <div className="admin-provider-list">
+          <div className="admin-provider-row"><div><strong>Credential encryption</strong><small>PAYMENT_CREDENTIALS_ENCRYPTION_KEY</small></div><span className={process.env.PAYMENT_CREDENTIALS_ENCRYPTION_KEY ? "status-pill status-active" : "status-pill"}>{process.env.PAYMENT_CREDENTIALS_ENCRYPTION_KEY ? "Configured" : "Missing in hosting environment"}</span></div>
+        </div>
+        <div className="admin-payment-webhooks">
+          <h3>Provider webhook URLs</h3>
+          <p className="note">Copy the matching webhook URL into each provider dashboard. Keep the callback URL registered as well.</p>
+          {(["paystack","flutterwave","monnify"] as const).map(provider => <div className="admin-provider-row" key={provider}><div><strong>{provider[0].toUpperCase()+provider.slice(1)}</strong><small>Webhook: {process.env.NEXT_PUBLIC_SITE_URL ? process.env.NEXT_PUBLIC_SITE_URL.replace(/\\/$/,"") : "Set NEXT_PUBLIC_SITE_URL"}/api/webhooks/{provider}</small><small>Callback: {process.env.NEXT_PUBLIC_SITE_URL ? process.env.NEXT_PUBLIC_SITE_URL.replace(/\\/$/,"") : "Set NEXT_PUBLIC_SITE_URL"}/payments/{provider}/callback</small></div></div>)}
         </div>
         <div className="admin-payment-gateway-forms">
           <h3>Gateway credentials</h3>
