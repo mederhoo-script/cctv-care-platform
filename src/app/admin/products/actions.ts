@@ -43,8 +43,8 @@ export async function createProduct(
 
   const image = formData.get("image");
   const imageFile = image instanceof File && image.size > 0 ? image : null;
-  if (imageFile && (!["image/jpeg", "image/png", "image/webp"].includes(imageFile.type) || imageFile.size > 10 * 1024 * 1024)) {
-    return { status: "error", message: "Product images must be JPG, PNG or WebP and no larger than 10 MB." };
+  if (imageFile && (!["image/jpeg", "image/png", "image/webp"].includes(imageFile.type) || imageFile.size > 3 * 1024 * 1024)) {
+    return { status: "error", message: "Product images must be JPG, PNG or WebP and no larger than 3 MB." };
   }
 
   const { db } = await requireAdmin();
