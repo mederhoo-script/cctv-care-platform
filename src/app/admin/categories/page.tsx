@@ -39,7 +39,7 @@ export default async function AdminCategoriesPage() {
         <h2>Existing categories</h2>
         {error ? <p className="form-error">Categories could not be loaded.</p> : !categories?.length ? <p className="note">No categories yet.</p> :
           <div className="admin-category-list">{categories.map(category => <article className="admin-category-item" key={category.id}>
-            <form action={saveCategory} className="admin-settings-form">
+            <form action={saveCategory} className="admin-settings-form" encType="multipart/form-data">
               <CategoryFields category={{...category,description:category.description || ""}} />
               <div className="admin-category-actions"><button className="button outline" type="submit">Save changes</button></div>
             </form>
