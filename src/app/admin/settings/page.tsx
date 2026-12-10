@@ -102,7 +102,7 @@ export default async function AdminSettingsPage({searchParams}:{searchParams:Pro
           <button className="button" type="submit" disabled={!providers.length}>Save default gateway</button>
         </form>
         <div className="admin-provider-list">
-          {gatewayStatuses.map(status => <div className="admin-provider-row" key={status.provider}><div><strong>{status.provider[0].toUpperCase()+status.provider.slice(1)}</strong><small>{status.configured ? `Credentials saved · ${status.mode.toUpperCase()} mode` : "Credentials incomplete"}</small></div><span className={status.enabled?"status-pill status-active":"status-pill"}>{status.enabled?"Enabled":"Disabled"}</span></div>)}
+          {gatewayStatuses.map(status => <div className="admin-provider-row" key={status.provider}><div><strong>{status.provider[0].toUpperCase()+status.provider.slice(1)}</strong><small>{status.error || (status.configured ? `Credentials saved · ${status.mode.toUpperCase()} mode` : "Credentials incomplete")}</small></div><span className={status.enabled?"status-pill status-active":"status-pill"}>{status.enabled?"Enabled":"Disabled"}</span></div>)}
         </div>
         <div className="admin-provider-list">
           <div className="admin-provider-row"><div><strong>Credential encryption</strong><small>PAYMENT_CREDENTIALS_ENCRYPTION_KEY</small></div><span className={process.env.PAYMENT_CREDENTIALS_ENCRYPTION_KEY ? "status-pill status-active" : "status-pill"}>{process.env.PAYMENT_CREDENTIALS_ENCRYPTION_KEY ? "Configured" : "Missing in hosting environment"}</span></div>
