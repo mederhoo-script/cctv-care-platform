@@ -145,12 +145,12 @@ export async function testPaymentGateway(form: FormData): Promise<void> {
   await requireAdmin();
   const provider = textValue(form, "provider", 20) as PaymentProvider;
   if (!["paystack", "flutterwave", "monnify"].includes(provider)) throw new Error("Unsupported payment gateway.");
-  let success = false;
+  let failure = "";
   try {
     await testPaymentGatewayConnection(provider);
-    success = true;
-  } catch {
-    success = false;
+  } catch (error) {
+    failure = error instanceof Error ? error.message : "The provider connection test failed.";
   }
-  redirect("/admin/settings?gatewayTest=" + (success ? "success-" : "failed-") + provider);
+  if (failure) redirect("/admin/settings?gatewayTest=failed-" + provider + "&gatewayTestMessage=" + encodeURIComponent(failure));
+  redirect("/admin/settings?gatewayTest=success-" + provider);
 }
