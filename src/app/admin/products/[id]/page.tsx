@@ -19,7 +19,7 @@ export default async function EditProductPage({
 
   const { db } = await requireAdmin();
   const [{ data: product }, { data: categories }, { data: variants }] = await Promise.all([
-    db.from("products").select("id,name,slug,description,brand,category_id,price,compare_at_price,status").eq("id", id).maybeSingle(),
+    db.from("products").select("id,name,slug,description,brand,category_id,price,compare_at_price,image_path,status").eq("id", id).maybeSingle(),
     db.from("categories").select("id,name").eq("is_active", true).order("display_order"),
     db.from("product_variants").select("stock_quantity").eq("product_id", id),
   ]);
@@ -33,7 +33,7 @@ export default async function EditProductPage({
         <span className="eyebrow">CCTV Care administration</span>
         <h1>Edit product</h1>
         {query.notice && <p className="note" role="status">{query.notice}</p>}
-        <form className="formbox admin-product-form" action={updateProduct}>
+        <form className="formbox admin-product-form" action={updateProduct} encType="multipart/form-data">
           <input type="hidden" name="id" value={product.id} />
           <div className="field">
             <label htmlFor="edit-name">Product name</label>
@@ -53,6 +53,11 @@ export default async function EditProductPage({
               <option value="">Uncategorised</option>
               {(categories ?? []).map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
             </select>
+          </div>
+          <div className="field">
+            <label htmlFor="edit-product-image">Replace product image (optional)</label>
+            <input id="edit-product-image" name="image" type="file" accept="image/jpeg,image/png,image/webp"/>
+            <p className="note">JPG, PNG or WebP · max 3 MB · recommended 1000 × 1000 px square. Uploading a new image replaces the current image.</p>
           </div>
           <div className="field">
             <label htmlFor="edit-description">Description</label>
