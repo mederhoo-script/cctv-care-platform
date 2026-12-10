@@ -22,10 +22,12 @@ export type PayableOrder = {
 
 export class PaymentProviderError extends Error {
   readonly definitive: boolean;
-  constructor(message: string, definitive = false) {
+  readonly statusCode?: number;
+  constructor(message: string, definitive = false, statusCode?: number) {
     super(message);
     this.name = "PaymentProviderError";
     this.definitive = definitive;
+    this.statusCode = statusCode;
   }
 }
 
@@ -88,7 +90,7 @@ async function responseJson(response: Response) {
     const providerMessage = [record.message, record.error, asRecord(record.data).message]
       .find((value): value is string => typeof value === "string" && value.trim().length > 0);
     const suffix = providerMessage ? `: ${providerMessage.slice(0, 240)}` : ` (HTTP ${response.status})`;
-    throw new PaymentProviderError(`Payment provider request failed${suffix}`, response.status >= 400 && response.status < 500 && response.status !== 408 && response.status !== 429);
+    throw new PaymentProviderError(`Payment provider request failed${suffix}`, response.status >= 400 && response.status < 500 && response.status !== 408 && response.status !== 429, response.status);
   }
   return record;
 }
