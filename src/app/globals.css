@@ -541,3 +541,31 @@ main {
   .admin-main .container { padding-inline: 10px !important; }
   .admin-main .admin-settings-card { padding: 12px !important; }
 }
+
+
+/* Accessible, consistent system notifications across customer and admin screens. */
+.system-notice,.form-success,.form-error{
+  display:flex;align-items:flex-start;gap:11px;
+  width:100%;padding:13px 15px;margin:14px 0;
+  border:1px solid;border-radius:11px;
+  font-size:13px;line-height:1.55;font-weight:550;
+  overflow-wrap:anywhere;
+}
+.system-notice-icon{
+  display:inline-grid;place-items:center;flex:0 0 22px;
+  width:22px;height:22px;border-radius:50%;
+  font-size:13px;font-weight:900;line-height:1;
+}
+.notice-success,.form-success{border-color:#a9dfbd;background:#edfaf1;color:#17643a}
+.notice-success .system-notice-icon{background:#c9efd6;color:#17643a}
+.notice-error,.form-error{border-color:#f1b8b8;background:#fff1f1;color:#a32121}
+.notice-error .system-notice-icon{background:#ffdada;color:#a32121}
+.notice-warning{border-color:#f2d08a;background:#fff8e8;color:#87520b}
+.notice-warning .system-notice-icon{background:#ffebbd;color:#87520b}
+.notice-info{border-color:#b7d7f7;background:#eff7ff;color:#15518a}
+.notice-info .system-notice-icon{background:#d8ebff;color:#15518a}
+.notice-neutral{border-color:#d8dee7;background:#f5f7fa;color:#475569}
+.notice-neutral .system-notice-icon{background:#e6eaf0;color:#475569}
+[role="alert"].note{padding:12px 14px;border:1px solid #f1b8b8;border-radius:10px;background:#fff1f1;color:#a32121}
+[role="status"].note{padding:12px 14px;border:1px solid #b7d7f7;border-radius:10px;background:#eff7ff;color:#15518a}
+@media(max-width:600px){.system-notice,.form-success,.form-error{padding:11px 12px;font-size:12px;gap:9px}}
