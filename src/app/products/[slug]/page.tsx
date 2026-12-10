@@ -81,13 +81,13 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
 
         {product.features?.length > 0 && (
           <div className="product-detail-section">
-            <h2>Key features</h2>
+            <h2>Product features</h2>
             <ul>{product.features.map((feature) => <li key={feature}>{feature}</li>)}</ul>
           </div>
         )}
         {Object.keys(product.specifications || {}).length > 0 && (
           <div className="product-detail-section">
-            <h2>Specifications</h2>
+            <h2>Technical specifications</h2>
             <dl className="spec-list">
               {Object.entries(product.specifications).map(([key, value]) => (
                 <div key={key}><dt>{key}</dt><dd>{String(value)}</dd></div>

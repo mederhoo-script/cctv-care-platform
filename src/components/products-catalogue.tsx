@@ -86,9 +86,9 @@ export function ProductsCatalogue({ products, categories, initialCategoryId = "a
           {filtered.map((product) => (
             <article className="product-card" key={product.id}>
               {product.imageUrl ? (
-                <div className="product-image" style={{ backgroundImage: `url("${product.imageUrl}")` }} role="img" aria-label={product.name} />
+                <Link className="product-image-link" href={`/products/${product.slug}`} aria-label={`View ${product.name} details`}><div className="product-image" style={{ backgroundImage: `url("${product.imageUrl}")` }} role="img" aria-label={product.name} /></Link>
               ) : (
-                <div className="product-image product-image-placeholder"><Camera size={38} /></div>
+                <Link className="product-image-link" href={`/products/${product.slug}`} aria-label={`View ${product.name} details`}><div className="product-image product-image-placeholder"><Camera size={38} /></div></Link>
               )}
               <div className="product-card-body">
                 {product.is_featured && <span className="product-tag">Featured</span>}{product.price!==null&&product.compare_at_price!==null&&product.compare_at_price>product.price&&<span className="sale-tag">Special price</span>}
@@ -99,7 +99,7 @@ export function ProductsCatalogue({ products, categories, initialCategoryId = "a
                   <strong>{!showPrices ? "Contact us for pricing" : product.price === null ? "Request a quote" : <>{money(product.price, product.currency)}{product.compare_at_price!==null&&product.compare_at_price>product.price&&<del className="product-old-price">{money(product.compare_at_price,product.currency)}</del>}</>}</strong>
                   <span className="note">Check availability</span>
                 </div>
-                <div className="product-card-actions"><AddToCartButton compact product={{ id: product.id, slug: product.slug, name: product.name, price: product.price, currency: product.currency, imageUrl: product.imageUrl }} /><Link className="text-link" href={`/contact?product=${encodeURIComponent(product.name)}`}>Enquire ↗</Link></div>
+                <div className="product-card-actions"><AddToCartButton compact product={{ id: product.id, slug: product.slug, name: product.name, price: product.price, currency: product.currency, imageUrl: product.imageUrl }} /><Link className="text-link" href={`/products/${product.slug}`}>View details ↗</Link><Link className="text-link" href={`/contact?product=${encodeURIComponent(product.name)}`}>Enquire ↗</Link></div>
               </div>
             </article>
           ))}

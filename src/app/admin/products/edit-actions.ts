@@ -14,6 +14,10 @@ const editSchema = z.object({
   categoryId: z.string(),
   price: z.string(),
   compare_at_price: z.string(),
+  specifications: z.string().max(10000),
+  features: z.string().max(5000),
+  compatibility_notes: z.string().max(1500),
+  warranty_text: z.string().max(500),
   stock: z.string(),
   status: z.enum(["draft", "active", "archived"]),
 });
@@ -28,6 +32,10 @@ export async function updateProduct(formData: FormData): Promise<void> {
     categoryId: formData.get("categoryId") || "",
     price: formData.get("price") || "",
     compare_at_price: formData.get("compare_at_price") || "",
+    specifications: formData.get("specifications") || "{}",
+    features: formData.get("features") || "",
+    compatibility_notes: formData.get("compatibility_notes") || "",
+    warranty_text: formData.get("warranty_text") || "",
     stock: formData.get("stock") || "0",
     status: formData.get("status"),
   });
@@ -38,6 +46,9 @@ export async function updateProduct(formData: FormData): Promise<void> {
     ? Number(parsed.data.compare_at_price)
     : null;
   const stock = Number(parsed.data.stock);
+  let specifications: Record<string,string>;
+  try { const raw=JSON.parse(parsed.data.specifications||"{}"); if(!raw||Array.isArray(raw)||typeof raw!=="object"||Object.values(raw).some(value=>typeof value!=="string"&&typeof value!=="number"&&typeof value!=="boolean")) throw new Error(); specifications=Object.fromEntries(Object.entries(raw).map(([key,value])=>[key.slice(0,80),String(value).slice(0,300)])); } catch { redirect(`/admin/products/${parsed.data.id}?notice=Technical%20specifications%20must%20be%20valid%20JSON.`); }
+  const features=parsed.data.features.split(/\r?\n/).map(value=>value.trim()).filter(Boolean).slice(0,30);
   if (price !== null && (!Number.isFinite(price) || price < 0)) {
     redirect(`/admin/products/${parsed.data.id}?notice=Enter%20a%20valid%20non-negative%20price.`);
   }
@@ -59,6 +70,10 @@ export async function updateProduct(formData: FormData): Promise<void> {
     brand: parsed.data.brand || null,
     category_id: parsed.data.categoryId || null,
     price,
+    specifications,
+    features,
+    compatibility_notes: parsed.data.compatibility_notes.trim()||null,
+    warranty_text: parsed.data.warranty_text.trim()||null,
     currency: "NGN",
     status: parsed.data.status,
   }).eq("id", parsed.data.id);

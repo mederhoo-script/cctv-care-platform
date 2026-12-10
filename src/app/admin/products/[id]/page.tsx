@@ -19,7 +19,7 @@ export default async function EditProductPage({
 
   const { db } = await requireAdmin();
   const [{ data: product }, { data: categories }, { data: variants }] = await Promise.all([
-    db.from("products").select("id,name,slug,description,brand,category_id,price,compare_at_price,image_path,status").eq("id", id).maybeSingle(),
+    db.from("products").select("id,name,slug,description,brand,category_id,price,compare_at_price,image_path,status,specifications,features,compatibility_notes,warranty_text").eq("id", id).maybeSingle(),
     db.from("categories").select("id,name").eq("is_active", true).order("display_order"),
     db.from("product_variants").select("stock_quantity").eq("product_id", id),
   ]);
@@ -63,6 +63,10 @@ export default async function EditProductPage({
             <label htmlFor="edit-description">Description</label>
             <textarea id="edit-description" name="description" defaultValue={product.description} rows={5} maxLength={5000} />
           </div>
+          <div className="field"><label htmlFor="edit-specifications">Technical specifications (JSON)</label><textarea id="edit-specifications" name="specifications" rows={5} defaultValue={JSON.stringify(product.specifications ?? {},null,2)} placeholder={'{"Resolution":"4MP","Lens":"2.8mm"}'}/><p className="note">Enter valid JSON key/value pairs. These appear in the public product details.</p></div>
+          <div className="field"><label htmlFor="edit-features">Key features (one per line)</label><textarea id="edit-features" name="features" rows={4} defaultValue={(product.features ?? []).join("\n")}/></div>
+          <div className="field"><label htmlFor="edit-compatibility">Compatibility notes</label><textarea id="edit-compatibility" name="compatibility_notes" rows={2} defaultValue={product.compatibility_notes ?? ""}/></div>
+          <div className="field"><label htmlFor="edit-warranty">Warranty information</label><input id="edit-warranty" name="warranty_text" maxLength={500} defaultValue={product.warranty_text ?? ""}/></div>
           <div className="field">
             <label htmlFor="edit-price">Selling price (NGN)</label>
             <input id="edit-price" name="price" type="number" min="0" step="0.01" defaultValue={product.price ?? ""} placeholder="Leave blank for quote" />
