@@ -7,7 +7,7 @@ import { placeOrder, type CheckoutState } from "@/app/checkout/actions";
 const initialState: CheckoutState = {};
 const states = ["Abia","Adamawa","Akwa Ibom","Anambra","Bauchi","Bayelsa","Benue","Borno","Cross River","Delta","Ebonyi","Edo","Ekiti","Enugu","Federal Capital Territory","Gombe","Imo","Jigawa","Kaduna","Kano","Katsina","Kebbi","Kogi","Kwara","Lagos","Nasarawa","Niger","Ogun","Ondo","Osun","Oyo","Plateau","Rivers","Sokoto","Taraba","Yobe","Zamfara"];
 
-export function CheckoutForm({ defaults }: { defaults: { name: string; email: string; phone: string } }) {
+export function CheckoutForm({ defaults, paymentAvailable }: { defaults: { name: string; email: string; phone: string }; paymentAvailable: boolean }) {
   const { items, ready } = useCart();
   const [state, action, pending] = useActionState(placeOrder, initialState);
 
@@ -25,10 +25,11 @@ export function CheckoutForm({ defaults }: { defaults: { name: string; email: st
         <label className="checkout-full">Delivery notes (optional)<textarea name="deliveryNotes" rows={2} maxLength={1000} placeholder="Landmark, preferred delivery time, or other instructions" /></label>
       </div>
       {state.error && <p className="form-error" role="alert">{state.error}</p>}
+      {!paymentAvailable && <p className="form-error" role="alert">Online payment is not configured right now. Please contact CCTV Care before placing an order.</p>}
       {!ready && <p className="note" role="status" aria-live="polite">Restoring your saved cart…</p>}
       {pending && <p className="note" role="status" aria-live="polite">Checking delivery availability and calculating your order total…</p>}
       <p className="note">Your delivery fee is calculated automatically from the configured delivery zone. You will see the full order total before choosing a payment method.</p>
-      <button className="button" type="submit" disabled={!ready || pending || items.length === 0} aria-busy={pending}>{!ready ? "Loading cart…" : pending ? "Calculating total…" : "Continue to payment"}</button>
+      <button className="button" type="submit" disabled={!ready || pending || items.length === 0 || !paymentAvailable} aria-busy={pending}>{!ready ? "Loading cart…" : pending ? "Calculating total…" : !paymentAvailable ? "Payment unavailable" : "Continue to payment"}</button>
     </form>
   );
 }
