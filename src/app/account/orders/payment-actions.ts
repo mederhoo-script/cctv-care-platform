@@ -184,13 +184,15 @@ export async function checkOrderPaymentStatus(formData: FormData): Promise<void>
         outcome = refreshed?.payment_status === "paid" ? "verified" : "not-confirmed";
       }
     } else {
+      const detail = error instanceof Error ? error.message : "Unknown verification error";
       console.error("[payment-verify] provider verification failed", {
         provider: attempt.provider,
         reference: attempt.provider_reference,
         errorName: error instanceof Error ? error.name : "UnknownError",
-        message: error instanceof Error ? error.message.slice(0, 220) : "Unknown verification error",
+        message: detail.slice(0, 220),
       });
       outcome = "check-pending";
+      redirect("/account/orders?payment=check-pending&reason=" + encodeURIComponent(detail.slice(0, 160)));
     }
   }
 
