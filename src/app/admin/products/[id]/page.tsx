@@ -19,7 +19,7 @@ export default async function EditProductPage({
 
   const { db } = await requireAdmin();
   const [{ data: product }, { data: categories }, { data: variants }] = await Promise.all([
-    db.from("products").select("id,name,slug,description,brand,category_id,price,status").eq("id", id).maybeSingle(),
+    db.from("products").select("id,name,slug,description,brand,category_id,price,compare_at_price,status").eq("id", id).maybeSingle(),
     db.from("categories").select("id,name").eq("is_active", true).order("display_order"),
     db.from("product_variants").select("stock_quantity").eq("product_id", id),
   ]);
@@ -59,7 +59,7 @@ export default async function EditProductPage({
             <textarea id="edit-description" name="description" defaultValue={product.description} rows={5} maxLength={5000} />
           </div>
           <div className="field">
-            <label htmlFor="edit-price">Price (NGN)</label>
+            <label htmlFor="edit-price">Selling price (NGN)</label>
             <input id="edit-price" name="price" type="number" min="0" step="0.01" defaultValue={product.price ?? ""} placeholder="Leave blank for quote" />
           </div>
           <div className="field">
