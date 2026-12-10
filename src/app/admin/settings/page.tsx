@@ -110,7 +110,7 @@ export default async function AdminSettingsPage({searchParams}:{searchParams:Pro
         <div className="admin-payment-webhooks">
           <h3>Provider webhook URLs</h3>
           <p className="note">Copy the matching webhook URL into each provider dashboard. Keep the callback URL registered as well.</p>
-          {(["paystack","flutterwave","monnify"] as const).map(provider => <div className="admin-provider-row" key={provider}><div><strong>{provider[0].toUpperCase()+provider.slice(1)}</strong><small>Webhook: {process.env.NEXT_PUBLIC_SITE_URL ? process.env.NEXT_PUBLIC_SITE_URL.replace(/\\/$/,"") : "Set NEXT_PUBLIC_SITE_URL"}/api/webhooks/{provider}</small><small>Callback: {process.env.NEXT_PUBLIC_SITE_URL ? process.env.NEXT_PUBLIC_SITE_URL.replace(/\\/$/,"") : "Set NEXT_PUBLIC_SITE_URL"}/payments/{provider}/callback</small></div></div>)}
+          {(["paystack","flutterwave","monnify"] as const).map(provider => <div className="admin-provider-row" key={provider}><div><strong>{provider[0].toUpperCase()+provider.slice(1)}</strong><small>Webhook: {process.env.NEXT_PUBLIC_SITE_URL ? process.env.NEXT_PUBLIC_SITE_URL.replace(/\/$/,"") : "Set NEXT_PUBLIC_SITE_URL"}/api/webhooks/{provider}</small><small>Callback: {process.env.NEXT_PUBLIC_SITE_URL ? process.env.NEXT_PUBLIC_SITE_URL.replace(/\/$/,"") : "Set NEXT_PUBLIC_SITE_URL"}/payments/{provider}/callback</small></div></div>)}
         </div>
         <div className="admin-payment-gateway-forms">
           <h3>Gateway credentials</h3>
