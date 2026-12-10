@@ -39,7 +39,7 @@ export default async function AdminSettingsPage({searchParams}:{searchParams:Pro
     {query.gatewaySave === "failed" && <p className="form-error" role="alert">{query.gatewayMessage || "Gateway settings could not be saved. Check the encryption key and apply migration 0020."}</p>}
     {query.gatewayTest?.startsWith("success-") && <p className="form-success" role="status">{query.gatewayTest.replace("success-","")} connection test passed.</p>}
     {query.gatewayTest?.startsWith("failed-") && <p className="form-error" role="status">{query.gatewayTest.replace("failed-","")} connection test failed. Check the saved credentials and environment.</p>}
-    {error && <p className="form-error">Settings could not be loaded. Apply migration 0018 and refresh.</p>}
+    {error && <p className="form-error">Settings could not be loaded. Apply migrations 0018–0020 and refresh.</p>}
     <div className="admin-settings-grid">
       <article className="card admin-settings-card">
         <div className="admin-settings-card-heading"><span className="settings-icon">01</span><div><h2>Business profile</h2><p>Business identity and the contact details customers see.</p></div></div>
@@ -157,6 +157,6 @@ export default async function AdminSettingsPage({searchParams}:{searchParams:Pro
         <p className="note">Email credentials and scheduled database jobs are infrastructure settings. Follow the production readiness guide to configure them securely.</p><a className="text-link" href="https://github.com/mederhoo-script/cctv-care-platform/blob/main/docs/PRODUCTION-READINESS.md" target="_blank" rel="noreferrer">Open production setup guide ↗</a>
       </article>
     </div>
-    <p className="admin-settings-footnote">Security note: payment secrets, Supabase service-role keys and email API keys are intentionally excluded from editable database settings.</p>
+    <p className="admin-settings-footnote">Security note: payment credentials are encrypted in a private table and never sent to the browser. Supabase service-role keys and email API keys remain server-only.</p>
   </div></section>;
 }
