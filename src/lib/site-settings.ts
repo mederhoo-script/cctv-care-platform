@@ -34,7 +34,7 @@ export async function getPublicStorefrontSettings():Promise<PublicStorefrontSett
   return value?{...fallback,...value}:fallback;
 }
 export async function getPublicHomepageSettings():Promise<PublicHomepageSettings>{
-  const fallback:PublicHomepageSettings={eyebrow:"Surveillance technology & professional services",title:"Your Trusted Partner for Smarter Security Solutions",description:"From the right surveillance equipment to professional installation and ongoing support, CCTV Care helps homes and businesses make confident security decisions.",primary_cta:"Shop surveillance products",secondary_cta:"Request an assessment"};
+  const fallback:PublicHomepageSettings={eyebrow:"Surveillance technology & professional services",title:"Your Trusted Partner for Smarter Security Solutions",description:"From the right surveillance equipment to professional installation and ongoing support, CCTV Care helps homes and businesses make confident security decisions.",primary_cta:"Shop surveillance products",secondary_cta:"Request an assessment",hero_background_url:null};
   const value=await readSetting("homepage") as Partial<PublicHomepageSettings>|null;
   const imagePath=typeof value?.hero_background_image==="string"?value.hero_background_image:"";
   const db=await createClient();
