@@ -102,6 +102,17 @@ export async function savePaymentGateway(form: FormData): Promise<void> {
   const mode = supplied("mode");
   if (mode !== "test" && mode !== "live") throw new Error("Choose test or live mode.");
 
+  if (provider === "paystack") {
+    const expectedPrefix = mode === "test" ? "sk_test_" : "sk_live_";
+    if (!secretKey.startsWith(expectedPrefix)) throw new Error(`The Paystack secret key does not match the selected ${mode} environment.`);
+  }
+  if (provider === "flutterwave") {
+    const matchesMode = mode === "test"
+      ? secretKey.startsWith("FLWSECK_TEST-")
+      : secretKey.startsWith("FLWSECK-") && !secretKey.startsWith("FLWSECK_TEST-");
+    if (!matchesMode) throw new Error(`The Flutterwave secret key does not match the selected ${mode} environment.`);
+  }
+
   let baseUrl = current.baseUrl;
   if (provider === "monnify") {
     baseUrl = mode === "test" ? "https://sandbox.monnify.com" : "https://api.monnify.com";
@@ -111,7 +122,7 @@ export async function savePaymentGateway(form: FormData): Promise<void> {
     enabled: form.get("enabled") === "on",
     mode,
     secretKey,
-    webhookSecret: provider === "monnify" ? secretKey : webhookSecret,
+    webhookSecret: provider === "monnify" || provider === "paystack" ? secretKey === (supplied("secret_key") || "") ? secretKey : (webhookSecret || secretKey) : webhookSecret,
     apiKey,
     contractCode,
     baseUrl,
