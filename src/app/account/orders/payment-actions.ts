@@ -71,6 +71,14 @@ export async function startOrderPayment(formData: FormData): Promise<void> {
     }).eq("provider_reference", reference).eq("provider", provider);
   } catch (error) {
     const message = error instanceof Error ? error.message : "The payment provider could not initialize checkout.";
+    // Keep a safe diagnostic in server logs. Never log credentials, request headers,
+    // card data, or the full provider response.
+    console.error("[payment-init] checkout initialization failed", {
+      provider,
+      reference,
+      errorName: error instanceof Error ? error.name : "UnknownError",
+      message: message.slice(0, 220),
+    });
     if (error instanceof PaymentProviderError && error.definitive) {
       // A clear provider rejection (for example invalid credentials or invalid request)
       // is safe to close. Network timeouts and rate limits remain pending to prevent
