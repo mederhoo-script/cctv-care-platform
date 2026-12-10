@@ -9,6 +9,7 @@ import {
   newPaymentReference,
   verifyProviderPayment,
   type PaymentProvider,
+  PaymentProviderError,
 } from "@/lib/payments/providers";
 import { sendOrderEmail } from "@/lib/notifications/order-email";
 
@@ -68,9 +69,19 @@ export async function startOrderPayment(formData: FormData): Promise<void> {
       authorization_url: authorizationUrl,
       updated_at: new Date().toISOString(),
     }).eq("provider_reference", reference).eq("provider", provider);
-  } catch {
-    // The request may have reached the gateway even if our connection timed out.
-    // Keep the attempt active so a second checkout cannot charge the customer twice.
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "The payment provider could not initialize checkout.";
+    if (error instanceof PaymentProviderError && error.definitive) {
+      // A clear provider rejection (for example invalid credentials or invalid request)
+      // is safe to close. Network timeouts and rate limits remain pending to prevent
+      // a second charge when the provider may have accepted the original request.
+      await admin.rpc("fail_payment_attempt", {
+        p_provider: provider,
+        p_provider_reference: reference,
+      });
+      redirect("/account/orders?payment=init-failed&reason=" + encodeURIComponent(message.slice(0, 180)));
+    }
+
     await admin.from("payment_attempts").update({
       status: "pending",
       updated_at: new Date().toISOString(),
