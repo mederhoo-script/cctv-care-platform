@@ -31,9 +31,10 @@ const paymentMessages: Record<string, string> = {
   "not-ready": "This order is not ready for payment. Check that an active delivery rate was available when the order was placed.",
   "try-again": "We could not create a payment attempt. Please try again.",
   "out-of-stock": "There is no longer enough stock reserved for this order. Please contact CCTV Care before trying payment again.",
+  "init-failed": "The payment provider rejected the checkout request. Your order has not been charged. Correct the gateway settings or try another enabled provider.",
 };
 
-export default async function MyOrdersPage({ searchParams }: { searchParams: Promise<{ payment?: string }> }) {
+export default async function MyOrdersPage({ searchParams }: { searchParams: Promise<{ payment?: string; reason?: string }> }) {
   const [{ db }, params] = await Promise.all([requireUser(), searchParams]);
   const { data: orders, error } = await db.from("orders")
     .select("id,order_number,status,payment_status,currency,subtotal,delivery_fee,total,shipping_carrier,tracking_number,tracking_url,fulfillment_notes,created_at,order_items(product_name,quantity,unit_price,line_total)")
@@ -56,7 +57,10 @@ export default async function MyOrdersPage({ searchParams }: { searchParams: Pro
           <h1>My orders</h1>
           <p>Track order requests and review the items you have submitted.</p>
         </div>
-        {params.payment && paymentMessages[params.payment] && <p className={params.payment === "verified" ? "form-success" : "note"} role="status">{paymentMessages[params.payment]}</p>}
+        {params.payment && paymentMessages[params.payment] && <div className={params.payment === "verified" ? "system-notice notice-success" : params.payment === "init-failed" || params.payment === "failed" ? "system-notice notice-error" : ["check-pending","flutterwave-check-pending","pending","not-confirmed"].includes(params.payment) ? "system-notice notice-warning" : "system-notice notice-info"} role={params.payment === "init-failed" || params.payment === "failed" ? "alert" : "status"}>
+          <span className="system-notice-icon" aria-hidden="true">{params.payment === "verified" ? "✓" : params.payment === "init-failed" || params.payment === "failed" ? "!" : ["check-pending","flutterwave-check-pending","pending","not-confirmed"].includes(params.payment) ? "⚠" : "i"}</span>
+          <span>{paymentMessages[params.payment]}{params.payment === "init-failed" && params.reason ? ` Provider detail: ${params.reason}` : ""}</span>
+        </div>}
         {error ? <p className="form-error">We could not load your orders right now. Please try again later.</p>
           : !orders?.length ? (
             <div className="cart-empty">
