@@ -25,6 +25,7 @@ In a fresh Supabase project, open **SQL Editor** and run every file in `migratio
 18. `0018_admin_site_settings.sql`
 19. `0019_seed_homepage_settings.sql`
 20. `0020_encrypted_payment_gateway_credentials.sql`
+21. `0021_storefront_visuals_and_promotions.sql`
 
 Do not skip migrations or run them out of order. If migration 0008 fails, do not edit or repeatedly rerun it. Apply `patches/0008_orders_and_secure_checkout_v2.sql` manually after 0001–0007 and before 0009–0019. This patch is outside the migrations folder to avoid a duplicate migration version. If 0008 succeeds on a fresh database, do not run the patch.
 
@@ -111,7 +112,7 @@ Administrators can then open **Admin → Platform settings → Payment gateway m
 
 ## Admin configuration centre
 
-After migrations `0018_admin_site_settings.sql` and `0019_seed_homepage_settings.sql`, administrators can use `/admin/settings` to manage business details, brand colours, homepage hero copy, storefront preferences, SEO metadata and the default checkout gateway. The gateway selector only allows providers with valid server-side credentials. Products, orders, enquiries and delivery zones have dedicated admin pages. Payment/API credentials, Supabase keys and Resend secrets remain server-only environment variables and are never stored in the settings table. Delivery fees remain managed at `/admin/shipping`.
+After migrations `0018_admin_site_settings.sql`, `0019_seed_homepage_settings.sql` and `0021_storefront_visuals_and_promotions.sql`, administrators can use `/admin/settings` to manage business details, brand colours, homepage hero copy and images, storefront preferences, SEO metadata, seasonal promotional pop-ups and the default checkout gateway. Use `/admin/categories` to upload category photos. Product managers can upload square product images and set a current selling price plus an optional higher original price for sale display. The gateway selector only allows providers with valid server-side credentials. Products, orders, enquiries and delivery zones have dedicated admin pages. Payment/API credentials, Supabase keys and Resend secrets remain server-only environment variables and are never stored in the settings table. Delivery fees remain managed at `/admin/shipping`.
 
 ## Automatic delivery pricing
 After migration `0011_automatic_delivery_checkout.sql`, open the admin account and use **Delivery rates** (`/admin/shipping`) to configure actual NGN delivery fees. Add either a state-wide rate (leave city blank) or a city-specific rate. A city-specific rate takes priority. Do not invent or use placeholder rates: a location without an active matching rate cannot complete checkout. Admins configure these rates once; they do not approve individual orders or manually quote each delivery.
