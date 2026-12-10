@@ -40,7 +40,11 @@ export async function updateProduct(formData: FormData): Promise<void> {
     redirect(`/admin/products/${parsed.data.id}?notice=Enter%20a%20valid%20whole-number%20stock%20quantity.`);
   }
 
-  if(compareAtPrice!==null&&(price===null||!Number.isFinite(compareAtPrice)||compareAtPrice<0||compareAtPrice<=price))redirect(`/admin/products/${parsed.data.id}?notice=Old%20price%20must%20be%20higher%20than%20selling%20price.`);\n\n  const { db } = await requireAdmin();
+  if(compareAtPrice!==null&&(price===null||!Number.isFinite(compareAtPrice)||compareAtPrice<0||compareAtPrice<=price))redirect(`/admin/products/${parsed.data.id}?notice=Old%20price%20must%20be%20higher%20than%20selling%20price.`);\n\n  const image=formData.get("image");
+  const imageFile=image instanceof File&&image.size>0?image:null;
+  if(imageFile&&(!["image/jpeg","image/png","image/webp"].includes(imageFile.type)||imageFile.size>3*1024*1024))redirect("/admin/products/"+parsed.data.id+"?notice=Product%20image%20must%20be%20JPG%2C%20PNG%20or%20WebP%20and%20no%20larger%20than%203%20MB.");
+
+  const { db } = await requireAdmin();
   const { error } = await db.from("products").update({
     name: parsed.data.name,
     slug: parsed.data.slug,
@@ -55,6 +59,15 @@ export async function updateProduct(formData: FormData): Promise<void> {
   if (error) {
     const notice = error.code === "23505" ? "That%20product%20slug%20is%20already%20in%20use." : "The%20product%20could%20not%20be%20updated.";
     redirect(`/admin/products/${parsed.data.id}?notice=${notice}`);
+  }
+
+  if(imageFile){
+    const ext=imageFile.type==="image/jpeg"?"jpg":imageFile.type==="image/png"?"png":"webp";
+    const imagePath=parsed.data.id+"/"+crypto.randomUUID()+"."+ext;
+    const {error:uploadError}=await db.storage.from("product-media").upload(imagePath,imageFile,{contentType:imageFile.type,cacheControl:"3600",upsert:false});
+    if(uploadError)redirect("/admin/products/"+parsed.data.id+"?notice=Product%20image%20upload%20failed.");
+    const {error:imageUpdateError}=await db.from("products").update({image_path:imagePath}).eq("id",parsed.data.id);
+    if(imageUpdateError){await db.storage.from("product-media").remove([imagePath]);redirect("/admin/products/"+parsed.data.id+"?notice=Product%20image%20could%20not%20be%20saved.");}
   }
 
   const { data: variants, error: variantsError } = await db
