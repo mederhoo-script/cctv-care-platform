@@ -69,8 +69,16 @@ export function newPaymentReference(orderNumber: string) {
 
 function siteUrl() {
   const value = process.env.NEXT_PUBLIC_SITE_URL;
-  if (!value) throw new Error("NEXT_PUBLIC_SITE_URL is not configured.");
-  return value.replace(/\/$/, "");
+  if (!value) {
+    throw new PaymentProviderError("The website URL is not configured. Set NEXT_PUBLIC_SITE_URL in the hosting environment.", true);
+  }
+  try {
+    const parsed = new URL(value);
+    if (parsed.protocol !== "https:" || !parsed.host) throw new Error("invalid");
+    return parsed.origin;
+  } catch {
+    throw new PaymentProviderError("NEXT_PUBLIC_SITE_URL must be a valid HTTPS website URL.", true);
+  }
 }
 
 async function responseJson(response: Response) {
@@ -91,14 +99,17 @@ export async function initializeProviderPayment(
   reference: string,
 ): Promise<{ authorizationUrl: string }> {
   if (order.currency !== "NGN") {
-    throw new Error("Online checkout is currently available for NGN orders only.");
+    throw new PaymentProviderError("Online checkout is currently available for NGN orders only.", true);
   }
 
+  // Validate local configuration before contacting the provider. These failures
+  // cannot have created a provider-side transaction, so they must not strand
+  // the order in a pending state.
   const callback = `${siteUrl()}/payments/${provider}/callback`;
   const amount = Number(order.total);
-  if (!Number.isFinite(amount) || amount <= 0) throw new Error("Invalid order total.");
+  if (!Number.isFinite(amount) || amount <= 0) throw new PaymentProviderError("Invalid order total.", true);
   const config = await getGatewayConfig(provider);
-  if (!config.enabled) throw new Error("This payment gateway is not enabled or is missing credentials.");
+  if (!config.enabled) throw new PaymentProviderError("This payment gateway is not enabled or is missing credentials.", true);
 
   if (provider === "paystack") {
     const response = await fetch("https://api.paystack.co/transaction/initialize", {
@@ -116,6 +127,7 @@ export async function initializeProviderPayment(
         metadata: { order_id: order.id, order_number: order.order_number },
       }),
       cache: "no-store",
+      signal: AbortSignal.timeout(20000),
     });
     const data = await responseJson(response);
     const authorizationUrl = asRecord(data.data).authorization_url;
