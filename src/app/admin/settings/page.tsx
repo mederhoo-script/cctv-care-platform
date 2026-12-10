@@ -108,8 +108,8 @@ export default async function AdminSettingsPage({searchParams}:{searchParams:Pro
           <p className="note">Enter new credentials to replace saved values. Leave secret fields blank to keep the existing credentials. Saved secrets are encrypted on the server and are never sent back to this page.</p>
           {(["paystack","flutterwave","monnify"] as const).map(provider => {
             const status = gatewayStatuses.find(item => item.provider === provider);
-            return <>
-            <form action={savePaymentGateway} className="admin-settings-form admin-gateway-form" key={provider}>
+            return <div className="admin-gateway-item" key={provider}>
+            <form action={savePaymentGateway} className="admin-settings-form admin-gateway-form">
               <input type="hidden" name="provider" value={provider}/>
               <div className="admin-settings-card-heading"><div><h3>{provider[0].toUpperCase()+provider.slice(1)}</h3><p>{provider==="paystack"?"Card and bank payments":provider==="flutterwave"?"Cards, bank and supported local methods":"Bank transfer and supported checkout methods"}</p></div><span className={status?.enabled?"status-pill status-active":"status-pill"}>{status?.enabled?"Enabled":"Not enabled"}</span></div>
               <label className="admin-setting-field">Environment
@@ -129,7 +129,7 @@ export default async function AdminSettingsPage({searchParams}:{searchParams:Pro
               <button className="button" type="submit">Save {provider[0].toUpperCase()+provider.slice(1)} settings</button>
             </form>
             <form action={testPaymentGateway} className="admin-gateway-test-form"><input type="hidden" name="provider" value={provider}/><button className="button outline" type="submit">Test connection</button></form>
-            </>; 
+            </div>;
           })}
         </div>
         <p className="note">Webhook endpoints must also be registered in each provider dashboard. Use test credentials first. For Monnify, the environment selector automatically chooses the official sandbox or live API host.</p>
