@@ -12,7 +12,7 @@ const editSchema = z.object({
   description: z.string().trim().max(5000),
   brand: z.string().trim().max(120),
   categoryId: z.string(),
-  price: z.string(),
+  price: z.string(),\n  compare_at_price: z.string(),
   stock: z.string(),
   status: z.enum(["draft", "active", "archived"]),
 });
@@ -25,14 +25,14 @@ export async function updateProduct(formData: FormData): Promise<void> {
     description: formData.get("description") || "",
     brand: formData.get("brand") || "",
     categoryId: formData.get("categoryId") || "",
-    price: formData.get("price") || "",
+    price: formData.get("price") || "",\n    compare_at_price: formData.get("compare_at_price") || "",
     stock: formData.get("stock") || "0",
     status: formData.get("status"),
   });
 
   if (!parsed.success) redirect("/admin/products?notice=Please%20check%20the%20product%20details.");
   const price = parsed.data.price.trim() ? Number(parsed.data.price) : null;
-  const stock = Number(parsed.data.stock);
+  const compareAtPrice=parsed.data.compare_at_price.trim()?Number(parsed.data.compare_at_price):null;\n  const stock = Number(parsed.data.stock);
   if (price !== null && (!Number.isFinite(price) || price < 0)) {
     redirect(`/admin/products/${parsed.data.id}?notice=Enter%20a%20valid%20non-negative%20price.`);
   }
@@ -40,7 +40,7 @@ export async function updateProduct(formData: FormData): Promise<void> {
     redirect(`/admin/products/${parsed.data.id}?notice=Enter%20a%20valid%20whole-number%20stock%20quantity.`);
   }
 
-  const { db } = await requireAdmin();
+  if(compareAtPrice!==null&&(!Number.isFinite(compareAtPrice)||compareAtPrice<0||(price!==null&&compareAtPrice<=price)))redirect(`/admin/products/${parsed.data.id}?notice=Old%20price%20must%20be%20higher%20than%20selling%20price.`);\n\n  const { db } = await requireAdmin();
   const { error } = await db.from("products").update({
     name: parsed.data.name,
     slug: parsed.data.slug,
