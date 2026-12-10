@@ -154,3 +154,46 @@ export async function testPaymentGateway(form: FormData): Promise<void> {
   if (failure) redirect("/admin/settings?gatewayTest=failed-" + provider + "&gatewayTestMessage=" + encodeURIComponent(failure));
   redirect("/admin/settings?gatewayTest=success-" + provider);
 }
+
+
+export async function saveVisualSettings(form:FormData):Promise<void>{
+  const {user}=await requireAdmin();
+  const admin=createAdminClient();
+  const {data:homepageRow}=await admin.from("site_settings").select("value").eq("key","homepage").maybeSingle();
+  const homepage={...(homepageRow?.value&&typeof homepageRow.value==="object"?homepageRow.value as Record<string,unknown>:{})};
+  const heroFile=form.get("hero_image");
+  if(heroFile instanceof File&&heroFile.size>0){
+    if(!["image/jpeg","image/png","image/webp"].includes(heroFile.type)||heroFile.size>8*1024*1024)throw new Error("Hero image must be JPG, PNG or WebP and no larger than 8 MB.");
+    const ext=heroFile.type==="image/jpeg"?"jpg":heroFile.type==="image/png"?"png":"webp";
+    const path="site/hero/"+crypto.randomUUID()+"."+ext;
+    const {error}=await admin.storage.from("product-media").upload(path,heroFile,{contentType:heroFile.type,cacheControl:"3600",upsert:false});
+    if(error)throw new Error("Hero image upload failed.");
+    homepage.hero_background_image=path;
+  }
+  const {error:heroError}=await admin.from("site_settings").upsert({key:"homepage",value:homepage,updated_at:new Date().toISOString(),updated_by:user.id},{onConflict:"key"});
+  if(heroError)throw new Error("Homepage image settings could not be saved.");
+  const {data:promoRow}=await admin.from("site_settings").select("value").eq("key","promotion").maybeSingle();
+  const previous=promoRow?.value&&typeof promoRow.value==="object"?promoRow.value as Record<string,unknown>:{};
+  const promoFile=form.get("promo_image");
+  let image_path=typeof previous.image_path==="string"?previous.image_path:"";
+  if(promoFile instanceof File&&promoFile.size>0){
+    if(!["image/jpeg","image/png","image/webp"].includes(promoFile.type)||promoFile.size>8*1024*1024)throw new Error("Promotion image must be JPG, PNG or WebP and no larger than 8 MB.");
+    const ext=promoFile.type==="image/jpeg"?"jpg":promoFile.type==="image/png"?"png":"webp";
+    image_path="site/promotions/"+crypto.randomUUID()+"."+ext;
+    const {error}=await admin.storage.from("product-media").upload(image_path,promoFile,{contentType:promoFile.type,cacheControl:"3600",upsert:false});
+    if(error)throw new Error("Promotion image upload failed.");
+  }
+  const enabled=form.get("promo_enabled")==="on";
+  const title=String(form.get("promo_title")||"").trim().slice(0,120);
+  const message=String(form.get("promo_message")||"").trim().slice(0,350);
+  const cta_label=String(form.get("promo_cta_label")||"").trim().slice(0,50);
+  const cta_url=String(form.get("promo_cta_url")||"/products").trim().slice(0,300);
+  const starts_at=String(form.get("promo_starts_at")||"").trim();
+  const ends_at=String(form.get("promo_ends_at")||"").trim();
+  if(enabled&&(!title||!message||!cta_label||(!cta_url.startsWith("/")&&!cta_url.startsWith("https://"))))throw new Error("Complete the promotion title, message, button label and a valid internal or HTTPS destination.");
+  if(starts_at&&ends_at&&Date.parse(starts_at)>=Date.parse(ends_at))throw new Error("Promotion end date must be after its start date.");
+  const {error:promoError}=await admin.from("site_settings").upsert({key:"promotion",value:{enabled,title,message,cta_label,cta_url,starts_at,ends_at,image_path},updated_at:new Date().toISOString(),updated_by:user.id},{onConflict:"key"});
+  if(promoError)throw new Error("Promotion settings could not be saved. Apply migration 0021.");
+  revalidatePath("/","layout");revalidatePath("/admin/settings");
+  redirect("/admin/settings?saved=visuals");
+}
