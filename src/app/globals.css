@@ -569,3 +569,12 @@ main {
 [role="alert"].note{padding:12px 14px;border:1px solid #f1b8b8;border-radius:10px;background:#fff1f1;color:#a32121}
 [role="status"].note{padding:12px 14px;border:1px solid #b7d7f7;border-radius:10px;background:#eff7ff;color:#15518a}
 @media(max-width:600px){.system-notice,.form-success,.form-error{padding:11px 12px;font-size:12px;gap:9px}}
+
+
+.form-success::before,.form-error::before{
+  display:inline-grid;place-items:center;flex:0 0 22px;
+  width:22px;height:22px;border-radius:50%;
+  font-size:13px;font-weight:900;line-height:1;
+}
+.form-success::before{content:"✓";background:#c9efd6;color:#17643a}
+.form-error::before{content:"!";background:#ffdada;color:#a32121}
