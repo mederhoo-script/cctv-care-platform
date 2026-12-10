@@ -12,7 +12,8 @@ type ProductDetail = {
   slug: string;
   description: string;
   brand: string | null;
-  price: number | null;\n  compare_at_price:number|null;
+  price: number | null;
+  compare_at_price:number|null;
   currency: string;
   image_path: string | null;
   specifications: Record<string, string>;
