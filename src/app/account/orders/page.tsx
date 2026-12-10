@@ -59,7 +59,7 @@ export default async function MyOrdersPage({ searchParams }: { searchParams: Pro
         </div>
         {params.payment && paymentMessages[params.payment] && <div className={params.payment === "verified" ? "system-notice notice-success" : params.payment === "init-failed" || params.payment === "failed" ? "system-notice notice-error" : ["check-pending","flutterwave-check-pending","pending","not-confirmed"].includes(params.payment) ? "system-notice notice-warning" : "system-notice notice-info"} role={params.payment === "init-failed" || params.payment === "failed" ? "alert" : "status"}>
           <span className="system-notice-icon" aria-hidden="true">{params.payment === "verified" ? "✓" : params.payment === "init-failed" || params.payment === "failed" ? "!" : ["check-pending","flutterwave-check-pending","pending","not-confirmed"].includes(params.payment) ? "⚠" : "i"}</span>
-          <span>{paymentMessages[params.payment]}{params.payment === "init-failed" && params.reason ? ` Provider detail: ${params.reason}` : ""}</span>
+          <span>{paymentMessages[params.payment]}{["init-failed","check-pending"].includes(params.payment) && params.reason ? ` Provider detail: ${params.reason}` : ""}</span>
         </div>}
         {error ? <p className="form-error">We could not load your orders right now. Please try again later.</p>
           : !orders?.length ? (
