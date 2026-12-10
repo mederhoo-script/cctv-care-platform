@@ -6,7 +6,8 @@ export type PublicBusinessSettings = {name:string;tagline:string;phone:string;wh
 export type PublicStorefrontSettings = {show_prices:boolean;allow_customer_registration:boolean};
 export type PublicSeoSettings = {title:string;description:string;keywords:string};
 export type PublicBrandSettings = {primary:string;secondary:string;background:string};
-export type PublicHomepageSettings = {eyebrow:string;title:string;description:string;primary_cta:string;secondary_cta:string};
+export type PublicHomepageSettings = {eyebrow:string;title:string;description:string;primary_cta:string;secondary_cta:string;hero_background_url:string|null};
+export type PublicPromotionSettings = {enabled:boolean;title:string;message:string;image_url:string|null;cta_label:string;cta_url:string;starts_at:string;ends_at:string};
 
 async function readSetting(key:string):Promise<unknown>{
   try {
@@ -35,7 +36,19 @@ export async function getPublicStorefrontSettings():Promise<PublicStorefrontSett
 export async function getPublicHomepageSettings():Promise<PublicHomepageSettings>{
   const fallback:PublicHomepageSettings={eyebrow:"Surveillance technology & professional services",title:"Your Trusted Partner for Smarter Security Solutions",description:"From the right surveillance equipment to professional installation and ongoing support, CCTV Care helps homes and businesses make confident security decisions.",primary_cta:"Shop surveillance products",secondary_cta:"Request an assessment"};
   const value=await readSetting("homepage") as Partial<PublicHomepageSettings>|null;
-  return value?{...fallback,...value}:fallback;
+  const imagePath=typeof value?.hero_background_image==="string"?value.hero_background_image:"";
+  const db=await createClient();
+  const imageUrl=imagePath&&db?db.storage.from("product-media").getPublicUrl(imagePath).data.publicUrl:null;
+  return {...fallback,...value,hero_background_url:imageUrl};
+}
+export async function getPublicPromotionSettings():Promise<PublicPromotionSettings|null>{
+  const value=await readSetting("promotion") as (Partial<PublicPromotionSettings>&{image_path?:string})|null;
+  if(!value||value.enabled!==true)return null;
+  const now=Date.now(), start=value.starts_at?Date.parse(value.starts_at):0, end=value.ends_at?Date.parse(value.ends_at):0;
+  if((start&&now<start)||(end&&now>end))return null;
+  const db=await createClient();
+  const imageUrl=value.image_path&&db?db.storage.from("product-media").getPublicUrl(value.image_path).data.publicUrl:null;
+  return {enabled:true,title:value.title||"A special offer from CCTV Care",message:value.message||"",image_url:imageUrl,cta_label:value.cta_label||"Explore offers",cta_url:value.cta_url||"/products",starts_at:value.starts_at||"",ends_at:value.ends_at||""};
 }
 export async function getPublicSeoSettings():Promise<PublicSeoSettings>{
   const fallback:PublicSeoSettings={title:"CCTV Care | Smarter Security Solutions",description:"Surveillance products, professional CCTV installation, security audits and ongoing support.",keywords:"CCTV, security cameras, installation, surveillance"};
