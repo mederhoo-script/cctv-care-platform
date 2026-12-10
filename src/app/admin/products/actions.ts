@@ -10,7 +10,7 @@ const productSchema = z.object({
   description: z.string().trim().max(5000),
   brand: z.string().trim().max(120),
   categoryId: z.string(),
-  price: z.string(),
+  price: z.string(),\n  compare_at_price: z.string(),
   stock: z.string(),
   status: z.enum(["draft", "active"]),
 });
@@ -26,7 +26,7 @@ export async function createProduct(
     description: formData.get("description") || "",
     brand: formData.get("brand") || "",
     categoryId: formData.get("categoryId") || "",
-    price: formData.get("price") || "",
+    price: formData.get("price") || "",\n    compare_at_price: formData.get("compare_at_price") || "",
     stock: formData.get("stock") || "0",
     status: formData.get("status"),
   });
@@ -36,9 +36,9 @@ export async function createProduct(
   }
 
   const price = parsed.data.price.trim() ? Number(parsed.data.price) : null;
-  const stock = Number(parsed.data.stock);
-  if ((price !== null && (!Number.isFinite(price) || price < 0)) || !Number.isInteger(stock) || stock < 0) {
-    return { status: "error", message: "Enter a valid non-negative price and whole-number stock quantity." };
+  const compareAtPrice=parsed.data.compare_at_price.trim()?Number(parsed.data.compare_at_price):null;\n  const stock = Number(parsed.data.stock);
+  if ((price !== null && (!Number.isFinite(price) || price < 0)) || (compareAtPrice!==null&&(!Number.isFinite(compareAtPrice)||compareAtPrice<0||(price!==null&&compareAtPrice<=price))) || !Number.isInteger(stock) || stock < 0) {
+    return { status: "error", message: "Enter valid prices (the old price must be higher than the selling price) and a whole-number stock quantity." };
   }
 
   const image = formData.get("image");
