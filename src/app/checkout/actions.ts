@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth";
 import { sendOrderEmail } from "@/lib/notifications/order-email";
+import { availablePaymentProviders } from "@/lib/payments/providers";
 
 const checkoutSchema = z.object({
   customerName: z.string().trim().min(2).max(120),
@@ -48,6 +49,9 @@ export async function placeOrder(_previous: CheckoutState, formData: FormData): 
   }
 
   const { db } = await requireUser();
+  if (!(await availablePaymentProviders()).length) {
+    return { error: "Online payment is temporarily unavailable. Please contact CCTV Care before placing an order." };
+  }
   const { data, error } = await db.rpc("create_customer_order", {
     p_items: safeItems,
     p_customer_name: parsed.data.customerName,
