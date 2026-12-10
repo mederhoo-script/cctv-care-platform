@@ -40,7 +40,7 @@ export async function updateProduct(formData: FormData): Promise<void> {
     redirect(`/admin/products/${parsed.data.id}?notice=Enter%20a%20valid%20whole-number%20stock%20quantity.`);
   }
 
-  if(compareAtPrice!==null&&(!Number.isFinite(compareAtPrice)||compareAtPrice<0||(price!==null&&compareAtPrice<=price)))redirect(`/admin/products/${parsed.data.id}?notice=Old%20price%20must%20be%20higher%20than%20selling%20price.`);\n\n  const { db } = await requireAdmin();
+  if(compareAtPrice!==null&&(price===null||!Number.isFinite(compareAtPrice)||compareAtPrice<0||compareAtPrice<=price))redirect(`/admin/products/${parsed.data.id}?notice=Old%20price%20must%20be%20higher%20than%20selling%20price.`);\n\n  const { db } = await requireAdmin();
   const { error } = await db.from("products").update({
     name: parsed.data.name,
     slug: parsed.data.slug,
