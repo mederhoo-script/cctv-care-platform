@@ -276,8 +276,22 @@ export async function verifyProviderPayment(
 
 export async function testPaymentGatewayConnection(provider: PaymentProvider): Promise<string> {
   const config = await getGatewayConfig(provider);
-  if (provider === "monnify" ? (!config.apiKey || !config.secretKey || !config.contractCode) : (!config.secretKey || !config.webhookSecret)) throw new Error("Save complete gateway credentials before testing.");
+  if (provider === "monnify" && (!config.apiKey || !config.secretKey || !config.contractCode)) {
+    throw new Error("Save the Monnify API key, secret key and contract code before testing.");
+  }
+  if (provider === "flutterwave" && (!config.secretKey || !config.webhookSecret)) {
+    throw new Error("Save the Flutterwave secret key and webhook secret hash before testing.");
+  }
+  // Paystack's API connection test only needs its secret key. Its webhook
+  // signature is derived from the Paystack secret key; no separate webhook
+  // credential is required to authenticate API requests.
+  if (provider === "paystack" && !config.secretKey) {
+    throw new Error("Save your Paystack secret key before testing.");
+  }
   if (provider === "paystack") {
+    if (!/^sk_(test|live)_/.test(config.secretKey || "")) {
+      throw new Error("Paystack requires a secret key beginning with sk_test_ or sk_live_. Do not enter a pk_test_ or pk_live_ public key.");
+    }
     const response = await fetch("https://api.paystack.co/balance", {
       headers: { Authorization: `Bearer ${config.secretKey}` }, cache: "no-store",
     });
