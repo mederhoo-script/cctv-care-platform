@@ -34,7 +34,9 @@ export async function updateProduct(formData: FormData): Promise<void> {
 
   if (!parsed.success) redirect("/admin/products?notice=Please%20check%20the%20product%20details.");
   const price = parsed.data.price.trim() ? Number(parsed.data.price) : null;
-  const compareAtPrice=parsed.data.compare_at_price.trim()?Number(parsed.data.compare_at_price):null;
+  const compareAtPrice = parsed.data.compare_at_price.trim()
+    ? Number(parsed.data.compare_at_price)
+    : null;
   const stock = Number(parsed.data.stock);
   if (price !== null && (!Number.isFinite(price) || price < 0)) {
     redirect(`/admin/products/${parsed.data.id}?notice=Enter%20a%20valid%20non-negative%20price.`);

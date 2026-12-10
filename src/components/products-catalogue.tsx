@@ -12,7 +12,7 @@ type Product = {
   description: string;
   brand: string | null;
   price: number | null;
-  compare_at_price:number|null;
+  compare_at_price: number | null;
   currency: string;
   imageUrl: string | null;
   is_featured: boolean;

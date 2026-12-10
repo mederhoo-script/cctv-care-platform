@@ -38,7 +38,9 @@ export async function createProduct(
   }
 
   const price = parsed.data.price.trim() ? Number(parsed.data.price) : null;
-  const compareAtPrice=parsed.data.compare_at_price.trim()?Number(parsed.data.compare_at_price):null;
+  const compareAtPrice = parsed.data.compare_at_price.trim()
+    ? Number(parsed.data.compare_at_price)
+    : null;
   const stock = Number(parsed.data.stock);
   if ((price !== null && (!Number.isFinite(price) || price < 0)) || (compareAtPrice!==null&&(price===null||!Number.isFinite(compareAtPrice)||compareAtPrice<0||compareAtPrice<=price)) || !Number.isInteger(stock) || stock < 0) {
     return { status: "error", message: "Enter valid prices (the old price must be higher than the selling price) and a whole-number stock quantity." };
