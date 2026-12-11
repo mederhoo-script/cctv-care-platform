@@ -107,13 +107,17 @@ export function HomeProductCarousel({
           View all products <ArrowUpRight size={14} />
         </Link>
       </div>
-      <div className="home-product-rail-scroll" aria-label="Featured products">
+      <div className="home-product-rail-scroll" aria-label="Featured products" onWheel={(event) => {
+        if (Math.abs(event.deltaY) > Math.abs(event.deltaX)) {
+          event.preventDefault();
+          event.currentTarget.scrollLeft += event.deltaY;
+        }
+      }}>
         <div className="home-product-rail-track">
           {Array.from({ length: 2 }, (_, groupIndex) => (
             <div
               className="home-product-rail-group"
               key={`product-group-${groupIndex}`}
-              ref={groupIndex === 0 ? firstGroup : undefined}
               aria-hidden={groupIndex > 0 ? true : undefined}
             >
               {products.map((product) => renderProduct(product, groupIndex > 0))}
