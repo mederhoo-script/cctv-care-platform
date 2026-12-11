@@ -1310,31 +1310,29 @@ main {
 .category-carousel-track,.category-carousel-group,.home-product-rail-track,.home-product-rail-group{will-change:scroll-position;}
 
 
-/* Compositor-driven marquee: keeps autoplay smooth when mobile browsers throttle JavaScript. */
-@keyframes cctv-product-marquee { from { transform:translate3d(0,0,0); } to { transform:translate3d(-50%,0,0); } }
-@keyframes cctv-category-marquee { from { transform:translate3d(0,0,0); } to { transform:translate3d(-50%,0,0); } }
-.home-product-rail-track { width:max-content; gap:0; animation:cctv-product-marquee 46s linear infinite; will-change:transform; }
-.home-product-rail-group { margin-right:0; }
-.category-carousel-track { width:max-content; gap:0; animation:cctv-category-marquee 52s linear infinite; will-change:transform; }
-.category-carousel-group { margin-right:0; }
-.home-product-rail-scroll:hover .home-product-rail-track,
-.home-product-rail-scroll:focus-within .home-product-rail-track,
-.category-carousel-scroll:hover .category-carousel-track,
-.category-carousel-scroll:focus-within .category-carousel-track { animation-play-state:paused; }
-@media(prefers-reduced-motion:reduce) { .home-product-rail-track,.category-carousel-track { animation:none; } }
-
-
-/* During a manual swipe, temporarily hand control to native scrolling and loop at either edge. */
-.home-product-rail-scroll.is-manually-scrolling .home-product-rail-track,
-.category-carousel-scroll.is-manually-scrolling .category-carousel-track {
-  animation:none !important;
-  transform:none !important;
-}
+/* One scroll position controls both autoplay and touch/trackpad interaction. */
 .home-product-rail-scroll,.category-carousel-scroll {
   overflow-x:auto;
   overscroll-behavior-x:contain;
   -webkit-overflow-scrolling:touch;
   touch-action:pan-x pan-y;
   scrollbar-width:none;
+  scroll-behavior:auto;
 }
 .home-product-rail-scroll::-webkit-scrollbar,.category-carousel-scroll::-webkit-scrollbar { display:none; }
+.home-product-rail-track,.category-carousel-track {
+  display:flex;
+  width:max-content;
+  gap:0;
+  animation:none !important;
+  transform:none !important;
+  will-change:auto;
+}
+.home-product-rail-group,.category-carousel-group {
+  display:flex;
+  flex:0 0 auto;
+  margin:0;
+}
+@media(prefers-reduced-motion:reduce) {
+  .home-product-rail-scroll,.category-carousel-scroll { scroll-behavior:auto; }
+}

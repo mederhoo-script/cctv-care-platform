@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { Camera, ArrowUpRight, Tag } from "lucide-react";
 import { AddToCartButton } from "@/components/cart/cart-controls";
 
@@ -35,28 +35,49 @@ export function HomeProductCarousel({
   products: Product[];
   showPrices?: boolean;
 }) {
-  const manualTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const beginManualScroll = (node: HTMLDivElement) => {
-    node.classList.add("is-manually-scrolling");
-    if (manualTimer.current) clearTimeout(manualTimer.current);
-    const firstGroup = node.querySelector(true ? ".home-product-rail-group" : ".category-carousel-group") as HTMLElement | null;
-    const loopWidth = firstGroup?.offsetWidth ?? 0;
-    if (loopWidth > 0 && (node.scrollLeft < loopWidth * 0.5 || node.scrollLeft > loopWidth * 1.5)) {
-      node.scrollLeft = loopWidth;
-    }
+  const railRef = useRef<HTMLDivElement>(null);
+  const pausedRef = useRef(false);
+  const resumeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    const node = railRef.current;
+    if (!node || products.length < 2) return;
+    let frame = 0;
+    let previousTime = 0;
+    const speed = 48;
+
+    const animate = (time: number) => {
+      if (!previousTime) previousTime = time;
+      const elapsed = Math.min((time - previousTime) / 1000, 0.05);
+      previousTime = time;
+      if (!pausedRef.current) {
+        const group = node.querySelector(".home-product-rail-group") as HTMLElement | null;
+        const loopWidth = group?.offsetWidth ?? 0;
+        if (loopWidth > 0) {
+          node.scrollLeft += speed * elapsed;
+          if (node.scrollLeft >= loopWidth) node.scrollLeft -= loopWidth;
+        }
+      }
+      frame = requestAnimationFrame(animate);
+    };
+
+    frame = requestAnimationFrame(animate);
+    return () => {
+      cancelAnimationFrame(frame);
+      if (resumeTimer.current) clearTimeout(resumeTimer.current);
+    };
+  }, [products.length]);
+
+  const pauseForManualScroll = () => {
+    pausedRef.current = true;
+    if (resumeTimer.current) clearTimeout(resumeTimer.current);
   };
-  const keepManualLoop = (node: HTMLDivElement) => {
-    if (!node.classList.contains("is-manually-scrolling")) return;
-    const firstGroup = node.querySelector(true ? ".home-product-rail-group" : ".category-carousel-group") as HTMLElement | null;
-    const loopWidth = firstGroup?.offsetWidth ?? 0;
-    if (!loopWidth) return;
-    if (node.scrollLeft < loopWidth * 0.5) node.scrollLeft += loopWidth;
-    else if (node.scrollLeft > loopWidth * 1.5) node.scrollLeft -= loopWidth;
-    if (manualTimer.current) clearTimeout(manualTimer.current);
-    manualTimer.current = setTimeout(() => {
-      node.scrollLeft = 0;
-      node.classList.remove("is-manually-scrolling");
-    }, 1800);
+  const resumeAfterManualScroll = () => {
+    if (resumeTimer.current) clearTimeout(resumeTimer.current);
+    resumeTimer.current = setTimeout(() => {
+      pausedRef.current = false;
+      resumeTimer.current = null;
+    }, 1100);
   };
 
   const renderProduct = (p: Product, duplicate = false) => {
@@ -131,7 +152,9 @@ export function HomeProductCarousel({
           View all products <ArrowUpRight size={14} />
         </Link>
       </div>
-      <div className="home-product-rail-scroll" aria-label="Featured products" onPointerDown={(event) => beginManualScroll(event.currentTarget)} onPointerUp={(event) => keepManualLoop(event.currentTarget)} onPointerCancel={(event) => keepManualLoop(event.currentTarget)} onScroll={(event) => keepManualLoop(event.currentTarget)} onWheel={(event) => {
+      <div ref={railRef} className="home-product-rail-scroll" aria-label="Featured products" onPointerDown={pauseForManualScroll} onPointerUp={resumeAfterManualScroll} onPointerCancel={resumeAfterManualScroll} onScroll={() => { if (pausedRef.current) resumeAfterManualScroll(); }} onWheel={(event) => {
+        pauseForManualScroll();
+        resumeAfterManualScroll();
         if (Math.abs(event.deltaY) > Math.abs(event.deltaX)) {
           event.preventDefault();
           event.currentTarget.scrollLeft += event.deltaY;
