@@ -1110,3 +1110,37 @@ main {
   .products-hero-content p { font-size: 12px; }
   .products-manage-link { margin-top: 11px; padding: 8px 11px; }
 }
+
+
+/* Remove excess vertical whitespace from the CCTV Care Store catalogue. */
+.pagehero.image-pagehero.pagehero-products {
+  min-height: 0;
+  padding: 25px 0 27px;
+}
+.pagehero-products .products-hero-content .eyebrow { display:block; margin:0 0 5px; }
+.pagehero-products .products-hero-content h1 { margin:0 0 6px; line-height:1.08; }
+.pagehero-products .products-hero-content p { margin:0; line-height:1.35; }
+.pagehero-products .products-manage-link { margin-top:9px; }
+.products-page-shell { min-height:0; padding:7px 0 28px; }
+.products-page-shell .marketplace-toolbar { margin:0 0 5px; gap:8px; }
+.products-page-shell .catalogue-search,
+.products-page-shell .catalogue-select { min-height:42px; }
+.products-page-shell .catalogue-category-tabs { gap:7px; margin:3px 0 4px; padding:2px 0 6px; }
+.products-page-shell .catalogue-category-tabs button { padding:7px 12px; line-height:1.2; }
+.products-page-shell .catalogue-results-row { margin:0 0 8px; min-height:20px; }
+.products-page-shell .catalogue-count { margin:0; }
+@media(max-width:700px) {
+  .pagehero.image-pagehero.pagehero-products { min-height:0; padding:15px 0 17px; }
+  .pagehero-products .products-hero-content h1 { margin:0 0 4px; font-size:24px; line-height:1.08; }
+  .pagehero-products .products-hero-content p { font-size:11px; line-height:1.3; }
+  .pagehero-products .products-hero-content .eyebrow { margin-bottom:4px; font-size:9px; }
+  .pagehero-products .products-manage-link { margin-top:7px; padding:6px 9px; font-size:10px; }
+  .products-page-shell { padding:5px 0 20px; }
+  .products-page-shell .marketplace-toolbar { gap:6px; margin:0 0 3px; }
+  .products-page-shell .catalogue-search,
+  .products-page-shell .catalogue-select { min-height:38px; padding:0 10px; }
+  .products-page-shell .catalogue-category-tabs { gap:6px; margin:2px 0 3px; padding:1px 0 5px; }
+  .products-page-shell .catalogue-category-tabs button { padding:6px 10px; font-size:10px; }
+  .products-page-shell .catalogue-results-row { margin:0 0 7px; font-size:10px; }
+  .products-page-shell .catalogue-results-row>span { font-size:9px; }
+}
