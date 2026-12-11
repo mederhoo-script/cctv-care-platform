@@ -1,14 +1,16 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 
+function safeNext(value: string | null) {
+  if (!value || !value.startsWith("/") || value.startsWith("//")) return "/account";
+  if (value === "/checkout" || value === "/account" || value === "/reset-password" || value === "/account/orders") return value;
+  return "/account";
+}
+
 export async function GET(request: NextRequest) {
   const url = new URL(request.url);
   const code = url.searchParams.get("code");
-  const requestedNext = url.searchParams.get("next");
-  // Only allow destinations used by the application; never accept an arbitrary redirect URL.
-  const next = requestedNext === "/reset-password" || requestedNext === "/account"
-    ? requestedNext
-    : "/account";
+  const next = safeNext(url.searchParams.get("next"));
 
   if (code) {
     const db = await createClient();
