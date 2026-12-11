@@ -987,3 +987,35 @@ main {
   opacity: .65;
   cursor: wait;
 }
+
+
+/* Make auth page navigation links look and behave like real secondary buttons */
+.auth .formbox .auth-switch-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  margin: 8px 4px 2px 0;
+  padding: 9px 16px;
+  border: 1px solid #1677e8;
+  border-radius: 9px;
+  background: #fff;
+  color: #1265c4;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 2px 5px rgba(7, 27, 53, .08);
+  transition: background .18s ease, color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+.auth .formbox .auth-switch-link:hover {
+  background: #eaf3ff;
+  color: #084f9f;
+  box-shadow: 0 4px 10px rgba(22, 119, 232, .16);
+  transform: translateY(-1px);
+}
+.auth .formbox .auth-switch-link:focus-visible {
+  outline: 3px solid #9bc8ff;
+  outline-offset: 3px;
+}
