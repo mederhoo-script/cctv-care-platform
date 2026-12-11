@@ -57,12 +57,15 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
 
   return (
     <>
-      <section className={`products-page-shell ${catalogueProducts.length > 0 ? "has-products" : "is-empty"}`}><div className="container">
-        <div className="products-page-heading">
-          <div><span className="eyebrow">CCTV Care Store</span><h1>Shop security products</h1></div>
+      <section className="pagehero image-pagehero pagehero-products">
+        <div className="container products-hero-content">
+          <span className="eyebrow">CCTV Care Store</span>
+          <h1>Shop security products</h1>
           <p>Explore cameras, recording systems and accessories.</p>
+          {canManageProducts && <Link className="products-manage-link" href="/admin/products">Manage catalogue <span aria-hidden="true">→</span></Link>}
         </div>
-        {canManageProducts && <p className="admin-catalogue-link"><Link className="text-link" href="/admin/products">Manage catalogue →</Link></p>}
+      </section>
+      <section className={`products-page-shell ${catalogueProducts.length > 0 ? "has-products" : "is-empty"}`}><div className="container">
         {catalogueProducts.length > 0 ? (
           <>
             <div className="heading"><h2>{selectedCategory ? selectedCategory.name : "Find the right equipment"}</h2>

@@ -1077,3 +1077,36 @@ main {
 @media(max-width:900px){.orders-entry{display:none}}
 @media(max-width:700px){.account-welcome{align-items:flex-start;flex-direction:column;padding:22px}.account-welcome-actions{width:100%;justify-content:stretch}.account-welcome-actions .button{flex:1 1 150px}}
 @media(max-width:560px){.account-welcome-actions{display:grid;grid-template-columns:1fr 1fr}.account-welcome-actions .button{width:100%;padding:11px 10px;font-size:12px}}
+
+/* Image-led CCTV Care Store catalogue hero. */
+.pagehero-products {
+  min-height: 230px;
+  display: flex;
+  align-items: center;
+  background-image: url("https://images.unsplash.com/photo-1558008258-3256797b43f3?auto=format&fit=crop&w=2000&q=85");
+  background-position: center 46%;
+}
+.products-hero-content { position: relative; z-index: 1; }
+.products-hero-content .eyebrow { color: #a8d2ff; }
+.products-hero-content h1 { max-width: 720px; }
+.products-hero-content p { max-width: 580px; }
+.products-manage-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 9px 14px;
+  border: 1px solid rgba(255,255,255,.55);
+  border-radius: 8px;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  background: rgba(5,20,38,.35);
+}
+.products-manage-link:hover { background: rgba(255,255,255,.16); }
+@media(max-width:700px) {
+  .pagehero-products { min-height: 190px; padding: 28px 0; background-position: center; }
+  .products-hero-content h1 { font-size: 29px; }
+  .products-hero-content p { font-size: 12px; }
+  .products-manage-link { margin-top: 11px; padding: 8px 11px; }
+}
