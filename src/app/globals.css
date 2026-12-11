@@ -1064,3 +1064,16 @@ main {
   .account-admin-links { grid-template-columns:1fr; }
   .account-profile-panel .formbox > button { width:100%; }
 }
+
+
+/* Orders shortcut and account shopping actions */
+.orders-entry{display:inline-flex;align-items:center;gap:6px;color:var(--navy);font-size:13px;font-weight:700;white-space:nowrap}
+.orders-entry:hover,.account-entry:hover{color:var(--blue)}
+.mobile-orders-link{display:flex;align-items:center;gap:8px}
+.account-welcome-actions{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+.account-welcome-actions .button{min-height:44px;align-items:center;justify-content:center}
+.account-shopping-button{box-shadow:0 4px 12px rgba(22,119,232,.18)}
+@media(max-width:1100px){.orders-entry span{display:none}.orders-entry{width:36px;height:36px;justify-content:center;border:1px solid var(--line);border-radius:9px}}
+@media(max-width:900px){.orders-entry{display:none}}
+@media(max-width:700px){.account-welcome{align-items:flex-start;flex-direction:column;padding:22px}.account-welcome-actions{width:100%;justify-content:stretch}.account-welcome-actions .button{flex:1 1 150px}}
+@media(max-width:560px){.account-welcome-actions{display:grid;grid-template-columns:1fr 1fr}.account-welcome-actions .button{width:100%;padding:11px 10px;font-size:12px}}
