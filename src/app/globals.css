@@ -1302,3 +1302,5 @@ main {
 .home-product-rail-group { display:flex; flex:0 0 auto; align-items:stretch; gap:11px; margin-right:11px; }
 .home-rail-product { scroll-snap-align:none; }
 @media(max-width:700px) { .home-product-rail-group { gap:8px; margin-right:8px; } }
+
+.image-saved-note{display:inline-flex;align-items:center;gap:6px;width:fit-content;margin-top:5px;padding:6px 10px;border:1px solid #b7e4ca;border-radius:8px;background:#effaf3;color:#17643a;font-size:11px;font-weight:600;line-height:1.4}
