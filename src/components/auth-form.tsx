@@ -110,9 +110,9 @@ export function AuthForm({ mode, notice }: { mode: Mode; notice?: string }) {
 
       <p className="note">
         {mode === "login" ? (
-          <>New here? <Link href="/register">Create an account</Link> · <Link href="/forgot-password">Forgot password?</Link></>
+          <>New here? <Link className="auth-switch-link" href="/register">Create an account</Link> · <Link className="auth-switch-link" href="/forgot-password">Forgot password?</Link></>
         ) : mode === "update" ? (
-          <Link href="/login">Back to sign in</Link>
+          <Link className="auth-switch-link" href="/login">Back to sign in</Link>
         ) : (
           <Link href="/login">Back to sign in</Link>
         )}
