@@ -57,7 +57,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
 
   return (
     <>
-      <section className="products-page-shell"><div className="container">
+      <section className={`products-page-shell ${catalogueProducts.length > 0 ? "has-products" : "is-empty"}`}><div className="container">
         <div className="products-page-heading">
           <div><span className="eyebrow">CCTV Care Store</span><h1>Shop security products</h1></div>
           <p>Explore cameras, recording systems and accessories.</p>
