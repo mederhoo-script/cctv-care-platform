@@ -1240,3 +1240,18 @@ main {
   .products-page-shell .marketplace-category-name { margin-bottom:3px; }
   .products-page-shell .marketplace-card-actions { margin-top:3px; }
 }
+
+
+/* Brighten photographic backgrounds across the site without sacrificing text contrast. */
+.pagehero.image-pagehero::before {
+  background: linear-gradient(90deg, rgba(5, 15, 32, .58), rgba(5, 15, 32, .38) 58%, rgba(5, 15, 32, .20));
+}
+.hero-photo-shade {
+  background: linear-gradient(180deg, rgba(3, 17, 33, 0) 38%, rgba(3, 17, 33, .48) 100%);
+}
+.service-image-card:before {
+  background: linear-gradient(180deg, rgba(4, 18, 34, .02) 0%, rgba(4, 18, 34, .52) 100%);
+}
+.category-photo-shade {
+  background: linear-gradient(180deg, transparent 28%, rgba(3, 16, 31, .54) 100%);
+}
