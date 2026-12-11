@@ -36,6 +36,7 @@ export function HomeProductCarousel({
   showPrices?: boolean;
 }) {
   const viewport = useRef<HTMLDivElement>(null);
+  const firstGroup = useRef<HTMLDivElement>(null);
   const pauseUntil = useRef(0);
   const dragging = useRef(false);
 
@@ -43,6 +44,7 @@ export function HomeProductCarousel({
     const node = viewport.current;
     if (
       !node ||
+      !firstGroup.current ||
       products.length < 2 ||
       window.matchMedia("(prefers-reduced-motion: reduce)").matches
     ) {
@@ -55,11 +57,17 @@ export function HomeProductCarousel({
 
     const tick = (time: number) => {
       if (previousTime && time > pauseUntil.current && !dragging.current) {
-        const loopWidth = node.scrollWidth / 2;
-        if (loopWidth > node.clientWidth) {
-          node.scrollLeft += ((time - previousTime) / 1000) * speed;
-          if (node.scrollLeft >= loopWidth) {
-            node.scrollLeft -= loopWidth;
+        const group = firstGroup.current;
+        const track = node.querySelector(".home-product-rail-track") as HTMLElement | null;
+        if (group && track) {
+          const groupStyle = window.getComputedStyle(group);
+          const trackStyle = window.getComputedStyle(track);
+          const loopWidth = group.getBoundingClientRect().width +
+            (parseFloat(groupStyle.marginRight) || 0) +
+            (parseFloat(trackStyle.columnGap) || 0);
+          if (loopWidth > 0) {
+            node.scrollLeft += ((time - previousTime) / 1000) * speed;
+            if (node.scrollLeft >= loopWidth) node.scrollLeft %= loopWidth;
           }
         }
       }
@@ -176,8 +184,16 @@ export function HomeProductCarousel({
         }}
       >
         <div className="home-product-rail-track">
-          {products.map((product) => renderProduct(product))}
-          {products.map((product) => renderProduct(product, true))}
+          {Array.from({ length: 8 }, (_, groupIndex) => (
+            <div
+              className="home-product-rail-group"
+              key={`product-group-${groupIndex}`}
+              ref={groupIndex === 0 ? firstGroup : undefined}
+              aria-hidden={groupIndex > 0 ? true : undefined}
+            >
+              {products.map((product) => renderProduct(product, groupIndex > 0))}
+            </div>
+          ))}
         </div>
       </div>
     </section>

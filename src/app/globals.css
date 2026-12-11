@@ -1294,3 +1294,11 @@ main {
 @media(prefers-reduced-motion:reduce) {
   .product-save-toast { animation: none; }
 }
+
+
+/* Keep the featured-product rail moving smoothly, including with a small catalogue. */
+.home-product-rail-scroll { scroll-snap-type: none; }
+.home-product-rail-track { gap: 0; }
+.home-product-rail-group { display:flex; flex:0 0 auto; align-items:stretch; gap:11px; margin-right:11px; }
+.home-rail-product { scroll-snap-align:none; }
+@media(max-width:700px) { .home-product-rail-group { gap:8px; margin-right:8px; } }
