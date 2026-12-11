@@ -1,4 +1,4 @@
-import Link from "next/link";
+timport Link from "next/link"
 import {ArrowRight,Camera,ClipboardCheck,Wrench} from "lucide-react";
 import { whatsapp } from "@/lib/site";
 import { getPublicHomepageSettings, getPublicStorefrontSettings } from "@/lib/site-settings";
