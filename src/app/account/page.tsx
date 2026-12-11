@@ -31,7 +31,10 @@ export default async function AccountPage() {
             <h1>Welcome{profile?.full_name ? `, ${profile.full_name}` : ""}</h1>
             <p>Signed in as <strong>{user.email}</strong></p>
           </div>
-          <Link className="button outline account-orders-button" href="/account/orders">View my orders</Link>
+          <div className="account-welcome-actions">
+            <Link className="button account-shopping-button" href="/products">Continue shopping</Link>
+            <Link className="button outline account-orders-button" href="/account/orders">View my orders</Link>
+          </div>
         </header>
 
         <div className="account-overview">
