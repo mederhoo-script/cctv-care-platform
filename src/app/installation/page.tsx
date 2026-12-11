@@ -27,7 +27,7 @@ const services = [
 export default function Page() {
   return (
     <>
-      <section className="pagehero installation-hero">
+      <section className="pagehero image-pagehero pagehero-installation installation-hero">
         <div className="container">
           <span className="eyebrow">Professional services</span>
           <h1>Professional CCTV installation</h1>
