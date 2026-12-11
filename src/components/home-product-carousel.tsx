@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef } from "react";
 import { Camera, ArrowUpRight, Tag } from "lucide-react";
 import { AddToCartButton } from "@/components/cart/cart-controls";
 
@@ -35,52 +34,6 @@ export function HomeProductCarousel({
   products: Product[];
   showPrices?: boolean;
 }) {
-  const viewport = useRef<HTMLDivElement>(null);
-  const firstGroup = useRef<HTMLDivElement>(null);
-  const pauseUntil = useRef(0);
-  const dragging = useRef(false);
-
-  useEffect(() => {
-    const node = viewport.current;
-    if (
-      !node ||
-      !firstGroup.current ||
-      products.length < 1
-    ) {
-      return;
-    }
-
-    let frame = 0;
-    let previousTime = 0;
-    const speed = 13; // pixels per second: deliberately slow and steady
-
-    const tick = (time: number) => {
-      if (previousTime && time > pauseUntil.current && !dragging.current) {
-        const group = firstGroup.current;
-        const track = node.querySelector(".home-product-rail-track") as HTMLElement | null;
-        if (group && track) {
-          const groupStyle = window.getComputedStyle(group);
-          const trackStyle = window.getComputedStyle(track);
-          const loopWidth = group.offsetWidth +
-            (parseFloat(groupStyle.marginRight) || 0) +
-            (parseFloat(trackStyle.columnGap) || 0);
-          if (loopWidth > 0) {
-            node.scrollLeft += ((time - previousTime) / 1000) * speed;
-            if (node.scrollLeft >= loopWidth) node.scrollLeft %= loopWidth;
-          }
-        }
-      }
-      previousTime = time;
-      frame = requestAnimationFrame(tick);
-    };
-
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-  }, [products.length]);
-
-  const pause = () => {
-    pauseUntil.current = performance.now() + 2600;
-  };
 
   const renderProduct = (p: Product, duplicate = false) => {
     const sale =
@@ -154,36 +107,9 @@ export function HomeProductCarousel({
           View all products <ArrowUpRight size={14} />
         </Link>
       </div>
-      <div
-        ref={viewport}
-        className="home-product-rail-scroll"
-        onPointerDown={() => {
-          dragging.current = true;
-          pause();
-        }}
-        onPointerUp={() => {
-          dragging.current = false;
-          pause();
-        }}
-        onPointerCancel={() => {
-          dragging.current = false;
-          pause();
-        }}
-        onPointerEnter={pause}
-        onPointerLeave={() => {
-          dragging.current = false;
-          pause();
-        }}
-        onWheel={(event) => {
-          if (Math.abs(event.deltaY) > Math.abs(event.deltaX)) {
-            event.preventDefault();
-            event.currentTarget.scrollLeft += event.deltaY;
-            pause();
-          }
-        }}
-      >
+      <div className="home-product-rail-scroll" aria-label="Featured products">
         <div className="home-product-rail-track">
-          {Array.from({ length: 8 }, (_, groupIndex) => (
+          {Array.from({ length: 2 }, (_, groupIndex) => (
             <div
               className="home-product-rail-group"
               key={`product-group-${groupIndex}`}
