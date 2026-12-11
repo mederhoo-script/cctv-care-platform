@@ -114,7 +114,7 @@ export function AuthForm({ mode, notice }: { mode: Mode; notice?: string }) {
         ) : mode === "update" ? (
           <Link className="auth-switch-link" href="/login">Back to sign in</Link>
         ) : (
-          <Link href="/login">Back to sign in</Link>
+          <Link className="auth-switch-link" href="/login">Back to sign in</Link>
         )}
       </p>
       {mode !== "update" && <p className="note">Trade accounts remain at retail access until reviewed and approved.</p>}
