@@ -1144,3 +1144,37 @@ main {
   .products-page-shell .catalogue-results-row { margin:0 0 7px; font-size:10px; }
   .products-page-shell .catalogue-results-row>span { font-size:9px; }
 }
+
+
+/* Compact two-row footer layout. */
+.footer { padding:24px 0 12px; }
+.footer .footgrid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:18px 34px;
+  align-items:start;
+}
+.footer .footgrid>div {
+  display:flex;
+  flex-direction:row;
+  align-items:center;
+  align-content:flex-start;
+  flex-wrap:wrap;
+  gap:6px 14px;
+  min-width:0;
+}
+.footer .footgrid>div h3 { flex:0 0 100%; margin:0 0 2px; }
+.footer .footgrid>div p { margin:0; }
+.footer .footgrid>div .brand { flex:0 0 100%; }
+.footer .footgrid>div a,
+.footer .footgrid>div span { font-size:11px; line-height:1.4; overflow-wrap:anywhere; }
+.footer .footbottom { margin-top:16px; padding-top:10px; }
+@media(max-width:560px) {
+  .footer { padding:19px 0 10px; }
+  .footer .footgrid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px 16px; }
+  .footer .footgrid>div { gap:5px 9px; }
+  .footer .footgrid>div a,
+  .footer .footgrid>div span,
+  .footer .footgrid>div p { font-size:10px; line-height:1.35; }
+  .footer .footbottom { margin-top:12px; font-size:9px; }
+}
