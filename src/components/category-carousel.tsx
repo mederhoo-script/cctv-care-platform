@@ -46,9 +46,21 @@ export function CategoryCarousel({ categories }: { categories: Category[] }) {
   const resumeAfterManualScroll = () => {
     if (resumeTimer.current) clearTimeout(resumeTimer.current);
     resumeTimer.current = setTimeout(() => {
+      // Continue from the current position; do not reset the rail.
       pausedRef.current = false;
       resumeTimer.current = null;
-    }, 1100);
+    }, 750);
+  };
+  const handleManualScroll = (node: HTMLDivElement) => {
+    if (!pausedRef.current) return;
+    const group = node.querySelector(".category-carousel-group") as HTMLElement | null;
+    const loopWidth = group?.offsetWidth ?? 0;
+    if (loopWidth > 0 && node.scrollLeft >= loopWidth) {
+      node.scrollLeft -= loopWidth;
+    } else if (loopWidth > 0 && node.scrollLeft < 0) {
+      node.scrollLeft += loopWidth;
+    }
+    resumeAfterManualScroll();
   };
   return (
     <div
@@ -58,7 +70,7 @@ export function CategoryCarousel({ categories }: { categories: Category[] }) {
       onPointerDown={pauseForManualScroll}
       onPointerUp={resumeAfterManualScroll}
       onPointerCancel={resumeAfterManualScroll}
-      onScroll={() => { if (pausedRef.current) resumeAfterManualScroll(); }}
+      onScroll={(event) => handleManualScroll(event.currentTarget)}
       onWheel={(event) => {
         pauseForManualScroll();
         resumeAfterManualScroll();

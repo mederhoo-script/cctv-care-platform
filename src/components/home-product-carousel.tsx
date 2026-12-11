@@ -75,9 +75,21 @@ export function HomeProductCarousel({
   const resumeAfterManualScroll = () => {
     if (resumeTimer.current) clearTimeout(resumeTimer.current);
     resumeTimer.current = setTimeout(() => {
+      // Continue from the current position; do not reset the rail.
       pausedRef.current = false;
       resumeTimer.current = null;
-    }, 1100);
+    }, 750);
+  };
+  const handleManualScroll = (node: HTMLDivElement) => {
+    if (!pausedRef.current) return;
+    const group = node.querySelector(".home-product-rail-group") as HTMLElement | null;
+    const loopWidth = group?.offsetWidth ?? 0;
+    if (loopWidth > 0 && node.scrollLeft >= loopWidth) {
+      node.scrollLeft -= loopWidth;
+    } else if (loopWidth > 0 && node.scrollLeft < 0) {
+      node.scrollLeft += loopWidth;
+    }
+    resumeAfterManualScroll();
   };
 
   const renderProduct = (p: Product, duplicate = false) => {
@@ -152,7 +164,7 @@ export function HomeProductCarousel({
           View all products <ArrowUpRight size={14} />
         </Link>
       </div>
-      <div ref={railRef} className="home-product-rail-scroll" aria-label="Featured products" onPointerDown={pauseForManualScroll} onPointerUp={resumeAfterManualScroll} onPointerCancel={resumeAfterManualScroll} onScroll={() => { if (pausedRef.current) resumeAfterManualScroll(); }} onWheel={(event) => {
+      <div ref={railRef} className="home-product-rail-scroll" aria-label="Featured products" onPointerDown={pauseForManualScroll} onPointerUp={resumeAfterManualScroll} onPointerCancel={resumeAfterManualScroll} onScroll={(event) => handleManualScroll(event.currentTarget)} onWheel={(event) => {
         pauseForManualScroll();
         resumeAfterManualScroll();
         if (Math.abs(event.deltaY) > Math.abs(event.deltaX)) {
