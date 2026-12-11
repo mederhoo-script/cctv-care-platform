@@ -6,7 +6,7 @@ import {CartProvider} from "@/components/cart/cart-provider";
 import {getPublicSeoSettings,getPublicBrandSettings,getPublicPromotionSettings} from "@/lib/site-settings";
 import {StorefrontOverlays} from "@/components/storefront-overlays";
 
-export async function generateMetadata():Promise<Metadata>{const seo=await getPublicSeoSettings();return {title:{default:seo.title,template:"%s | CCTV Care"},description:seo.description,keywords:seo.keywords.split(",").map(value=>value.trim()).filter(Boolean),metadataBase:new URL(process.env.NEXT_PUBLIC_SITE_URL||"http://localhost:3000")};}
+export async function generateMetadata():Promise<Metadata>{const seo=await getPublicSeoSettings();return {title:{default:seo.title,template:"%s | CCTV Care"},description:seo.description,keywords:seo.keywords.split(",").map(value=>value.trim()).filter(Boolean),metadataBase:new URL(process.env.NEXT_PUBLIC_SITE_URL||"http://localhost:3000"),icons:{icon:"/logo.jpg",shortcut:"/logo.jpg",apple:"/logo.jpg"}};}
 
 export default async function Layout({children}:{children:React.ReactNode}) {
   const [brand,promotion]=await Promise.all([getPublicBrandSettings(),getPublicPromotionSettings()]);
