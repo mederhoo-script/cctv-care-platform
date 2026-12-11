@@ -753,3 +753,5 @@ main {
  .products-page-shell .marketplace-price-block{margin:7px 0 3px}
  .products-page-shell .marketplace-card-actions{gap:6px}
 }
+
+.products-page-shell.is-empty .heading{display:block}
