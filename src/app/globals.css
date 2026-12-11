@@ -1206,3 +1206,37 @@ main {
   .products-page-shell .marketplace-card-actions .cart-add-button { min-height:30px; font-size:10px; }
   .products-page-shell .marketplace-details-link { min-height:27px; font-size:9px; }
 }
+
+
+/* Remove unused vertical gaps inside catalogue product cards. */
+.products-page-shell .marketplace-product-card {
+  display:flex;
+  flex-direction:column;
+  align-self:start;
+  height:auto;
+  min-height:0;
+}
+.products-page-shell .marketplace-product-image-link { flex:0 0 auto; }
+.products-page-shell .marketplace-product-body {
+  display:flex;
+  flex-direction:column;
+  gap:0;
+  padding:8px;
+}
+.products-page-shell .marketplace-product-body .marketplace-brand { margin:0 0 2px; line-height:1.2; }
+.products-page-shell .marketplace-product-body h3 { min-height:0; margin:0 0 3px; }
+.products-page-shell .marketplace-product-description {
+  min-height:0;
+  margin:0 0 4px;
+  line-height:1.3;
+}
+.products-page-shell .marketplace-price-block { min-height:0; margin:3px 0; }
+.products-page-shell .marketplace-category-name { margin:0 0 4px; line-height:1.2; }
+.products-page-shell .marketplace-card-actions { margin-top:4px; gap:4px; }
+@media(max-width:700px) {
+  .products-page-shell .marketplace-product-body { padding:6px; }
+  .products-page-shell .marketplace-product-description { margin-bottom:3px; }
+  .products-page-shell .marketplace-price-block { margin:2px 0; }
+  .products-page-shell .marketplace-category-name { margin-bottom:3px; }
+  .products-page-shell .marketplace-card-actions { margin-top:3px; }
+}
