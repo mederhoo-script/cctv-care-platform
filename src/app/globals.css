@@ -950,3 +950,40 @@ main {
   .pagehero.image-pagehero { padding: 30px 0 34px; background-position: center; }
   .pagehero.image-pagehero h1 { margin-top: 7px; }
 }
+
+
+/* Clear, accessible account-switch links on login and registration forms. */
+.auth .formbox .auth-switch-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 3px 8px;
+  margin: 0 2px;
+  border-radius: 6px;
+  color: #075fc4;
+  font-weight: 800;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.auth .formbox .auth-switch-link:hover {
+  color: #03458f;
+  background: #eaf3ff;
+}
+.auth .formbox .auth-switch-link:focus-visible {
+  outline: 3px solid #9bc8ff;
+  outline-offset: 2px;
+}
+.auth .formbox > button.button {
+  width: 100%;
+  min-height: 46px;
+  justify-content: center;
+  border: 0;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(22,119,232,.2);
+}
+.auth .formbox > button.button:disabled {
+  opacity: .65;
+  cursor: wait;
+}
