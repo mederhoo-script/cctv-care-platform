@@ -12,7 +12,7 @@ export function CategoryCarousel({categories}:{categories:Category[]}){
     const tick=(time:number)=>{
       if(time>pauseUntil.current){
         const midpoint=node.scrollWidth/2;
-        if(midpoint>0){node.scrollLeft+=0.32;if(node.scrollLeft>=midpoint)node.scrollLeft-=midpoint;}
+        if(midpoint>0){node.scrollLeft+=0.13;if(node.scrollLeft>=midpoint)node.scrollLeft-=midpoint;}
       }
       frame=requestAnimationFrame(tick);
     };
