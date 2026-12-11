@@ -1336,3 +1336,126 @@ main {
 @media(prefers-reduced-motion:reduce) {
   .home-product-rail-scroll,.category-carousel-scroll { scroll-behavior:auto; }
 }
+
+
+/* Desktop-only overlay and control collision fixes. */
+@media (min-width: 701px) {
+  /* Let the complete hero panel and its bottom metrics determine their own height. */
+  .hero-visual {
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+    align-self: center;
+  }
+  .hero-photo {
+    height: 370px;
+    min-height: 0;
+  }
+  .hero-photo-caption {
+    bottom: 24px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: linear-gradient(90deg, rgba(3, 17, 33, .48), rgba(3, 17, 33, .12));
+  }
+  .hero-visual-footer {
+    min-width: 0;
+    flex-wrap: wrap;
+    align-items: center;
+    row-gap: 8px;
+    line-height: 1.5;
+    padding: 15px 7px 8px;
+  }
+  .hero-visual-footer span {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  /* Increase image scrims while keeping overlay copy above the gradient. */
+  .service-image-card:before {
+    z-index: 0;
+    background: linear-gradient(
+      180deg,
+      rgba(3, 15, 30, .24) 0%,
+      rgba(3, 15, 30, .48) 42%,
+      rgba(3, 15, 30, .94) 100%
+    );
+  }
+  .service-card-content,
+  .service-image-fallback-icon {
+    position: relative;
+    z-index: 1;
+  }
+  .category-photo-shade {
+    background: linear-gradient(
+      180deg,
+      rgba(3, 16, 31, .12) 0%,
+      rgba(3, 16, 31, .48) 38%,
+      rgba(3, 16, 31, .94) 100%
+    );
+  }
+  .category-photo-copy {
+    padding: 12px;
+    border-radius: 10px;
+    background: linear-gradient(90deg, rgba(3, 16, 31, .62), rgba(3, 16, 31, .12));
+  }
+
+  /* Keep icons, labels and floating pills in distinct, non-overlapping boxes. */
+  .nav-actions {
+    min-width: 0;
+    flex-wrap: nowrap;
+    gap: 10px;
+  }
+  .nav-actions form {
+    display: flex;
+    min-width: 0;
+  }
+  .nav-actions .button,
+  .nav-actions form .button {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: max-content;
+    line-height: 1.25;
+    white-space: nowrap;
+  }
+  .nav-actions .button svg,
+  .nav-actions form .button svg {
+    display: block;
+    flex: 0 0 auto;
+    margin: 0;
+  }
+  .account-entry,
+  .orders-entry,
+  .admin-access-link {
+    flex: 0 0 auto;
+    gap: 7px;
+    line-height: 1.3;
+  }
+  .marketplace-discount,
+  .marketplace-featured {
+    z-index: 2;
+    max-width: calc(50% - 12px);
+    min-height: 23px;
+    padding: 5px 8px;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .sale-tag,
+  .product-tag {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    vertical-align: middle;
+    max-width: 100%;
+    min-height: 22px;
+    margin: 3px 4px 3px 0;
+    padding: 4px 8px;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+}
