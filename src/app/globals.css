@@ -1255,3 +1255,42 @@ main {
 .category-photo-shade {
   background: linear-gradient(180deg, transparent 28%, rgba(3, 16, 31, .54) 100%);
 }
+
+
+/* Bottom confirmation toast for newly created products. */
+.product-save-toast {
+  position: fixed;
+  z-index: 1000;
+  right: 24px;
+  bottom: 24px;
+  display: grid;
+  gap: 5px;
+  width: min(360px, calc(100vw - 32px));
+  padding: 16px 18px;
+  border: 1px solid #b7e4c7;
+  border-left: 4px solid #16a34a;
+  border-radius: 12px;
+  background: #fff;
+  color: #17324d;
+  box-shadow: 0 12px 36px rgba(7, 27, 53, .2);
+  animation: product-save-toast-in .22s ease-out;
+}
+.product-save-toast-label {
+  color: #64748b;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.product-save-toast strong { color: #166534; font-size: 14px; }
+.product-save-toast-name { color: #334155; font-size: 13px; overflow-wrap: anywhere; }
+@keyframes product-save-toast-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media(max-width:600px) {
+  .product-save-toast { right: 12px; bottom: 14px; width: calc(100vw - 24px); }
+}
+@media(prefers-reduced-motion:reduce) {
+  .product-save-toast { animation: none; }
+}

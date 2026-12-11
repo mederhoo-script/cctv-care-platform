@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { createProduct, type ProductAdminState } from "@/app/admin/products/actions";
 
 const initialProductAdminState: ProductAdminState = { status: "idle", message: "" };
@@ -9,12 +9,29 @@ type CategoryOption = { id: string; name: string };
 
 export function ProductAdminForm({ categories }: { categories: CategoryOption[] }) {
   const [state, action, pending] = useActionState(createProduct, initialProductAdminState);
+  const formRef = useRef<HTMLFormElement>(null);
+  const [showSuccessToast, setShowSuccessToast] = useState(false);
+
+  useEffect(() => {
+    if (state.status !== "success") return;
+    formRef.current?.reset();
+    setShowSuccessToast(true);
+    const timeout = window.setTimeout(() => setShowSuccessToast(false), 5000);
+    return () => window.clearTimeout(timeout);
+  }, [state.status, state.productName]);
 
   return (
-    <form className="formbox admin-product-form" action={action}>
+    <form ref={formRef} className="formbox admin-product-form" action={action}>
       <span className="eyebrow">Catalogue management</span>
       <h2>Add a product</h2>
-      {state.message && <p className="note" role="status">{state.message}</p>}
+      {state.status === "error" && state.message && <p className="note" role="alert">{state.message}</p>}
+      {showSuccessToast && (
+        <div className="product-save-toast" role="status" aria-live="polite">
+          <span className="product-save-toast-label">Add a product</span>
+          <strong>Product saved successfully.</strong>
+          {state.productName && <span className="product-save-toast-name">{state.productName}</span>}
+        </div>
+      )}
       <div className="field">
         <label htmlFor="product-name">Product name</label>
         <input id="product-name" name="name" minLength={2} maxLength={160} required />

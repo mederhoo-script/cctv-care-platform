@@ -20,7 +20,7 @@ const productSchema = z.object({
   status: z.enum(["draft", "active"]),
 });
 
-export type ProductAdminState = { status: "idle" | "success" | "error"; message: string };
+export type ProductAdminState = { status: "idle" | "success" | "error"; message: string; productName?: string };
 export async function createProduct(
   _previous: ProductAdminState,
   formData: FormData,
@@ -124,7 +124,7 @@ export async function createProduct(
 
   revalidatePath("/products");
   revalidatePath("/admin/products");
-  return { status: "success", message: "Product saved successfully." };
+  return { status: "success", message: "Product saved successfully.", productName: parsed.data.name };
 }
 
 export async function updateProductStatus(formData: FormData): Promise<void> {
