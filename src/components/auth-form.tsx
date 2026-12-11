@@ -7,13 +7,18 @@ import { createClient } from "@/lib/supabase/client";
 
 type Mode = "login" | "register" | "reset" | "update";
 
-export function AuthForm({ mode, notice }: { mode: Mode; notice?: string }) {
+function safeNext(value?: string) {
+  return value && value.startsWith("/") && !value.startsWith("//") ? value : "/account";
+}
+
+export function AuthForm({ mode, notice, next = "/account" }: { mode: Mode; notice?: string; next?: string }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState(notice || "");
   const router = useRouter();
+  const destination = safeNext(next);
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -27,19 +32,22 @@ export function AuthForm({ mode, notice }: { mode: Mode; notice?: string }) {
         const { data, error } = await db.auth.signUp({
           email,
           password,
-          options: { data: { full_name: name } },
+          options: {
+            data: { full_name: name },
+            emailRedirectTo: window.location.origin + "/auth/callback?next=" + encodeURIComponent(destination),
+          },
         });
         if (error) throw error;
         if (data.session) {
-          router.push("/account");
+          router.replace(destination);
           router.refresh();
         } else {
-          setMessage("Account created, but Supabase is still requiring email confirmation. Turn off Confirm email in Supabase Authentication settings to allow immediate sign-in.");
+          setMessage("Your account has been created. Please confirm your email using the link we sent you to continue.");
         }
       } else if (mode === "login") {
         const { error } = await db.auth.signInWithPassword({ email, password });
         if (error) throw error;
-        router.push("/account");
+        router.replace(destination);
         router.refresh();
       } else if (mode === "reset") {
         const { error } = await db.auth.resetPasswordForEmail(email, {
@@ -51,7 +59,7 @@ export function AuthForm({ mode, notice }: { mode: Mode; notice?: string }) {
         const { error } = await db.auth.updateUser({ password });
         if (error) throw error;
         await db.auth.signOut();
-        router.push("/login?notice=Your%20password%20has%20been%20updated.%20Please%20sign%20in.");
+        router.replace("/login?notice=Your%20password%20has%20been%20updated.%20Please%20sign%20in.");
         router.refresh();
       }
     } catch (error) {
@@ -66,16 +74,20 @@ export function AuthForm({ mode, notice }: { mode: Mode; notice?: string }) {
     mode === "register" ? "Create your account" :
     mode === "update" ? "Choose a new password" : "Reset your password";
 
+  const loginHref = "/login" + (destination !== "/account" ? "?next=" + encodeURIComponent(destination) : "");
+  const registerHref = "/register" + (destination !== "/account" ? "?next=" + encodeURIComponent(destination) : "");
+
   return (
     <form className="formbox" onSubmit={submit}>
       <span className="eyebrow">CCTV Care account</span>
       <h1>{title}</h1>
+      {mode === "login" && <p className="auth-intro">Sign in to continue securely. Your cart will be waiting for you.</p>}
       {message && <p className="note" role="status">{message}</p>}
 
       {mode === "register" && (
         <div className="field">
           <label htmlFor="full-name">Full name</label>
-          <input id="full-name" value={name} onChange={(event) => setName(event.target.value)} required />
+          <input id="full-name" value={name} onChange={(event) => setName(event.target.value)} required autoComplete="name" />
         </div>
       )}
 
@@ -108,16 +120,20 @@ export function AuthForm({ mode, notice }: { mode: Mode; notice?: string }) {
           mode === "update" ? "Update password" : "Send reset link"}
       </button>
 
-      <p className="note">
+      <div className="auth-switches">
         {mode === "login" ? (
-          <>New here? <Link className="auth-switch-link" href="/register">Create an account</Link> · <Link className="auth-switch-link" href="/forgot-password">Forgot password?</Link></>
+          <>
+            <span>New to CCTV Care?</span>
+            <Link className="auth-switch-link" href={registerHref}>Create an account</Link>
+            <Link className="auth-text-link" href="/forgot-password">Forgot password?</Link>
+          </>
         ) : mode === "update" ? (
           <Link className="auth-switch-link" href="/login">Back to sign in</Link>
         ) : (
-          <Link className="auth-switch-link" href="/login">Back to sign in</Link>
+          <Link className="auth-switch-link" href={loginHref}>Back to sign in</Link>
         )}
-      </p>
-      {mode !== "update" && <p className="note">Trade accounts remain at retail access until reviewed and approved.</p>}
+      </div>
+      {mode !== "update" && <p className="note">Trade account access is enabled only after CCTV Care reviews and approves your application.</p>}
     </form>
   );
 }
