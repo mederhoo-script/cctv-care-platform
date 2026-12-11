@@ -57,12 +57,11 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
 
   return (
     <>
-      <section className="pagehero"><div className="container">
-        <span className="eyebrow">Product catalogue</span>
-        <h1>Surveillance equipment for smarter security</h1>
-        <p>Explore surveillance products and essential system components. Product prices and availability are shown when confirmed in the live catalogue.</p>
-      </div></section>
-      <section className="section"><div className="container">
+      <section className="products-page-shell"><div className="container">
+        <div className="products-page-heading">
+          <div><span className="eyebrow">CCTV Care Store</span><h1>Shop security products</h1></div>
+          <p>Explore cameras, recording systems and accessories.</p>
+        </div>
         {canManageProducts && <p className="admin-catalogue-link"><Link className="text-link" href="/admin/products">Manage catalogue →</Link></p>}
         {catalogueProducts.length > 0 ? (
           <>
