@@ -45,8 +45,7 @@ export function HomeProductCarousel({
     if (
       !node ||
       !firstGroup.current ||
-      products.length < 2 ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      products.length < 1
     ) {
       return;
     }
@@ -62,7 +61,7 @@ export function HomeProductCarousel({
         if (group && track) {
           const groupStyle = window.getComputedStyle(group);
           const trackStyle = window.getComputedStyle(track);
-          const loopWidth = group.getBoundingClientRect().width +
+          const loopWidth = group.offsetWidth +
             (parseFloat(groupStyle.marginRight) || 0) +
             (parseFloat(trackStyle.columnGap) || 0);
           if (loopWidth > 0) {

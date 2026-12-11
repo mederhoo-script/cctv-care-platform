@@ -1304,3 +1304,7 @@ main {
 @media(max-width:700px) { .home-product-rail-group { gap:8px; margin-right:8px; } }
 
 .image-saved-note{display:inline-flex;align-items:center;gap:6px;width:fit-content;margin-top:5px;padding:6px 10px;border:1px solid #b7e4ca;border-radius:8px;background:#effaf3;color:#17643a;font-size:11px;font-weight:600;line-height:1.4}
+
+/* Keep both homepage rails auto-moving while preserving native touch scrolling. */
+.category-carousel-scroll,.home-product-rail-scroll{scroll-snap-type:none;scroll-behavior:auto;}
+.category-carousel-track,.category-carousel-group,.home-product-rail-track,.home-product-rail-group{will-change:scroll-position;}

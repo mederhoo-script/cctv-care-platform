@@ -7,13 +7,19 @@ export function CategoryCarousel({categories}:{categories:Category[]}){
   const pauseUntil=useRef(0);
   useEffect(()=>{
     const node=viewport.current;
-    if(!node||categories.length<2||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+    if(!node||categories.length<1)return;
     let frame=0;
+    let previousTime=0;
+    const speed=14;
     const tick=(time:number)=>{
-      if(time>pauseUntil.current){
+      if(previousTime && time>pauseUntil.current){
         const midpoint=node.scrollWidth/2;
-        if(midpoint>0){node.scrollLeft+=0.13;if(node.scrollLeft>=midpoint)node.scrollLeft-=midpoint;}
+        if(midpoint>0 && node.scrollWidth>node.clientWidth){
+          node.scrollLeft+=((time-previousTime)/1000)*speed;
+          if(node.scrollLeft>=midpoint)node.scrollLeft-=midpoint;
+        }
       }
+      previousTime=time;
       frame=requestAnimationFrame(tick);
     };
     frame=requestAnimationFrame(tick);
