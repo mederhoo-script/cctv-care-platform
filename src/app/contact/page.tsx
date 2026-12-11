@@ -14,7 +14,7 @@ export default async function ContactPage({
 
   return (
     <>
-      <section className="pagehero">
+      <section className="pagehero image-pagehero pagehero-contact">
         <div className="container">
           <span className="eyebrow">Let&apos;s talk security</span>
           <h1>Contact {business.name}</h1>
