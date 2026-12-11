@@ -921,3 +921,32 @@ main {
  .service-image-card,.home-rail-image img{transition:none}
  .home-product-rail-scroll,.category-carousel-scroll{scroll-behavior:auto}
 }
+
+
+/* Compact, image-backed headers for public information and service pages. */
+.pagehero.image-pagehero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(34px, 5vw, 58px) 0;
+  background-size: cover;
+  background-position: center;
+}
+.pagehero.image-pagehero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, rgba(5, 15, 32, .91), rgba(5, 15, 32, .68) 58%, rgba(5, 15, 32, .42));
+}
+.pagehero.image-pagehero h1 { margin: 8px 0 10px; }
+.pagehero.image-pagehero p { margin: 0; color: rgba(255,255,255,.9); }
+.pagehero-about { background-image: url("https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=2000&q=85"); }
+.pagehero-contact { background-image: url("https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=2000&q=85"); }
+.pagehero-distributors { background-image: url("https://images.unsplash.com/photo-1497366754035-f200968a6e72auto=format&fit=crop&w=2000&q=85"); }
+.pagehero-installation { background-image: url("https://images.unsplash.com/photo-1558008258-3256797b43f3?auto=format&fit=crop&w=2000&q=85"); }
+.pagehero-support { background-image: url("https://images.unsplash.com/photo-1581092921461-eab62e97a780?auto=format&fit=crop&w=2000&q=85"); }
+@media (max-width: 640px) {
+  .pagehero.image-pagehero { padding: 30px 0 34px; background-position: center; }
+  .pagehero.image-pagehero h1 { margin-top: 7px; }
+}
