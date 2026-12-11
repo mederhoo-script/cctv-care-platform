@@ -29,7 +29,7 @@ export function HeaderNav({isLoggedIn,isAdmin=false,allowRegistration=true,whats
       {isLoggedIn ? <>
         {isAdmin && <Link className="admin-access-link" href="/admin"><ShieldCheck size={16}/> <span>Admin</span></Link>}
         <Link className="account-entry" href="/account"><UserRound size={16}/> <span>My account</span></Link>
-        <Link className="orders-entry" href="/account/orders"><ClipboardList size={16}/> <span>My orders</span></Link>
+        <Link className="orders-entry" href="/account/orders" aria-label="View my orders"><ClipboardList size={16}/> <span>My orders</span></Link>
         <form action="/auth/signout" method="post"><button className="button outline account-signup" type="submit"><LogOut size={15}/> Sign out</button></form>
       </> : <>
         <Link className="account-entry" href="/login">Log in</Link>
