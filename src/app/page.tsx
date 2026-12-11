@@ -1,5 +1,5 @@
 import Link from "next/link";
-import {ArrowRight,Camera,ClipboardCheck,Wrench,Tag} from "lucide-react";
+import {ArrowRight,Camera,ClipboardCheck,Wrench} from "lucide-react";
 import { whatsapp } from "@/lib/site";
 import { getPublicHomepageSettings, getPublicStorefrontSettings } from "@/lib/site-settings";
 import { createClient } from "@/lib/supabase/server";
@@ -8,7 +8,6 @@ import { HomeProductCarousel } from "@/components/home-product-carousel";
 
 const services=[{icon:Camera,title:"CCTV installation",text:"Plan and install surveillance systems around your property and security needs.",href:"/installation",imageKey:"service_installation_url"},{icon:ClipboardCheck,title:"Security assessments",text:"Understand blind spots, coverage gaps and practical improvements.",href:"/security-audits",imageKey:"service_assessment_url"},{icon:Wrench,title:"Maintenance & support",text:"Keep cameras, recorders and connected systems working reliably.",href:"/support",imageKey:"service_support_url"}] as const;
 const fallback=[{title:"CCTV cameras",text:"IP, analogue and wireless options.",slug:"cctv-ip-cameras",imageUrl:null},{title:"DVR & NVR systems",text:"Recording and video management.",slug:"dvr-nvr-systems",imageUrl:null},{title:"Power & connectivity",text:"Power backup, cables and accessories.",slug:"power-backup",imageUrl:null},{title:"Security accessories",text:"Mounting and supporting equipment.",slug:"security-accessories",imageUrl:null}];
-function money(value:number,currency:string){try{return new Intl.NumberFormat("en-NG",{style:"currency",currency,maximumFractionDigits:0}).format(value)}catch{return currency+" "+value.toLocaleString("en-NG")}}
 export default async function Home(){
  const [homepage,storefront,db]=await Promise.all([getPublicHomepageSettings(),getPublicStorefrontSettings(),createClient()]);
  let categories:{title:string;text:string;slug:string;imageUrl:string|null}[]=fallback;
