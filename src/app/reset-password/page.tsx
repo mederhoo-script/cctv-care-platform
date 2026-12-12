@@ -6,7 +6,7 @@ export const metadata = { title: "Choose a new password" };
 
 export default async function ResetPasswordPage() {
   const db = await createClient();
-  if (!db) redirect("/login?notice=Configure%20Supabase");
+  if (!db) redirect("/login?notice=Account%20services%20are%20temporarily%20unavailable.%20Please%20try%20again%20later.");
 
   const { data: { user }, error } = await db.auth.getUser();
   if (error || !user) {
