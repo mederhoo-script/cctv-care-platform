@@ -81,7 +81,7 @@ export async function saveAdminSettings(form: FormData): Promise<void> {
   const { error } = await admin.from("site_settings").upsert({
     key, value, updated_at: new Date().toISOString(), updated_by: user.id,
   }, { onConflict: "key" });
-  if (error) throw new Error("Settings could not be saved. Confirm migration 0018 has been applied.");
+  if (error) throw new Error("Settings could not be saved. Please try again.");
   revalidatePath("/", "layout");
   revalidatePath("/admin/settings");
   redirect("/admin/settings?saved=" + key);

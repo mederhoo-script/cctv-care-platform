@@ -104,7 +104,7 @@ export async function saveGatewayConfig(provider: PaymentProvider, config: Gatew
     updated_by: updatedBy,
     updated_at: new Date().toISOString(),
   }, { onConflict: "provider" });
-  if (error) throw new Error("Gateway settings could not be saved. Apply migration 0020 and verify the database configuration.");
+  if (error) throw new Error("Gateway settings could not be saved. Please check the configuration and try again.");
 }
 
 export async function paymentGatewayStatus() {
@@ -113,7 +113,7 @@ export async function paymentGatewayStatus() {
       const db = createAdminClient();
       const { data, error } = await db.from("payment_gateway_credentials")
         .select("encrypted_config,updated_at").eq("provider", provider).maybeSingle();
-      if (error) throw new Error("Could not read saved credentials from Supabase. Check migration 0020 and service-role access.");
+      if (error) throw new Error("Could not load the saved payment settings. Please try again.");
       const stored = data ? decrypt(data.encrypted_config) : null;
       if (data && !stored) throw new Error("A saved credential record exists but cannot be decrypted. Check PAYMENT_CREDENTIALS_ENCRYPTION_KEY.");
       const config = stored || envConfig(provider);
