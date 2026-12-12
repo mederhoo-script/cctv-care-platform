@@ -15,7 +15,7 @@ export function ProductAdminForm({ categories }: { categories: CategoryOption[] 
   useEffect(() => {
     if (state.status !== "success") return;
     formRef.current?.reset();
-    setShowSuccessToast(true);
+    // This effect responds to the completed server action and synchronizes the success toast.\n    // eslint-disable-next-line react-hooks/set-state-in-effect\n    setShowSuccessToast(true);
     const timeout = window.setTimeout(() => setShowSuccessToast(false), 5000);
     return () => window.clearTimeout(timeout);
   }, [state.status, state.productName]);

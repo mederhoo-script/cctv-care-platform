@@ -1459,3 +1459,151 @@ main {
     white-space: nowrap;
   }
 }
+
+
+/* Refined desktop storefront layout: use the available viewport and balance the hero. */
+@media (min-width: 1101px) {
+  html, body {
+    width: 100%;
+    min-width: 0;
+  }
+  .site-header,
+  .topbar,
+  .hero,
+  main,
+  .footer {
+    width: 100%;
+    max-width: none;
+  }
+  .container {
+    width: min(1360px, calc(100% - 72px));
+    max-width: 1360px;
+  }
+  .nav {
+    min-width: 0;
+    gap: 22px;
+  }
+  .header-navigation {
+    flex: 1 1 auto;
+    justify-content: space-between;
+    gap: 16px;
+    min-width: 0;
+  }
+  .navlinks {
+    flex: 1 1 auto;
+    justify-content: center;
+    gap: clamp(9px, .9vw, 15px);
+    min-width: 0;
+    font-size: 12px;
+  }
+  .nav-link {
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .nav-actions {
+    flex: 0 0 auto;
+    gap: 9px;
+  }
+  .nav-actions .account-entry,
+  .nav-actions .orders-entry,
+  .nav-actions .admin-access-link {
+    font-size: 12px;
+  }
+  .nav-actions .button,
+  .nav-actions form .button {
+    padding: 11px 14px;
+    font-size: 12px;
+  }
+  .nav-actions .quote-button {
+    min-width: 118px;
+    padding-inline: 17px;
+  }
+
+  .hero-grid {
+    grid-template-columns: minmax(0, 1.02fr) minmax(0, .98fr);
+    gap: clamp(44px, 5vw, 76px);
+    min-height: 650px;
+    padding: clamp(78px, 6vw, 100px) 0;
+  }
+  .hero-grid > div:first-child {
+    min-width: 0;
+    max-width: 650px;
+  }
+  .hero h1 {
+    max-width: 680px;
+    font-size: clamp(48px, 4.15vw, 68px);
+    line-height: 1.06;
+    letter-spacing: -2.2px;
+  }
+  .hero p {
+    max-width: 590px;
+    font-size: 16px;
+    line-height: 1.75;
+  }
+  .hero .actions {
+    gap: 14px;
+    margin-top: 30px;
+  }
+  .hero .actions .button {
+    min-height: 48px;
+    align-items: center;
+    justify-content: center;
+    padding: 13px 20px;
+  }
+  .hero-visual {
+    width: 100%;
+    min-width: 0;
+    padding: 14px;
+    border-radius: 24px;
+  }
+  .hero-photo {
+    height: clamp(390px, 34vw, 480px);
+  }
+  .hero-photo-caption {
+    left: 28px;
+    right: 28px;
+    bottom: 28px;
+  }
+  .hero-photo-caption strong {
+    max-width: 420px;
+    font-size: clamp(25px, 2.2vw, 34px);
+  }
+  .hero-visual-footer {
+    flex-wrap: wrap;
+    row-gap: 8px;
+    padding: 16px 9px 7px;
+    font-size: 10px;
+    letter-spacing: 1.1px;
+  }
+  .section {
+    padding-block: clamp(76px, 6vw, 100px);
+  }
+}
+
+@media (min-width: 1101px) and (max-width: 1320px) {
+  .container {
+    width: calc(100% - 52px);
+  }
+  .nav {
+    gap: 15px;
+  }
+  .header-navigation {
+    gap: 11px;
+  }
+  .navlinks {
+    gap: 9px;
+  }
+  .nav-actions {
+    gap: 7px;
+  }
+  .nav-actions .account-entry,
+  .nav-actions .orders-entry,
+  .nav-actions .admin-access-link {
+    font-size: 11px;
+  }
+  .nav-actions .button,
+  .nav-actions form .button {
+    padding: 10px 11px;
+    font-size: 11px;
+  }
+}
