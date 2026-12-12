@@ -43,7 +43,7 @@ export default async function AdminOrdersPage() {
   return (
     <section className="section"><div className="container">
       <div className="heading"><span className="eyebrow">Admin workspace</span><h1>Customer orders</h1><p>All paid and unpaid orders appear automatically. Admin action is only needed for fulfilment, dispatch and support.</p></div>
-      {error ? <p className="form-error">Could not load orders. Check the database migration and try again.</p>
+      {error ? <p className="form-error">Orders are temporarily unavailable. Please refresh or try again later.</p>
         : !orders?.length ? <div className="card"><p>No customer orders have been placed yet.</p></div>
         : <div className="orders-list">{orders.map((order) => (
           <article className="order-card" key={order.id}>

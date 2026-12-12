@@ -37,7 +37,7 @@ export default async function AdminEnquiriesPage() {
           </div>
           <Link className="button outline" href="/account">Back to account</Link>
         </div>
-        {error && <p className="note" role="alert">Enquiries could not be loaded. Confirm that migration 0005 has been applied.</p>}
+        {error && <p className="note" role="alert">Enquiries are temporarily unavailable. Please refresh or try again later.</p>}
         {!error && enquiries.length === 0 && <p className="note">There are no enquiries yet.</p>}
         <div className="enquiry-list">
           {enquiries.map((item) => (

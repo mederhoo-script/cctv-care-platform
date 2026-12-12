@@ -37,10 +37,10 @@ export default async function AdminSettingsPage({searchParams}:{searchParams:Pro
   return <section className="section admin-settings-page"><div className="container">
     <div className="admin-heading"><div><span className="eyebrow">CCTV Care control centre</span><h1>Platform settings</h1><p className="note">Manage the public business details and storefront preferences from one place. Changes are saved to the platform settings store.</p></div><a className="button outline" href="/" target="_blank" rel="noreferrer">Preview website ↗</a></div>
     {query.saved && <p className="form-success" role="status">Your {query.saved} settings have been saved.</p>}
-    {query.gatewaySave === "failed" && <p className="form-error" role="alert">{query.gatewayMessage || "Gateway settings could not be saved. Check the encryption key and apply migration 0020."}</p>}
+    {query.gatewaySave === "failed" && <p className="form-error" role="alert">{query.gatewayMessage || "Gateway settings could not be saved. Please review the gateway configuration and try again."}</p>}
     {query.gatewayTest?.startsWith("success-") && <p className="form-success" role="status">{query.gatewayTest.replace("success-","")} connection test passed.</p>}
     {query.gatewayTest?.startsWith("failed-") && <p className="form-error" role="alert">{query.gatewayTest.replace("failed-","")} connection test failed: {query.gatewayTestMessage || "Check the saved credentials and selected environment."}</p>}
-    {error && <p className="form-error">Settings could not be loaded. Apply migrations 0018–0020 and refresh.</p>}
+    {error && <p className="form-error">Platform settings are temporarily unavailable. Please try again later.</p>}
     <div className="admin-settings-grid"><article className="card admin-settings-card admin-visual-settings">
 <div className="admin-settings-card-heading"><span className="settings-icon">09</span><div><h2>Storefront images & festival promotions</h2><p>Manage the homepage background, service card images and seasonal campaign pop-up.</p></div></div>
 <form action={saveVisualSettings} className="admin-settings-form" encType="multipart/form-data">
@@ -167,7 +167,7 @@ export default async function AdminSettingsPage({searchParams}:{searchParams:Pro
           <div className="admin-provider-row"><div><strong>Order email</strong><small>Resend integration</small></div><span className={process.env.RESEND_API_KEY&&process.env.EMAIL_FROM?"status-pill status-active":"status-pill"}>{process.env.RESEND_API_KEY&&process.env.EMAIL_FROM?"Environment configured":"Not configured"}</span></div>
           <div className="admin-provider-row"><div><strong>Abandoned order cleanup</strong><small>Supabase pg_cron</small></div><span className="status-pill">Check Supabase Cron dashboard</span></div>
         </div>
-        <p className="note">Email credentials and scheduled database jobs are infrastructure settings. Follow the production readiness guide to configure them securely.</p><a className="text-link" href="https://github.com/mederhoo-script/cctv-care-platform/blob/main/docs/PRODUCTION-READINESS.md" target="_blank" rel="noreferrer">Open production setup guide ↗</a>
+        <p className="note">Email notifications and automatic order cleanup depend on the services configured for this website.</p>
       </article>
     </div>
     <p className="admin-settings-footnote">Security note: payment credentials are encrypted in a private table and never sent to the browser. Supabase service-role keys and email API keys remain server-only.</p>

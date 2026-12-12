@@ -1,27 +1,41 @@
-# CCTV Care Platform
+# CCTV Care
 
-A phase-structured Next.js + Supabase platform for CCTV Care, a Nigerian surveillance technology and distribution business.
+CCTV Care is a customer-facing website and commerce platform for surveillance products, professional installation, security assessments, maintenance and support.
 
-## Project status
-- Public marketing pages, account registration/sign-in, password recovery, contact enquiries and a Supabase-backed product catalogue are implemented.
-- A protected admin control centre now centralizes business profile, storefront visibility/registration, SEO, payment configuration status, delivery-rate access and operational setup guidance. Admin product creation/editing, image uploads, publishing controls, customer orders and enquiry management are also implemented; database migrations and real Supabase acceptance tests still need to be run in the CCTV Care project.
-- Persistent shopping cart, authenticated checkout, server-priced order creation, customer order history and admin order-status management are implemented. Inventory is now reserved atomically at order creation, consumed after verified payment and released after failed payment or cancellation. Payment start, payment failure and unpaid-order cancellation are serialized in the database to prevent conflicting state transitions.
-- Paystack-default payment checkout is implemented with optional Flutterwave and Monnify alternatives. Provider credentials are server-only; order payment is finalized only after independent provider verification and exact amount/currency matching. Live acceptance still requires environment configuration, webhook setup and sandbox tests.
-- Automatic delivery pricing by configured state/city zones and customer self-service payment checkout are implemented. Automatic courier booking APIs remain upcoming work; carrier and tracking details can already be added by staff and viewed by customers. A provider-neutral shipment schema and server-side adapter contract are now in place. Optional transactional order emails are implemented via Resend.
+## Platform features
 
-CI runs TypeScript checks, linting and a production build. Superseded runs on the same branch are automatically cancelled so the latest commit gets verified.
+- Responsive company website with service pages, product catalogue and product details.
+- Customer registration, secure sign-in, profile management and order history.
+- Shopping cart and checkout with server-validated prices and delivery charges.
+- Paystack payments, with optional Flutterwave and Monnify support.
+- Payment verification and provider webhooks.
+- Administrator workspace for products, categories, orders, enquiries, delivery rates and website settings.
+- Product and storefront image management.
+- Order fulfilment updates and customer shipment tracking.
+- Optional transactional order email notifications.
 
-## Stack
-Next.js App Router, TypeScript, Tailwind CSS, Supabase Postgres/Auth/Storage/RLS.
+## Technology
 
-## Local setup
+Next.js App Router, TypeScript, React, Supabase Postgres, Auth, Storage and Row Level Security.
+
+## Deployment and handover
+
+The application requires a configured Supabase project, the database migrations in `supabase/migrations/`, a production site URL, and valid server-side credentials. At least one payment gateway must be configured and verified before accepting live payments.
+
+Use the following guides for the operational handover:
+
+- [Production launch checklist](docs/PRODUCTION-READINESS.md)
+- [Supabase configuration and administrator access](supabase/README.md)
+- [Shipping and fulfilment integration](docs/SHIPPING-INTEGRATION.md)
+
+Keep Supabase service-role credentials, payment secrets, the payment encryption key and email API credentials in the hosting provider's server-side environment variables. Never expose them in browser code.
+
+## Local development
+
 1. Install Node.js 20.9 or later.
-2. Run `npm install`.
-3. Copy `.env.example` to `.env.local`.
-4. Add your Supabase project URL, anon/publishable key and server-only service-role key.
-5. Configure at least one payment provider's server credentials. Paystack is the default; Flutterwave and Monnify appear when configured.
-6. Apply **every** SQL migration in `supabase/migrations/` in filename order.
-7. Configure Supabase Auth Site URL and allowed redirect URLs for your local or deployed app URL.
-8. Run `npm run dev`.
+2. Install dependencies with `npm install`.
+3. Copy `.env.example` to `.env.local` and supply the required values.
+4. Apply the database migrations in the documented order.
+5. Start the local application with `npm run dev`.
 
-See [`docs/PRODUCTION-READINESS.md`](docs/PRODUCTION-READINESS.md) for the release checklist, [`docs/PHASE-1-FOUNDATION.md`](docs/PHASE-1-FOUNDATION.md) for the build plan, and [`supabase/README.md`](supabase/README.md) for database and administrator setup. Never expose the Supabase service-role key or payment secret keys in browser code. Demo inventory and unconfirmed business details must not be treated as real business data.
+Before handover, verify the production domain, business contact details, product catalogue, delivery coverage, payment credentials, provider webhooks, email sender and customer policies.
