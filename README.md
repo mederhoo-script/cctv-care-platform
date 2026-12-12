@@ -30,12 +30,4 @@ Use the following guides for the operational handover:
 
 Keep Supabase service-role credentials, payment secrets, the payment encryption key and email API credentials in the hosting provider's server-side environment variables. Never expose them in browser code.
 
-## Local development
-
-1. Install Node.js 20.9 or later.
-2. Install dependencies with `npm install`.
-3. Copy `.env.example` to `.env.local` and supply the required values.
-4. Apply the database migrations in the documented order.
-5. Start the local application with `npm run dev`.
-
 Before handover, verify the production domain, business contact details, product catalogue, delivery coverage, payment credentials, provider webhooks, email sender and customer policies.
